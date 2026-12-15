@@ -1,62 +1,67 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skill Shelf · Agent Skills for Work</title>
-<meta name="description" content="Browse 5,012 agent skills for sales, marketing, finance, HR, legal, design, development and more. Browse example prompts and original GitHub sources.">
-<link rel="canonical" href="https://skill.chcbz.net/">
-<link rel="alternate" hreflang="en" href="https://skill.chcbz.net/">
-<link rel="alternate" hreflang="zh-CN" href="https://skill.chcbz.net/zh/">
-<link rel="alternate" hreflang="x-default" href="https://skill.chcbz.net/">
-<link rel="icon" href="/shelf.svg">
-<link rel="stylesheet" href="/style.css?v=7">
-<script defer src="/catalog.js?v=7"></script>
-<link rel="stylesheet" href="/pages.css?v=1">
-<script defer src="/work.js?v=1"></script>
-<script defer src="/directory.js?v=8"></script>
-<link rel="stylesheet" href="/analytics.css?v=1">
-<script defer src="/analytics.js?v=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111512">
+  <meta name="description" content="像素街机：打开就能玩的贪吃蛇、2048 和熄灯谜题。免下载，支持手机和键盘。">
+  <title>像素街机 · CHCBZ GAME</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/arcade.js"></script>
 </head>
 <body>
-<header><div class="wrap bar">
-<a class="brand" href="/"><img src="/shelf.svg" width="34" alt="">Skill Shelf</a>
-<button id="guide"><i data-icon="book"></i>Guide</button>
-<button id="saved" aria-pressed="false"><i data-icon="mark"></i>Saved <span id="total"></span></button>
-<a class="language" lang="zh-CN" href="/zh/">中文</a>
-</div></header>
-<main class="wrap">
-<section class="hero">
-<div>
-<h1>Agent Skills for Work<span>.</span></h1>
-<p>Explore 5,012 skills across 23 categories and 17 packs.</p>
-<label><i data-icon="search"></i><input type="search" aria-label="Search skills" placeholder="Search by task, tool or skill ID" id="query" maxlength="180" autocomplete="off"><kbd>/</kbd></label>
-</div>
-<img src="/desk.svg" alt="">
-</section>
-<div class="edition"><a href="/categories/">Browse categories</a><a href="/#pack=work-12">12 new work skills</a><a href="/work-12.zip" download>Download work pack (ZIP)</a></div>
-<div id="status" role="status">Loading the community index…</div>
-<nav id="categories" aria-label="Categories"></nav>
-<button id="expand" aria-controls="categories" aria-expanded="false"></button>
-<div class="row"><h2 id="heading"></h2><span id="count" role="status"></span>
-<button id="clear" hidden>Clear filters</button>
-<div class="filters">
-<select id="source" aria-label="Source"><option value="">All sources</option>
-<option value="picks">Editor’s picks</option>
-<option value="index">All community skills</option>
-<option value="source">Source directories</option>
-<option value="single">Single-file skills</option></select>
-<select id="pack" aria-label="Skill pack"><option value="">All packs</option></select>
-<button id="export" title="Export matching skills as JSON"><i data-icon="download"></i>Export list</button>
-</div></div>
-<section id="grid" aria-label="Skills"></section>
-<div id="pager" role="group" aria-label="Pages">
-<button id="prev">← Previous</button>
-<select id="page" aria-label="Page"></select>
-<button id="next">Next →</button>
-</div>
-<noscript>Enable JavaScript to browse the directory.</noscript>
-<footer><a class="read" download="skill-shelf-5000.json" href="/inventory.json">Original 5,000 sources (JSON)</a> · Skill Shelf · Public skills only. Check the source and permissions before use.</footer>
-</main>
-<dialog aria-labelledby="dialogTitle"><button id="close" aria-label="Close"><i data-icon="close"></i></button><article></article></dialog>
-</body></html>
+  <header class="shell topbar">
+    <a href="/" class="brand"><img src="/icon.svg" alt="" width="32" height="32"> CHCBZ<span> / GAME</span></a>
+    <a href="#games">游戏大厅 <span aria-hidden="true">↘</span></a>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow"><i></i> BROWSER ARCADE <span>VOL. 01</span></p>
+        <h1 id="title">像素<span>街机</span><b>.</b></h1>
+        <p class="intro">休息五分钟，玩一局。经典小游戏，打开浏览器就能玩。</p>
+        <a class="primary" href="#games">选择游戏 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 320 228" fill="none"><path d="M56 152h55V97h61V54h54v55h-54v43h-61v55H56z" fill="#c7fa79"/><path d="M174 56h50v51h-50z" fill="#e3ffa8"/><path d="M187 70h6v6h-6zm20 0h6v6h-6z" fill="#192719"/><path d="M264 147h22v22h-22z" fill="#ff9b72"/><path d="M41 59h14v14H41zm219-24h14v14h-14zM177 178h14v14h-14z" fill="#435b38"/></svg>
+        <span class="art-tag">01 / PRESS START</span>
+      </div>
+    </section>
+    <section id="games" aria-labelledby="games-title">
+      <div class="section-heading"><h2 id="games-title">游戏大厅</h2><span>SELECT GAME / 03</span></div>
+      <div class="cards">
+        <button class="card snake" type="button" data-game="snake">
+          <span class="card-top"><span>01 / 反应</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+          <svg class="card-icon" aria-hidden="true" viewBox="0 0 120 60"><path d="M12 42h36V12h38v16H64v30H12z" fill="currentColor"/><path d="M73 17h5v5h-5" fill="#263029"/><path d="M99 36h12v12H99z" fill="#ff9b72"/></svg>
+          <span class="card-name">贪吃蛇</span><span class="card-description">收集食物，别撞墙，也别撞上自己。</span>
+        </button>
+        <button class="card tiles" type="button" data-game="tiles">
+          <span class="card-top"><span>02 / 策略</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+          <span class="tile-icon" aria-hidden="true"><b>2</b><b>4</b><b>8</b></span>
+          <span class="card-name">2048</span><span class="card-description">合并相同数字，向 2048 进发。</span>
+        </button>
+        <button class="card lights" type="button" data-game="lights">
+          <span class="card-top"><span>03 / 解谜</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+          <svg class="card-icon" aria-hidden="true" viewBox="0 0 120 60"><path d="M15 5h20v20H15zm25 0h20v20H40zm25 0h20v20H65zM15 30h20v20H15zm25 0h20v20H40zm25 0h20v20H65z" fill="currentColor" opacity=".22"/><path d="M40 5h20v20H40zm0 25h20v20H40zm25 0h20v20H65z" fill="currentColor"/></svg>
+          <span class="card-name">熄灯谜题</span><span class="card-description">每次都会翻转邻灯，想办法熄灭全场。</span>
+        </button>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>CHCBZ / GAME · 像素街机</span><a href="https://github.com/chcbz/game">GitHub 源码 ↗</a></footer>
+  <dialog id="player" aria-labelledby="game-title">
+    <div class="player-top"><div><p class="eyebrow">NOW PLAYING</p><h2 id="game-title"></h2></div><form method="dialog"><button class="secondary" type="submit" autofocus>关闭 <span aria-hidden="true">×</span></button></form></div>
+    <p id="game-help"></p>
+    <div class="scorebar"><p id="score"></p><button id="restart" class="secondary" type="button">重新开始</button></div>
+    <div id="board"></div>
+    <p id="status" role="status"></p>
+    <div id="directions" aria-label="方向控制" hidden>
+      <button type="button" data-dir="up" aria-label="向上">↑</button>
+      <button type="button" data-dir="left" aria-label="向左">←</button>
+      <button type="button" data-dir="down" aria-label="向下">↓</button>
+      <button type="button" data-dir="right" aria-label="向右">→</button>
+    </div>
+  </dialog>
+</body>
+</html>
