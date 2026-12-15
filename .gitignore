@@ -1,0 +1,14 @@
+# Rebuilt by build-pages.py, not edited by hand.
+/public/skills/
+/public/categories/
+/public/zh/skills/
+/public/zh/categories/
+/public/work/
+/public/work.js
+/public/work.json
+/public/work-12.zip
+/public/sitemap.xml
+/dist/
+__pycache__/
+node_modules/
+.env*

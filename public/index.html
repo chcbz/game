@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill Shelf · Agent Skills for Work</title>
+<meta name="description" content="Browse 5,012 agent skills for sales, marketing, finance, HR, legal, design, development and more. Browse example prompts and original GitHub sources.">
+<link rel="canonical" href="https://skill.chcbz.net/">
+<link rel="alternate" hreflang="en" href="https://skill.chcbz.net/">
+<link rel="alternate" hreflang="zh-CN" href="https://skill.chcbz.net/zh/">
+<link rel="alternate" hreflang="x-default" href="https://skill.chcbz.net/">
+<link rel="icon" href="/shelf.svg">
+<link rel="stylesheet" href="/style.css?v=7">
+<script defer src="/catalog.js?v=7"></script>
+<link rel="stylesheet" href="/pages.css?v=1">
+<script defer src="/work.js?v=1"></script>
+<script defer src="/directory.js?v=8"></script>
+<link rel="stylesheet" href="/analytics.css?v=1">
+<script defer src="/analytics.js?v=1"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/shelf.svg" width="34" alt="">Skill Shelf</a>
+<button id="guide"><i data-icon="book"></i>Guide</button>
+<button id="saved" aria-pressed="false"><i data-icon="mark"></i>Saved <span id="total"></span></button>
+<a class="language" lang="zh-CN" href="/zh/">中文</a>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div>
+<h1>Agent Skills for Work<span>.</span></h1>
+<p>Explore 5,012 skills across 23 categories and 17 packs.</p>
+<label><i data-icon="search"></i><input type="search" aria-label="Search skills" placeholder="Search by task, tool or skill ID" id="query" maxlength="180" autocomplete="off"><kbd>/</kbd></label>
+</div>
+<img src="/desk.svg" alt="">
+</section>
+<div class="edition"><a href="/categories/">Browse categories</a><a href="/#pack=work-12">12 new work skills</a><a href="/work-12.zip" download>Download work pack (ZIP)</a></div>
+<div id="status" role="status">Loading the community index…</div>
+<nav id="categories" aria-label="Categories"></nav>
+<button id="expand" aria-controls="categories" aria-expanded="false"></button>
+<div class="row"><h2 id="heading"></h2><span id="count" role="status"></span>
+<button id="clear" hidden>Clear filters</button>
+<div class="filters">
+<select id="source" aria-label="Source"><option value="">All sources</option>
+<option value="picks">Editor’s picks</option>
+<option value="index">All community skills</option>
+<option value="source">Source directories</option>
+<option value="single">Single-file skills</option></select>
+<select id="pack" aria-label="Skill pack"><option value="">All packs</option></select>
+<button id="export" title="Export matching skills as JSON"><i data-icon="download"></i>Export list</button>
+</div></div>
+<section id="grid" aria-label="Skills"></section>
+<div id="pager" role="group" aria-label="Pages">
+<button id="prev">← Previous</button>
+<select id="page" aria-label="Page"></select>
+<button id="next">Next →</button>
+</div>
+<noscript>Enable JavaScript to browse the directory.</noscript>
+<footer><a class="read" download="skill-shelf-5000.json" href="/inventory.json">Original 5,000 sources (JSON)</a> · Skill Shelf · Public skills only. Check the source and permissions before use.</footer>
+</main>
+<dialog aria-labelledby="dialogTitle"><button id="close" aria-label="Close"><i data-icon="close"></i></button><article></article></dialog>
+</body></html>

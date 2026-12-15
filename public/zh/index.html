@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill Shelf · Agent 工作技能库</title>
+<meta name="description" content="按工作场景查找 5,012 个技能，覆盖销售、营销、财务、人事、法务、设计和开发等领域，可查阅 GitHub 来源。">
+<link rel="canonical" href="https://skill.chcbz.net/zh/">
+<link rel="alternate" hreflang="en" href="https://skill.chcbz.net/">
+<link rel="alternate" hreflang="zh-CN" href="https://skill.chcbz.net/zh/">
+<link rel="alternate" hreflang="x-default" href="https://skill.chcbz.net/">
+<link rel="icon" href="/shelf.svg">
+<link rel="stylesheet" href="/style.css?v=7">
+<script defer src="/catalog.js?v=7"></script>
+<link rel="stylesheet" href="/pages.css?v=1">
+<script defer src="/work.js?v=1"></script>
+<script defer src="/directory.js?v=8"></script>
+<link rel="stylesheet" href="/analytics.css?v=1">
+<script defer src="/analytics.js?v=1"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/zh/"><img src="/shelf.svg" width="34" alt="">Skill Shelf</a>
+<button id="guide"><i data-icon="book"></i>使用指南</button>
+<button id="saved" aria-pressed="false"><i data-icon="mark"></i>我的收藏 <span id="total"></span></button>
+<a class="language" lang="en" href="/">English</a>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div>
+<h1>Agent 工作技能库<span>.</span></h1>
+<p>按 23 个工作分类或 17 个分包，查找 5,012 个技能。</p>
+<label><i data-icon="search"></i><input type="search" aria-label="搜索技能" placeholder="搜索任务、工具或技能 ID，如 Excel、会议纪要" id="query" maxlength="180" autocomplete="off"><kbd>/</kbd></label>
+</div>
+<img src="/desk.svg" alt="">
+</section>
+<div class="edition"><a href="/zh/categories/">分类目录</a><a href="/zh/#pack=work-12">新增 12 个办公技能</a><a href="/work-12.zip" download>下载增补包（ZIP）</a></div>
+<div id="status" role="status">正在加载社区索引…</div>
+<nav id="categories" aria-label="工作分类"></nav>
+<button id="expand" aria-controls="categories" aria-expanded="false"></button>
+<div class="row"><h2 id="heading"></h2><span id="count" role="status"></span>
+<button id="clear" hidden>清除筛选</button>
+<div class="filters">
+<select id="source" aria-label="来源"><option value="">全部来源</option>
+<option value="picks">编辑精选</option>
+<option value="index">全部社区技能</option>
+<option value="source">源目录</option>
+<option value="single">单文件技能</option></select>
+<select id="pack" aria-label="技能分包"><option value="">全部分包</option></select>
+<button id="export" title="导出当前结果为 JSON"><i data-icon="download"></i>导出清单</button>
+</div></div>
+<section id="grid" aria-label="技能列表"></section>
+<div id="pager" role="group" aria-label="分页">
+<button id="prev">← 上一页</button>
+<select id="page" aria-label="页码"></select>
+<button id="next">下一页 →</button>
+</div>
+<noscript>请启用 JavaScript 浏览技能目录。</noscript>
+<footer><a class="read" download="skill-shelf-5000.json" href="/inventory.json">原版 5,000 条来源（JSON）</a> · Skill Shelf　·　仅索引公开技能，使用前请核对来源和权限。</footer>
+</main>
+<dialog aria-labelledby="dialogTitle"><button id="close" aria-label="关闭"><i data-icon="close"></i></button><article></article></dialog>
+</body></html>

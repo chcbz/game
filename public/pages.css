@@ -1,0 +1,18 @@
+.detail{max-width:980px;overflow-wrap:anywhere}
+.detail a:not(.link):hover,.trail a:hover{color:var(--accent)}
+.trail{margin:30px 0 20px;color:var(--muted);font-size:14px}
+.sheet,.listing a{border:1px solid var(--line);background:white;border-radius:16px}
+.sheet{padding:clamp(18px,4vw,46px);margin:0 0 32px}
+.sheet h1{margin-top:12px}
+.sheet h2{margin-top:24px}
+.sheet p,.sheet blockquote{max-width:74ch;font-size:17px}
+.sheet blockquote{margin:12px 0;padding:12px 18px;background:#fff6ef;border-left:3px solid var(--accent)}
+.sheet code{display:block;margin-bottom:6px}
+.sheet summary{cursor:pointer;color:var(--muted)}
+.choices{display:flex;flex-wrap:wrap;gap:0 18px;align-items:baseline}
+.listing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin:18px auto}
+.listing a{padding:18px;font-weight:600}
+.listing a:hover{border-color:var(--accent)}
+.listing small{margin-top:4px}
+.edition{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 18px;font-size:14px}
+.edition a{color:#a53417;text-decoration:underline;text-underline-offset:4px}
