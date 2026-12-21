@@ -646,6 +646,23 @@ dialog.playing {
 .collection {
   background: #a1e0c3;
 }
+.offline {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+  font-size: 15px;
+}
+.offline output {
+  background: #fffaf1;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+.offline button {
+  text-decoration: underline;
+}
 .collection h1 {
   font-size: clamp(32px, 4.3vw, 56px);
 }

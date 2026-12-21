@@ -122,7 +122,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .readFileSync("dist/sitemap.xml", "utf8")
           .matchAll(/<loc>([^<]+)/g),
       ].map((x) => new URL(x[1]).pathname);
-      assert.equal(links.length, 40);
+      assert.equal(links.length, 42);
       await page.clock.install();
       for (const path of links) {
         await page.goto(base + path);
@@ -165,7 +165,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         assert.equal(await page.locator("#next").count(), 1, path);
       }
       assert.deepEqual(errors, []);
-      console.log("40 pages: bot, keyboard, canonical and scores passed");
+      console.log("42 pages: bot, keyboard, canonical and scores passed");
     }
   } finally {
     await browser.close();

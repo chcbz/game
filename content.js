@@ -1,6 +1,25 @@
 // A collection is a playable preset. Keep its ID and game order stable for shared links.
 export const collections = [
   {
+    slug: "offline-games",
+    ids: "clock echo match stop flash tug",
+    modes: ["duel", "solo"],
+    name: ["Save before you travel", "出发前先联网打开"],
+    title: ["Offline Games for Two", "双人离线小游戏"],
+    intro: [
+      "Flying or riding the train? Open this page online first. Once saved, play six quick games on one phone with a friend or against the CPU, without Wi-Fi.",
+      "坐飞机、高铁前先联网打开本页。保存完成后，无需 Wi-Fi，两人共用一部手机就能玩这六款小游戏，也可以单人对战电脑。",
+    ],
+    how: [
+      "Wait for “Ready offline”, then bookmark this page or add Hugh Games to your home screen. Before leaving, switch to airplane mode and reload the page in this same browser. Try Blind Timer if you want a quiet round.",
+      "等页面显示「已可离线玩」，再收藏本页或将 Hugh Games 添加到主屏幕。出发前可以打开飞行模式，用同一浏览器刷新确认。想安静地玩一局，试试盲计时。",
+    ],
+    tip: [
+      "Sit across from each other and tap your own half. No room code or second device is needed. Scores stay on this device. Clearing site data, private browsing or low storage can remove saved games. Reopen online if needed.",
+      "面对面坐好，各点自己一侧，不需要房间号或第二台设备。成绩保存在本机。清除网站数据、使用隐私模式或存储空间不足，都可能使缓存失效，重新联网打开即可再次保存。",
+    ],
+  },
+  {
     slug: "reaction-time-test",
     ids: "flash reverse",
     modes: ["duel"],

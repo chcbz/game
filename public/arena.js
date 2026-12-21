@@ -596,3 +596,60 @@ if (invite) {
 }
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ($("#saved")) {
+  const saved = $("#saved"),
+    install = $("#install");
+  const unavailable = L(
+    "Not saved yet · try reloading online",
+    "尚未保存 · 请联网刷新",
+  );
+  async function checkOffline() {
+    if (!("serviceWorker" in navigator)) {
+      saved.textContent = L(
+        "Offline storage unavailable",
+        "当前浏览器不支持离线缓存",
+      );
+      return;
+    }
+    const timeout = setTimeout(() => {
+      saved.textContent = unavailable;
+    }, 15000);
+    const reg = await navigator.serviceWorker.ready;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (e) => {
+      clearTimeout(timeout);
+      saved.textContent = e.data
+        ? L("✓ Ready offline", "✓ 已可离线玩")
+        : unavailable;
+      channel.port1.close();
+    };
+    reg.active.postMessage("check-offline", [channel.port2]);
+  }
+  checkOffline().catch(() => {
+    saved.textContent = unavailable;
+  });
+  let offer;
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone)
+    install.hidden = true;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    offer = e;
+  });
+  window.addEventListener("appinstalled", () => {
+    install.hidden = true;
+  });
+  install.onclick = async () => {
+    if (offer) {
+      const current = offer;
+      offer = null;
+      try {
+        await current.prompt();
+        return;
+      } catch {}
+    }
+    box(`<h2>${L("Keep Hugh Games handy", "把游戏放到主屏幕")}</h2>
+      <p>${L("iPhone or iPad: open in Safari, tap Share, then Add to Home Screen.", "iPhone 或 iPad：用 Safari 打开，轻点分享，选择「添加到主屏幕」。")}</p>
+      <p>${L("In Chrome, look for Install or Add to Home screen in the menu. If unavailable, bookmark this page.", "Chrome：在菜单中选择「安装」或「添加到主屏幕」。如果没有这些选项，可以收藏本页。")}</p>
+      <p>${L("Open the shortcut online once, then check this page for offline readiness.", "首次从主屏幕打开时先保持联网，再回本页确认离线状态。")}</p>`);
+  };
+}

@@ -20,6 +20,32 @@ for (const zh of [false, true]) {
   const L = (en, cn) => (zh ? cn : en),
     base = zh ? "/zh/" : "/",
     lang = zh ? "zh-CN" : "en";
+  mkdirSync(out + base, { recursive: true });
+  put(
+    base + "app.json",
+    JSON.stringify({
+      id: "/",
+      name: "Hugh Games",
+      short_name: "Hugh Games",
+      lang,
+      start_url: base,
+      scope: "/",
+      display: "standalone",
+      background_color: "#fffaf1",
+      theme_color: "#ffda58",
+      icons: [192, 512].map((n) => ({
+        src: "/app-" + n + ".png",
+        sizes: n + "x" + n,
+        type: "image/png",
+      })),
+      shortcuts: ["offline-games", "reaction-time-test", "party-games"].map(
+        (slug) => ({
+          name: L(...collections.find((c) => c.slug === slug).title),
+          url: base + slug + "/",
+        }),
+      ),
+    }),
+  );
   for (const entry of [null, ...games, ...collections]) {
     const group = entry?.slug ? entry : null,
       item = group ? null : entry;
@@ -126,12 +152,13 @@ for (const zh of [false, true]) {
  <meta property="og:locale" content="${zh ? "zh_CN" : "en_US"}"><meta property="og:locale:alternate" content="${zh ? "en_US" : "zh_CN"}">
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
- <link rel="icon" href="/arena.svg"><link rel="stylesheet" href="/arena.css"><script type="module" src="/arena.js"></script></head>
+ <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css"><script type="module" src="/arena.js"></script></head>
  <body data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><a href="#games">${L("Games", "游戏")}</a><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${heading}</h1>
  <p>${item || group ? desc : L("One phone. Two rivals. Who’s staying on top?", "手机往桌上一放，面对面开战。谁能守住擂台？")}</p>
+ ${group?.slug === "offline-games" ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button></div>` : ""}
  <div class="actions">${test ? `<button class="btn dark" id="measure">${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}</div>
  <div class="hint">${test ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" src="/duo.svg" width="520" height="340" alt=""></section>
@@ -161,21 +188,32 @@ put(
     urls.map((url) => "<url><loc>" + url + "</loc></url>").join("") +
     "</urlset>",
 );
-const files = readdirSync(out, { recursive: true })
-  .filter((f) => /\.(js|html|css|svg)$/.test(f) && f !== "sw.js")
-  .sort();
-const hash = createHash("sha256");
-for (const f of files) hash.update(f).update(readFileSync(out + "/" + f));
-const shell = files.map((f) => "/" + f.replace(/index.html$/, ""));
+const entries = readdirSync(out, { recursive: true }).sort();
+const pages = Object.fromEntries(
+  entries
+    .filter((f) => f.endsWith("index.html"))
+    .map((f) => [
+      "/" + f.slice(0, -"index.html".length),
+      readFileSync(out + "/" + f, "utf8"),
+    ]),
+);
+put("offline.json", JSON.stringify(pages));
+const files = entries
+  .filter(
+    (f) =>
+      f !== "sw.js" &&
+      (/\.(js|css|svg)$/.test(f) ||
+        f.endsWith("app.json") ||
+        /^app-\d+\.png$/.test(f)),
+  )
+  .map((f) => "/" + f);
+files.push("/offline.json");
+const worker = readFileSync("sw-template.js", "utf8");
+const hash = createHash("sha256").update(worker);
+for (const path of files) hash.update(path).update(readFileSync(out + path));
 put(
   "sw.js",
-  `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(shell)};
-self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('arena-')&&k!==key).map(k=>caches.delete(k))))));
-self.addEventListener('fetch',e=>{
- const u=new URL(e.request.url)
- if(e.request.method==='GET'&&u.origin===location.origin&&files.includes(u.pathname))
- e.respondWith(fetch(e.request).catch(()=>caches.open(key).then(c=>c.match(u.pathname))))
-})`,
+  `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
+    worker,
 );
 console.log(urls.length + " bilingual pages");

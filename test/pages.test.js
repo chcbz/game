@@ -1,19 +1,48 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { collections, tips } from "../content.js";
 import { games } from "../public/catalog.js";
 import { newMatch, round } from "../public/engine.js";
 const dir = mkdtempSync(tmpdir() + "/hugh-check-");
+after(() => rmSync(dir, { recursive: true, force: true }));
 execFileSync(process.execPath, ["build.js", dir]);
 const read = (p) => readFileSync(dir + p, "utf8");
+test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
+  const pages = JSON.parse(read("/offline.json"));
+  assert.equal(Object.keys(pages).length, 43);
+  for (const [path, html] of Object.entries(pages)) {
+    assert.equal(html, read(path + "index.html"));
+    if (path !== "/classic/")
+      assert.ok(
+        html.includes(
+          'rel="manifest" href="' +
+            (path.startsWith("/zh/") ? "/zh/" : "/") +
+            'app.json"',
+        ),
+      );
+  }
+  for (const base of ["/", "/zh/"]) {
+    const manifest = JSON.parse(read(base + "app.json"));
+    assert.equal(manifest.start_url, base);
+    for (const item of manifest.shortcuts)
+      assert.ok(pages[item.url] && item.url.startsWith(base));
+    for (const icon of manifest.icons) {
+      const png = readFileSync(dir + icon.src);
+      assert.equal(
+        icon.sizes,
+        png.readUInt32BE(16) + "x" + png.readUInt32BE(20),
+      );
+    }
+  }
+});
 test("unique titles, valid language pairs, metadata, real game links and covers", () => {
   const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
     (x) => new URL(x[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 40);
+  assert.equal(new Set(paths).size, 42);
   const titles = new Set(),
     covers = new Set();
   for (const p of paths) {
@@ -60,8 +89,8 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         ),
       );
   }
-  assert.equal(titles.size, 40);
-  assert.equal(covers.size, 40);
+  assert.equal(titles.size, 42);
+  assert.equal(covers.size, 42);
 });
 test("each preset is reproducible, playable and has a distinct game set", () => {
   const ids = games.map(([id]) => id);

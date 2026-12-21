@@ -11,6 +11,13 @@ const assert = require("node:assert/strict");
     });
     fs.mkdirSync("public/covers", { recursive: true });
     const art = fs.readFileSync("public/duo.svg", "utf8");
+    for (const size of [192, 512]) {
+      const icon = fs.readFileSync("public/arena.svg", "utf8");
+      await page.setContent(
+        `<style>body{margin:0}svg{width:${size}px;display:block}</style>${icon}`,
+      );
+      await page.locator("svg").screenshot({ path: `public/app-${size}.png` });
+    }
     const urls = Array.from(
       fs
         .readFileSync("dist/sitemap.xml", "utf8")

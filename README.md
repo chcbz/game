@@ -7,12 +7,14 @@
 - public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
 - 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
 - HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
-- build.js 生成 40 个独立页面、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义六个场景与反应测试的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
+- build.js 生成 42 个独立页面、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景与反应测试的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
 - 站点预览图来自已有站点插画和标题。更改标题时先 npm run build，再用配置了 PLAYWRIGHT_PATH 的 node covers.cjs 重新截图并提交 public/covers，最后重新构建。预览图不预加载到离线缓存。
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。
 
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
+
+[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 42 个页面和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
 
 ## 匿名计数
 
