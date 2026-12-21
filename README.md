@@ -15,7 +15,23 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
-### Embed a free reaction game · 在博客嵌入小游戏
+### Free games for blogs and classrooms · 免费网页小游戏组件
+
+[![Play the 10 second stopwatch and get the embed code](docs/ten-widget.png)](https://game.chcbz.net/10-second-challenge/#embed)
+
+**10 second challenge** · [Live preview & HTML](https://game.chcbz.net/10-second-challenge/#embed) · [中文预览及代码](https://game.chcbz.net/zh/10-second-challenge/#embed)
+
+Can your readers stop at exactly 10.000 seconds? They can play without leaving your page. The optional link after each attempt opens Hugh Games with that time as a target. Copy the iframe below or use `#zh` for Chinese.
+
+```html
+<iframe src="https://game.chcbz.net/ten-widget.html#en"
+  title="10 second challenge · Hugh Games" width="100%" height="300"
+  loading="lazy" referrerpolicy="no-referrer"
+  sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+  style="border:0;max-width:520px"></iframe>
+```
+
+**Reaction time test** · 反应速度测试
 
 [Live preview & HTML](https://game.chcbz.net/reaction-time-test/#embed) · [中文预览及代码](https://game.chcbz.net/zh/reaction-time-test/#embed)
 
@@ -29,7 +45,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
   style="border:0;max-width:520px"></iframe>
 ```
 
-站长可免费嵌入此组件。只有 `/reaction-widget.html` 允许跨站嵌入，不要开放主站的 frame-ancestors。widget.js 在构建时复用完整版的 bindTrial 函数，生成带脚本和样式哈希的单文件；上线时需同步 Nginx 规则。只有主动点击进入主站且已授权匿名计数时才会记录 widget 来源，无法推断站外试玩次数。运行 `PLAYWRIGHT_PATH=... CHECK_WIDGET=1 bash deploy/check-crawl.sh` 在临时 Nginx 中做跨域测试。
+站长可免费嵌入此组件。只有 `/reaction-widget.html` 和 `/ten-widget.html` 允许跨站嵌入，不要开放主站的 frame-ancestors。widget.js 在构建时复用完整版的 bindTrial 和 bindStopwatch 函数，生成带脚本和样式哈希的单文件；上线时需同步 Nginx 规则。10 秒挑战试玩后可主动打开主站，用 #widget/ten/visible/毫秒数 片段带入目标。只有主动点击进入主站且已授权匿名计数时才会记录 widget 来源，无法推断站外试玩次数。运行 `PLAYWRIGHT_PATH=... CHECK_WIDGET=1 bash deploy/check-crawl.sh` 在临时 Nginx 中做跨域测试。
 
 ## 项目说明
 

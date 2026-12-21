@@ -11,25 +11,28 @@ after(() => rmSync(dir, { recursive: true, force: true }));
 execFileSync(process.execPath, ["build.js", dir]);
 const read = (p) => readFileSync(dir + p, "utf8");
 test("embed is standalone, unindexed, and linked from both language editions", () => {
-  const widget = read("/reaction-widget.html");
-  assert.ok(widget.includes('name="robots" content="noindex"'));
-  assert.ok(widget.includes("default-src 'none'"));
-  assert.doesNotMatch(
-    widget,
-    /localStorage|document\.cookie|serviceWorker|postMessage|fetch\(|<script src/,
-  );
-  assert.ok(!read("/sitemap.xml").includes("reaction-widget.html"));
-  for (const [root, lang] of [
-    ["/", "en"],
-    ["/zh/", "zh"],
+  for (const [file, slug] of [
+    ["reaction-widget.html", "reaction-time-test"],
+    ["ten-widget.html", "10-second-challenge"],
   ]) {
-    const page = read(root + "reaction-time-test/index.html");
-    assert.ok(
-      page.includes(
-        'src="https://game.chcbz.net/reaction-widget.html#' + lang + '"',
-      ),
+    const widget = read("/" + file);
+    assert.ok(widget.includes('name="robots" content="noindex"'));
+    assert.ok(widget.includes("default-src 'none'"));
+    assert.doesNotMatch(
+      widget,
+      /localStorage|document\.cookie|serviceWorker|postMessage|fetch\(|<script src/,
     );
-    assert.ok(page.includes('id="copy-embed"'));
+    assert.ok(!read("/sitemap.xml").includes(file));
+    for (const [root, lang] of [
+      ["/", "en"],
+      ["/zh/", "zh"],
+    ]) {
+      const page = read(root + slug + "/index.html");
+      assert.ok(
+        page.includes('src="https://game.chcbz.net/' + file + "#" + lang + '"'),
+      );
+      assert.ok(page.includes('id="copy-embed"'));
+    }
   }
 });
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {

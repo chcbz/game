@@ -14,7 +14,8 @@ export function consent(yes) {
   } catch {}
 }
 const source = () => {
-  if (location.hash === "#widget") return "widget";
+  if (location.hash === "#widget" || location.hash.startsWith("#widget/ten/"))
+    return "widget";
   if (
     location.hash.startsWith("#v1/") ||
     location.hash.startsWith("#ten/") ||

@@ -18,6 +18,7 @@ function put(path, text) {
   writeFileSync(out + "/" + path, text);
 }
 put("reaction-widget.html", widget());
+put("ten-widget.html", widget("ten"));
 for (const zh of [false, true]) {
   const L = (en, cn) => (zh ? cn : en),
     base = zh ? "/zh/" : "/",
@@ -174,7 +175,7 @@ for (const zh of [false, true]) {
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
- <script type="module" src="/arena.js"></script></head>
+ <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
@@ -193,7 +194,7 @@ for (const zh of [false, true]) {
        ? `<div class="info">${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("Player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p><a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
        : `<section class="modes">${["relay", "cup", "daily"].map((m, i) => `<button data-mode="${m}"><span aria-hidden="true">${["↻", "♛", "☀"][i]}</span><div><strong>${L(...modes[m].slice(0, 2))}</strong><small>${L(...modes[m].slice(2))}</small></div><b>↗</b></button>`).join("")}</section>`
  }
- ${reaction ? embedKit(origin, zh) : ""}
+ ${reaction || ten ? embedKit(origin, zh, ten) : ""}
  ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
  <div class="title" id="games"><h2>${ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}

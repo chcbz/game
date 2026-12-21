@@ -3,7 +3,9 @@ export function readTarget(hash) {
   const m = /^#ten\/(visible|blind)\/(0|[1-9]\d{0,4})$/.exec(hash);
   return m && +m[2] <= 30000 ? { mode: m[1], ms: +m[2] } : null;
 }
-const seconds = (ms) => (ms / 1000).toFixed(3);
+export function seconds(ms) {
+  return (ms / 1000).toFixed(3);
+}
 
 export function installTen({ $, box, btn, L, count, share, data, save }) {
   const lang = $("#language"),
@@ -24,8 +26,9 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
       : "";
   }
   function load() {
-    target = readTarget(location.hash);
-    lang.href = base + (target ? location.hash : "");
+    target = readTarget(location.hash.replace(/^#widget\/ten\//, "#ten/"));
+    lang.href =
+      base + (target || location.hash === "#embed" ? location.hash : "");
     goal.hidden = !target;
     choose(target?.mode ?? mode);
     if (!target) return;
@@ -62,76 +65,21 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
     box(`<strong>${names[kind]} · 10.000 s</strong>
     <button id="ten-pad"><b aria-hidden="true">0.000</b><span>${L("Start", "开始")}</span></button>
     <p>${L("Tap the pad or press Space to start and stop.", "点按上方区域或按空格键开始和停表。")}</p>`);
-    const pad = $("#ten-pad"),
-      digits = pad.querySelector("b"),
-      label = pad.querySelector("span");
-    let start = null,
-      frame;
-    const active = () => pad.isConnected && $("#panel").open;
-    const observer = new MutationObserver(() => {
-      if (!active()) cleanup();
-    });
-    observer.observe($("#panel"), { childList: true });
-    function cleanup() {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("blur", interrupt);
-      document.removeEventListener("visibilitychange", visibility);
-      observer.disconnect();
-    }
-    function interrupt() {
-      cleanup();
-      if (!active()) return;
-      box(
-        `<h2>${L("Attempt interrupted", "本局已中断")}</h2><p>${L("Stay on this screen and stop within 30 seconds.", "请留在此页面并在 30 秒内停表。")}</p>${btn("ten-retry", L("Retry", "重新开始"))}`,
-      );
-      $("#ten-retry").onclick = play;
-    }
-    function visibility() {
-      if (document.hidden) interrupt();
-    }
-    window.addEventListener("blur", interrupt);
-    document.addEventListener("visibilitychange", visibility);
-    function tick() {
-      if (!active()) return cleanup();
-      const elapsed = performance.now() - start;
-      if (document.hidden || elapsed > 30000) return interrupt();
-      if (kind === "visible")
-        digits.textContent = seconds(Math.floor(Math.max(0, elapsed)));
-      frame = requestAnimationFrame(tick);
-    }
-    function press(e) {
-      if (!active()) return;
-      if (document.hidden) return interrupt();
-      if (start === null) {
-        start = e.timeStamp;
-        metric("start");
-        pad.classList.add("running");
-        label.textContent = L("Stop", "停表");
-        if (kind === "blind") digits.textContent = "?.???";
-        tick();
-        return;
-      }
-      // Use the actual input timestamps, never the last painted frame.
-      const elapsed = e.timeStamp - start;
-      if (elapsed < 0 || elapsed > 30000) return interrupt();
-      cleanup();
-      finish(Math.round(elapsed), kind, rival);
-    }
-    pad.onpointerdown = (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
-      e.preventDefault();
-      pad.focus({ preventScroll: true });
-      press(e);
-    };
-    pad.onkeydown = (e) => {
-      if (!["Space", "Enter"].includes(e.code)) return;
-      e.preventDefault();
-      if (!e.repeat) press(e);
-    };
-    pad.onclick = (e) => {
-      if (e.detail === 0) press(e);
-    };
-    pad.oncontextmenu = (e) => e.preventDefault();
+    const pad = $("#ten-pad");
+    bindStopwatch(
+      pad,
+      $("#panel"),
+      kind,
+      L,
+      () => metric("start"),
+      () => {
+        box(
+          `<h2>${L("Attempt interrupted", "本局已中断")}</h2><p>${L("Stay on this screen and stop within 30 seconds.", "请留在此页面并在 30 秒内停表。")}</p>${btn("ten-retry", L("Retry", "重新开始"))}`,
+        );
+        $("#ten-retry").onclick = play;
+      },
+      (ms) => finish(ms, kind, rival),
+    );
     pad.focus({ preventScroll: true });
   }
   function finish(ms, kind, rival) {
@@ -191,4 +139,84 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
       )
       .catch(() => {});
   }
+}
+
+// Shared with the sandboxed blogger widget: no storage or network dependencies.
+export function bindStopwatch(
+  pad,
+  container,
+  kind,
+  L,
+  onStart,
+  onInterrupt,
+  onFinish,
+) {
+  const digits = pad.querySelector("b"),
+    label = pad.querySelector("span");
+  let start = null,
+    frame;
+  const active = () =>
+    pad.isConnected && (container.tagName !== "DIALOG" || container.open);
+  const observer = new MutationObserver(() => {
+    if (!active()) cleanup();
+  });
+  observer.observe(container, { childList: true });
+  function cleanup() {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("blur", interrupt);
+    document.removeEventListener("visibilitychange", visibility);
+    observer.disconnect();
+  }
+  function interrupt() {
+    if (start === null && active()) return;
+    cleanup();
+    if (!active()) return;
+    onInterrupt();
+  }
+  function visibility() {
+    if (document.hidden) interrupt();
+  }
+  window.addEventListener("blur", interrupt);
+  document.addEventListener("visibilitychange", visibility);
+  function tick() {
+    if (!active()) return cleanup();
+    const elapsed = performance.now() - start;
+    if (document.hidden || elapsed > 30000) return interrupt();
+    if (kind === "visible")
+      digits.textContent = seconds(Math.floor(Math.max(0, elapsed)));
+    frame = requestAnimationFrame(tick);
+  }
+  function press(e) {
+    if (!active()) return;
+    if (document.hidden) return;
+    if (start === null) {
+      start = e.timeStamp;
+      onStart();
+      pad.classList.add("running");
+      label.textContent = L("Stop", "停表");
+      if (kind === "blind") digits.textContent = "?.???";
+      tick();
+      return;
+    }
+    // Use the actual input timestamps, never the last painted frame.
+    const elapsed = e.timeStamp - start;
+    if (elapsed < 0 || elapsed > 30000) return interrupt();
+    cleanup();
+    onFinish(Math.round(elapsed));
+  }
+  pad.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    pad.focus({ preventScroll: true });
+    press(e);
+  };
+  pad.onkeydown = (e) => {
+    if (!["Space", "Enter"].includes(e.code)) return;
+    e.preventDefault();
+    if (!e.repeat) press(e);
+  };
+  pad.onclick = (e) => {
+    if (e.detail === 0) press(e);
+  };
+  pad.oncontextmenu = (e) => e.preventDefault();
 }
