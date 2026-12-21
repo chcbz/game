@@ -1,0 +1,28 @@
+HUGH GAMES  /  12 GAME CARDS  /  OFFLINE CLASSROOM KIT
+
+1. Extract the ZIP. Open hugh-cards.html in a modern desktop browser.
+   Check the language first. A reload or language switch resets the deck.
+2. Print game-cards-en.pdf on two A4 sheets, cut, shuffle and deal one
+   per pair. No printer? Choose Draw a card instead.
+3. Match the number, not the QR code. Pick Play 2P for partners or vs CPU
+   for one player. Choose a number to set the card aside and open the game.
+4. Test A and L together before the first round. Change keys if needed.
+   For a quick break, play one round, close with × and rotate partners.
+   For a longer match, first to two wins. Undo draw returns the last card.
+5. Example for six players: make three pairs. Draw three different cards.
+   After all pairs have played, swap partners and draw three new games.
+
+The game needs no account, server or network. Optional QR codes and
+website links open the online versions; they do not sync classroom scores.
+Make a smaller printable deck: https://game.chcbz.net/random-game-picker/#cards
+
+HUGH GAMES  /  12 张游戏抽签卡  /  离线课堂包
+
+1. 解压 ZIP，用新版电脑浏览器打开 hugh-cards.html，先选好语言。刷新或切换语言会洗牌。
+2. 用两张 A4 纸打印 game-cards-zh.pdf，裁开洗匀。每两人抽一张。没有打印机就选「随机抽卡」。
+3. 断网时直接按编号，不用扫码。两人选「双人开战」，单人选「人机练习」。点击编号会取走这张卡并打开游戏。
+4. 开局前测试 A 和 L 能否同按，必要时改键。课间可玩一回合，点 × 换组；完整比赛先赢两局者胜。「撤销上次」放回最后一张卡。
+5. 例如六人分成三组，每组抽一张。三组轮流玩完再换搭档，继续抽三张不同的卡。
+
+游戏不需要账号、服务器或网络。纸卡二维码、分享及官网链接用于联网打开网页版，不同步课堂成绩。
+自选打印：https://game.chcbz.net/zh/random-game-picker/#cards

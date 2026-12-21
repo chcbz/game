@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { games } from "../public/catalog.js";
 const read = (name) => readFileSync("portal-out/" + name, "utf8");
+const classroom = process.argv.includes("--cards");
 const pages = {};
 for (const lang of ["en", "zh"]) {
   for (const id of ["", ...games.map((g) => g[0])]) {
@@ -49,7 +50,10 @@ const output = await build({
     if(games)games.onclick=e=>{e.preventDefault();document.querySelector("#games").scrollIntoView()};
     addEventListener("hashchange",()=>location.reload());
     if(page.id) import("./arena.js");
-    else import("./welcome.js");
+    else {
+      import("./welcome.js");
+      ${classroom ? 'import("../portal/cards.js");' : ""}
+    }
     `,
     resolveDir: process.cwd() + "/portal-out",
   },
@@ -75,7 +79,11 @@ const output = await build({
   ],
 });
 const js = output.outputFiles[0].text;
-const css = read("arena.css") + "\n" + read("portal.css");
+const css =
+  read("arena.css") +
+  "\n" +
+  read("portal.css") +
+  (classroom ? readFileSync("portal/cards.css", "utf8") : "");
 if (/<\/script/i.test(js) || /<\/style/i.test(css))
   throw new Error("Unsafe inline delimiter");
 const hash = (text) =>
@@ -91,7 +99,10 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <style>${css}</style></head>
 <body><noscript>Open this file in a browser with JavaScript enabled. 请用支持 JavaScript 的浏览器打开此文件。</noscript>
 <script type="module">${js}</script></body></html>`;
-writeFileSync("portal-out/hugh-games.html", html);
+writeFileSync(
+  classroom ? "portal-out/hugh-cards.html" : "portal-out/hugh-games.html",
+  html,
+);
 console.log(
   "Single file:",
   Object.keys(pages).length,

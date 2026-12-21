@@ -1,0 +1,90 @@
+#card-host {
+  border: var(--line);
+  border-radius: 22px;
+  background: white;
+  padding: clamp(12px, 2.2vw, 26px);
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.host-top,
+.host-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.host-top {
+  justify-content: space-between;
+}
+.host-top h1 {
+  font-size: clamp(26px, 3.6vw, 42px);
+  margin: 0;
+}
+.host-top select {
+  padding: 6px;
+  border: var(--line);
+  border-radius: 10px;
+  background: #fffaf1;
+}
+#card-host p,
+.host-tools {
+  margin: 12px 0;
+}
+#card-host button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#host-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+#host-list button {
+  padding: 12px 4px;
+  border: var(--line);
+  border-radius: 14px;
+  background: #ffda58;
+  font-size: clamp(16px, 1.7vw, 21px);
+}
+#host-list b {
+  display: block;
+  font: 900 1.4em monospace;
+}
+#host-list button:nth-child(4n + 2) {
+  background: #c5b2ff;
+}
+#host-list button:nth-child(4n + 3) {
+  background: #a1e0c3;
+}
+#host-list button:nth-child(4n) {
+  background: #ffab88;
+}
+#host-list button:disabled {
+  background: #eee;
+}
+#host-list button:enabled:hover {
+  box-shadow: var(--shadow);
+}
+#card-host a {
+  text-decoration: underline;
+  display: inline-block;
+  font-size: 14px;
+  margin-left: 6px;
+}
+@media (max-width: 700px) {
+  #host-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  #host-list button {
+    font-size: 14px;
+    padding: 7px 2px;
+  }
+  #card-host {
+    font-size: 15px;
+  }
+  .host-tools .btn {
+    padding: 10px;
+  }
+}

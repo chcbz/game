@@ -10,7 +10,8 @@
     "portal": "node portal/build.js",
     "check:portal": "node portal/check.cjs",
     "pocket": "npm run portal && node portal/pocket.js",
-    "check:pocket": "node portal/check-pocket.cjs"
+    "check:pocket": "node portal/check-pocket.cjs",
+    "cards": "npm run portal && node portal/pocket.js --cards && node portal/cards-kit.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

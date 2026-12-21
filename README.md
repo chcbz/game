@@ -75,6 +75,16 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 每日挑战完赛后可勾选「链接和二维码带上我的比分」，或在近 7 天区域分享今日最佳。只有主动选择时，挑战地址才附加最终比分，例如 `/2-1`。链接可编辑，不作为认证战绩，也不会替好友写入成绩。已发布的 Pocket v3 请去掉末尾的比分再导入原始比赛。
 
+### Offline classroom games on one computer · 一台电脑的离线课堂游戏
+
+**[Download the classroom kit · 下载课堂包 ZIP](https://github.com/chcbz/game/releases/download/cards-v1/hugh-game-cards.zip)** · [Host instructions · 主持说明](portal/cards-start.txt)
+
+[![12 numbered games, draw without repeats · 按卡号开局或随机抽卡](docs/classroom-cards.png)](https://github.com/chcbz/game/releases/tag/cards-v1)
+
+Extract the ZIP and open **hugh-cards.html** in a desktop browser. Pick the number on the printed card, or draw without repeats and play with A and L. No Wi-Fi or printer needed. 解压后用电脑浏览器打开 **hugh-cards.html**。选语言、按编号开局；也可直接随机抽卡。关闭对局即可换组。刷新或切换语言会洗牌，扫码和外部链接需联网。
+
+Build and verify: `npm ci && npm run cards`, then `VERIFY_QR=1 node portal/check-cards.cjs` with Playwright, pngjs and jsQR available. The ZIP contains both PDFs, the HTML game and bilingual host notes. 产物在 `portal-out/hugh-game-cards.zip`，核对 `portal-out/card-checksums.txt`。
+
 ### Printable brain break cards · 课间小游戏抽签卡
 
 [12 cards · English PDF](https://game.chcbz.net/print/game-cards-en.pdf) · [12 张抽签卡 · 中文 PDF](https://game.chcbz.net/print/game-cards-zh.pdf) · [Print a custom deck](https://game.chcbz.net/random-game-picker/#cards) · [自选游戏打印](https://game.chcbz.net/zh/random-game-picker/#cards)

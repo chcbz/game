@@ -200,7 +200,8 @@ input {
     margin-top: 4px;
   }
 }
-#deck-pdf {
+#cards h3 { margin: 22px 0 0; }
+#cards-zip, #deck-pdf {
   display: inline-block;
   font-weight: 800;
   text-decoration: underline;

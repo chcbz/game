@@ -12,6 +12,7 @@ export function toolPage({
   preload,
   feedTitle,
   worksheet,
+  archive,
   video,
   illustration,
   body,
@@ -37,6 +38,14 @@ export function toolPage({
       encodingFormat: "application/pdf",
       inLanguage: lang,
       isAccessibleForFree: true,
+    },
+    archive && {
+      "@type": "MediaObject",
+      name: archive.name,
+      contentUrl: archive.url,
+      encodingFormat: "application/zip",
+      isAccessibleForFree: true,
+      inLanguage: ["en", "zh-CN"],
     },
   ].filter(Boolean);
   const meta = {

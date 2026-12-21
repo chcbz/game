@@ -267,6 +267,21 @@ test("hero priority and module hints match the active tool only", () => {
   }
 });
 
+test("the printable numbers and classroom download match in both languages", () => {
+  const zip = "https://github.com/chcbz/game/releases/download/cards-v1/hugh-game-cards.zip";
+  for (const root of ["/", "/zh/"]) {
+    const html = read(root + "random-game-picker/index.html");
+    assert.ok(read(root+"offline-games/index.html").includes('href="'+root+'random-game-picker/#cards"'));
+    const media = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]).associatedMedia;
+    assert.equal(media[2].contentUrl, zip);
+    assert.equal(media[2].encodingFormat, "application/zip");
+    assert.ok(html.includes('id="cards-zip" href="'+zip+'"'));
+    for (const [i,game] of games.entries()) {
+      assert.ok(html.includes('href="'+root+'play/'+game[0]+'/">№ '+String(i+1).padStart(2,"0")+' · '+game[root==="/"?2:3]));
+    }
+  }
+});
+
 test("both offline guides point to the same versioned desktop download", () => {
   for (const path of ["/offline-games/", "/zh/offline-games/"]) {
     const html = read(path + "index.html");
