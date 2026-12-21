@@ -135,6 +135,7 @@ for (const zh of [false, true]) {
     const league = group?.slug === "team-building-games";
     const party = group?.slug === "party-games";
     const worksheet = "/print/reaction-lab-" + (zh ? "zh" : "en") + ".pdf";
+    const slides = "/print/team-break-" + (zh ? "zh" : "en");
     const workbook = "/print/round-robin-" + (zh ? "zh" : "en") + ".xlsx";
     const pdf = "/print/brackets-" + (zh ? "zh" : "en") + ".pdf";
     const offline = group?.slug === "offline-games";
@@ -237,14 +238,21 @@ for (const zh of [false, true]) {
         },
       }),
       ...(league && {
-        associatedMedia: {
+        associatedMedia: [{
           "@type": "MediaObject",
           name: L("Round robin Excel template for 3–8 teams", "3–8 队单循环赛 Excel 积分表模板"),
           encodingFormat: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           inLanguage: lang,
           contentUrl: origin + workbook,
           isAccessibleForFree: true,
-        },
+        }, ...["pptx","pdf"].map(ext=>({
+          "@type": "MediaObject",
+          name: L("Team building games · Brain break slides", "团队破冰游戏 · 课间投屏三连赛"),
+          encodingFormat: ext==="pdf"?"application/pdf":"application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          inLanguage: lang,
+          contentUrl: origin + slides + "." + ext,
+          isAccessibleForFree: true,
+        }))],
       }),
       ...(party && {
         associatedMedia: {
@@ -348,6 +356,7 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Solo test", "单人测速")} ↗</button><button class="btn" id="battle" disabled>${L("2P click battle", "双人手速赛")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(cps ? [] : group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ ${league ? `<a href="#break">${L("Brain break slides · Free PowerPoint & PDF","投屏破冰游戏 · 免费 PPT 和 PDF")} ↓</a>` : ""}
  ${cps ? `<button id="hundred-start" disabled>${L("100 clicks challenge", "100 次点击挑战")} ↗</button>` : ""}
  ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a> · <a href="#progress">${L("My progress","我的趋势")} ↓</a>` : ""}
  ${keyboard || item?.[0]==="tug" ? `<p><a href="${base}cps-test/#battle/5">${L("Race for 5 seconds · 2 player clicker battle", "双人同屏手速赛 · 比一比 5 秒能按几次")} ↗</a></p>` : ""}
@@ -375,6 +384,7 @@ for (const zh of [false, true]) {
      ? `<section class="info" id="print"><h2>${L("Printable tournament brackets for 3–8 players or teams", "3–8 人或队伍的单败淘汰赛对阵表打印模板")}</h2>
  <p>${L("For a paper tournament, choose your group size below. Print just that page in landscape. Write names beside P numbers and move the winner of each game to its matching # slot. Scan the QR code to play the same draw on one device.", "纸上办赛，按人数选择下方页码，横向打印对应页。在 P 编号旁写姓名或队名，每场胜者填到下一轮对应的 # 场次位置。扫码可在一台设备上从头玩同一签表。")}</p>
  <p><a href="${origin + base}team-building-games/#league/5">${L("Want everyone to play everyone? Generate a round robin schedule", "想让每两人都对战一次？生成单循环赛程")} ↗</a></p>
+ <p><a href="${base}team-building-games/#break">${L("One projector for the whole group? Try three brain break games", "想让所有人同时玩？试试投屏破冰三连赛")} ↗</a></p>
  <a id="print-pdf" class="btn" href="${pdf}" download>${L("Download all 6 sheets · PDF", "下载全部 6 张对阵表 PDF")} ↓</a>
  <p>${L("The PDF uses a fixed draw (#513). For a fresh draw, select a player count in the first column, then save the SVG and print it from your browser. For team play, choose one representative per side for each match.", "PDF 使用固定签表（#513）。想随机抽签，点表格第一列的人数，下载横版 SVG，用浏览器打开后打印。若按队比赛，每场每队派一位代表出战。")}</p>
  <h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
@@ -391,7 +401,14 @@ for (const zh of [false, true]) {
  }
  ${
    league
-     ? leagueKit(L, base, workbook) +
+     ? `<section id="break" class="info">
+ <h2>${L("Team building games for PowerPoint · Free brain break slides","团建破冰游戏 PPT · 课间三连赛")}</h2>
+ <p>${L("Project one screen. Each team writes one answer and reveals it together. Count the odd numbers, spot the matching pairs, then memorize six digits in five seconds. Award one point per round. Ties share the win.","只需一块屏幕。每队写下一个答案，同时亮出。先数奇数，再找相同的数字对，最后用 5 秒记住 6 个数字。每轮答对得 1 分，总分最高获胜，同分并列。")}</p>
+ <div class="actions"><button class="btn dark" id="break-play" disabled>${L("Present now","开始投屏")}</button><button class="btn" id="break-new" disabled>${L("New puzzles","换一套题")}</button><button id="break-send" disabled>${L("Share this set","分享这套题")} ↗</button></div>
+ <output id="break-link"></output>
+ <p>${L("Use the arrow keys or on-screen buttons to reveal answers. Send the link to replay the same puzzles. The eight-slide downloads always use set 513. Present them offline without macros or student devices. Only the optional two-player QR games need internet.","用方向键或翻页按钮揭晓答案。分享链接可让其他人重玩同一套题。下载版固定为第 513 套，共 8 页，可离线放映，不含宏，参与者无需手机。只有扫码双人加赛需要联网。")}</p>
+ <div class="actions"><a download id="break-pptx" href="${slides}.pptx">${L("Download PowerPoint (.pptx)","下载演示文稿（PPTX）")} ↓</a><a download id="break-pdf" href="${slides}.pdf">${L("Download PDF","下载 PDF")} ↓</a></div>
+ </section>` + leagueKit(L, base, workbook) +
        `<div class="info"><a href="${origin + base}party-games/#print">${L("Hosting a team event? Print a 3–8 team bracket with byes", "主持团建？打印 3–8 队淘汰赛对阵表（含轮空）")} ↗</a></div>`
      : ""
  }

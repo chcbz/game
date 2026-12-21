@@ -1,3 +1,4 @@
+import { breakDeck, breakSlide } from "./break.js";
 import { fixtures, standings, leagueSize } from "./round-robin.js";
 import { start, share } from "./arena.js";
 import { games } from "./catalog.js";
@@ -213,3 +214,93 @@ function invite() {
 }
 invite();
 window.addEventListener("hashchange", invite);
+
+let setNumber = 513;
+const play = $("break-play"),
+  fresh = $("break-new"),
+  send = $("break-send");
+const panel = $("panel");
+function selectSet(seed) {
+  setNumber = seed;
+  play.textContent = L("Present set ", "放映第 ") + seed + L("", " 套");
+  $("break-link").textContent = "";
+}
+function showBreak() {
+  const deck = breakDeck(setNumber, zh);
+  let i = 0;
+  panel.className = "projector";
+  panel.innerHTML = `<div id="break-stage" aria-live="polite"></div><div id="break-controls">
+ <button id="back-slide">${L("Back", "上一页")}</button>
+ <button id="next-slide"></button>
+ <button id="exit-slides">${L("Close", "关闭")}</button></div>`;
+  const back = $("back-slide"),
+    next = $("next-slide");
+  function show(index) {
+    i = index;
+    $("break-stage").innerHTML = breakSlide(deck[i], i, zh);
+    const link = $("break-stage").querySelector("a");
+    if (link)
+      import("./qr-code.js")
+        .then(({ drawCode }) => {
+          if (!link.isConnected) return;
+          const code = document.createElement("canvas");
+          code.width = code.height = 336;
+          code.setAttribute("aria-hidden", "true");
+          drawCode(code, link.href);
+          link.prepend(code);
+        })
+        .catch(() => {}); // The playable link also works without the QR module.
+    back.disabled = !i;
+    next.textContent = i === 7 ? L("Restart", "重新开始") : L("Next", "下一页");
+  }
+  back.onclick = () => show(i - 1);
+  next.onclick = () => show((i + 1) % 8);
+  $("exit-slides").onclick = () => panel.close();
+  panel.onkeydown = (e) => {
+    if (
+      !panel.classList.contains("projector") ||
+      !["ArrowLeft", "ArrowRight"].includes(e.key)
+    )
+      return;
+    e.preventDefault();
+    if (!e.repeat) (e.key === "ArrowLeft" ? back : next).click();
+  };
+  panel.addEventListener(
+    "close",
+    () => {
+      panel.onkeydown = null;
+      panel.classList.remove("projector");
+    },
+    { once: true },
+  );
+  show(0);
+  panel.showModal();
+  next.focus();
+}
+function syncBreak() {
+  const seed = /^#break\/([1-9]\d{0,5})$/.exec(location.hash);
+  if (seed || location.hash === "#break") {
+    selectSet(seed ? Number(seed[1]) : 513);
+    $("language").hash = location.hash;
+    $("break").scrollIntoView();
+  } else if ($("language").hash.startsWith("#break")) $("language").hash = "";
+}
+play.onclick = showBreak;
+fresh.onclick = () => {
+  const seed = setNumber + 1 + Math.floor(Math.random() * 999998);
+  const hash = "#break/" + (((seed - 1) % 999999) + 1);
+  history.replaceState(null, "", hash);
+  syncBreak();
+  showBreak();
+};
+send.onclick = () =>
+  share(
+    base + "#break/" + setNumber,
+    L("Team brain break", "团队破冰三连赛") + " · " + setNumber,
+    $("break-link"),
+    true,
+  );
+play.disabled = fresh.disabled = send.disabled = false;
+selectSet(513);
+syncBreak();
+window.addEventListener("hashchange", syncBreak);

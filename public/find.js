@@ -23,7 +23,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       terms +=
         " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";
     if (link.pathname.endsWith("/team-building-games/"))
-      terms += " round robin schedule generator team tournament standings csv excel xlsx template 积分表模板 单循环赛程生成器 积分表 轮空 3 4 5 6 7 8";
+      terms += " free team building games ppt powerpoint download brain break slides classroom games 团建破冰游戏 课间投屏游戏 round robin schedule generator team tournament standings csv excel xlsx template 积分表模板 单循环赛程生成器 积分表 轮空 3 4 5 6 7 8";
     if (link.pathname.endsWith("/party-games/"))
       terms += " printable single elimination tournament brackets PDF team byes 3 4 5 6 7 8 player template 可打印 对阵表 模板 单败淘汰赛 轮空";
     if (link.pathname.endsWith("/offline-games/"))

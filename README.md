@@ -41,6 +41,18 @@ Open the file in a modern desktop browser. It includes both printable worksheets
 
 Use the same hand and input for five GO signals and five beeps. Compare the medians, rest, then reverse the order. Export the last two runs as CSV before closing. The sheet includes a QR code, a worked example and a table for 20 measurements. No microphone required.
 
+### Team building games · Brain break slides · 团建破冰三连赛
+
+[Present online](https://game.chcbz.net/team-building-games/#break) · [PowerPoint](https://game.chcbz.net/print/team-break-en.pptx) · [PDF](https://game.chcbz.net/print/team-break-en.pdf)
+
+[中文投屏](https://game.chcbz.net/zh/team-building-games/#break) · [中文 PPTX](https://game.chcbz.net/print/team-break-zh.pptx) · [中文 PDF](https://game.chcbz.net/print/team-break-zh.pdf)
+
+Split into teams. Count odd numbers, find matching codes, then remember a six-digit sequence. Each team writes one answer per round. Use the arrows to reveal answers and award one point each. The eight-slide downloads work offline; the optional QR codes link to two-player browser games. PowerPoint slides are fixed images with links, not editable text templates.
+
+下载版是固定第 513 套，每页为整张图，答案页有加赛链接和二维码。在线版点「换一套题」后分享链接，收件人可重玩同一套题。在线版与下载版共用 `public/break.js`。浏览器不会自动下载演示文件。
+
+重新导出：另装可选开发工具 `pptxgenjs@4.0.1 jszip pdf-lib@1.17.1 @hyzyla/pdfium@3.0.1 pngjs jsqr playwright` 和 Chromium，设置 NODE_PATH 后执行 `node slides.mjs`（输出预览至 portal-out，需先创建此目录），然后 `npm run build`。生成时校验 PPTX 内图片、PDF 页面上的二维码与链接，`VERIFY_QR=1 node check-break.cjs` 检查下载、投屏、分享和断网重玩。
+
 ### Round robin Excel template · 单循环赛自动积分表
 
 **[Download Excel (.xlsx)](https://game.chcbz.net/print/round-robin-en.xlsx)** · **[下载中文版 Excel](https://game.chcbz.net/print/round-robin-zh.xlsx)** · [Try match 7 of 10](https://game.chcbz.net/team-building-games/#league/5/7) · [打开五队赛第 7 场](https://game.chcbz.net/zh/team-building-games/#league/5/7)

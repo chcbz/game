@@ -101,7 +101,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         paths.includes(link[1]) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare|cps-test\/#hundred)$/.test(
+            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -124,8 +124,16 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
               "/print/round-robin-" +
                 (p.startsWith("/zh/") ? "zh" : "en") +
                 ".xlsx" &&
-            new URL(meta.associatedMedia.contentUrl).pathname === link[1] &&
+            new URL(meta.associatedMedia[0].contentUrl).pathname === link[1] &&
             read(link[1]).startsWith("PK")) ||
+          (p.endsWith("/team-building-games/") &&
+            /^\/print\/team-break-(en|zh)\.(pptx|pdf)$/.test(link[1]) &&
+            meta.associatedMedia
+              .slice(1)
+              .some((m) => new URL(m.contentUrl).pathname === link[1]) &&
+            read(link[1]).startsWith(
+              link[1].endsWith(".pdf") ? "%PDF-" : "PK",
+            )) ||
           (p.endsWith("/party-games/") &&
             /^\/print\/brackets-(en|zh)\.pdf(#page=[1-6])?$/.test(link[1]) &&
             new URL(meta.associatedMedia.contentUrl).pathname ===

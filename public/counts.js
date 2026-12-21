@@ -27,6 +27,7 @@ const source = () => {
   if (
     (page === "team-building-games" &&
       /^#league\/[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
+    (page === "team-building-games" && /^#break\/[1-9]\d{0,5}$/.test(location.hash)) ||
     location.hash.startsWith("#v1/") ||
     location.hash.startsWith("#ten/") ||
     location.hash.startsWith("#blind3/") ||
