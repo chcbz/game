@@ -10,6 +10,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     s
       .normalize("NFKC")
       .toLowerCase()
+      .replace(/\bco[– -]?op\b/g, "coop")
       .replace(/[–-]/g, " ")
       .replace(/(\d)\s+秒/g, "$1秒");
   const entries = [];
@@ -91,6 +92,12 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       id,
     );
   }
+  add(
+    base+"2-player-rhythm-game/",
+    zh ? "双人节奏默契挑战" : "2 player rhythm game",
+    "two 2 player rhythm game online co op music games same keyboard one phone cooperation duet partner sync test bpm 双人默契游戏 情侣默契挑战 同键盘 手机 双人合作音游 双人节奏游戏 合拍",
+    "♫",
+  );
   add(
     "/classic/",
     zh ? "经典街机" : "Classic arcade · 中文",

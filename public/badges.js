@@ -2,6 +2,7 @@ import { durations } from "./widget-code.js";
 // The badge is the same for everyone. Values live in the Markdown text
 // and challenge fragment, never in a per-player image request.
 export const badges = {
+  duet: ["Rhythm duet", "双人合拍", "2-player-rhythm-game", "duet", "#b9a6ff"],
   memory: [
     "Picture recall",
     "看图记忆",

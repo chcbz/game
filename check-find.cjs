@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 31);
+    assert.equal(await p.locator("#find-list a").count(), 32);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -171,6 +171,17 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/same-keyboard-games/",
       );
     }
+    for (const query of [
+      "two player rhythm game",
+      "双人默契游戏",
+      "co-op music",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p.locator("#find-list a").first().getAttribute("href"),
+        "/zh/2-player-rhythm-game/",
+      );
+    }
     await p.fill("#query", "rhythm");
     await p.press("#query", "Enter");
     await p.waitForURL(base + "/zh/play/beat/");
@@ -231,7 +242,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 31 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 32 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();
