@@ -102,6 +102,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "spacebar counter 10 seconds",
       "60 second right click",
       "空格键计数器",
+      "embed cps test",
+      "嵌入手速测试",
       "2 player clicker battle",
       "双人手速赛",
     ]) {

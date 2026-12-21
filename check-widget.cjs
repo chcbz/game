@@ -11,8 +11,10 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
   });
   await new Promise((resolve) => publisher.listen(0, "127.0.0.1", resolve));
   try {
-    for (const ten of [true, false]) {
-      const file = ten ? "/ten-widget.html" : "/reaction-widget.html";
+    for (const kind of ["cps", "ten", "reaction"]) {
+      const file = "/" + kind + "-widget.html";
+      const cps = kind === "cps",
+        ten = kind === "ten";
       await Promise.all(
         ["/", "/zh/"].map(async (root) => {
           const zh = root === "/zh/";
@@ -31,7 +33,11 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
           const url =
             base +
             root +
-            (ten ? "10-second-challenge/" : "reaction-time-test/");
+            (cps
+              ? "cps-test/"
+              : ten
+                ? "10-second-challenge/"
+                : "reaction-time-test/");
           const result = await page.goto(url);
           assert.match(
             result.headers()["content-security-policy"],
@@ -49,6 +55,22 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
               "#embed",
             ),
           );
+          if (cps) {
+            for (const n of [60, 30, 10, 5, 1]) {
+              await page.selectOption("#embed-duration", String(n));
+              await frame
+                .locator("header span")
+                .filter({ hasText: new RegExp("^" + n + " s") })
+                .waitFor();
+              assert.equal(await page.locator("iframe").count(), 1);
+              if (n === 5 && process.env.CPS_PREVIEW)
+                await page
+                  .locator("iframe")
+                  .screenshot({
+                    path: process.env.CPS_PREVIEW + (zh ? "zh" : "en") + ".png",
+                  });
+            }
+          }
           const code = await page.locator("#embed textarea").inputValue();
           assert.ok(
             code.includes(
@@ -56,6 +78,7 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
                 file +
                 "#" +
                 (zh ? "zh" : "en") +
+                (cps ? "/1" : "") +
                 '"',
             ),
           );
@@ -91,13 +114,17 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
           await pad.waitFor();
           assert.match(
             await pad.innerText(),
-            ten
+            cps
               ? zh
-                ? /开始/
-                : /Start/
-              : zh
-                ? /开始测反应/
-                : /Test my reaction/,
+                ? /点按开始/
+                : /Tap to start/
+              : ten
+                ? zh
+                  ? /开始/
+                  : /Start/
+                : zh
+                  ? /开始测反应/
+                  : /Test my reaction/,
           );
           assert.equal(await pad.evaluate(() => window.origin), "null");
           assert.equal(await pad.evaluate(() => document.referrer), "");
@@ -112,13 +139,43 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
             await page.locator("iframe").screenshot({
               path: process.env.TEN_PREVIEW + (zh ? "zh" : "en") + ".png",
             });
-          if (!ten && process.env.WIDGET_PREVIEW && zh)
+          if (!ten && !cps && process.env.WIDGET_PREVIEW && zh)
             await page
               .locator("iframe")
               .screenshot({ path: process.env.WIDGET_PREVIEW });
           const hit = () => (zh ? pad.tap() : pad.press("Space"));
           let target = "";
-          if (ten) {
+          if (cps) {
+            await hit();
+            await frame.locator(".running").waitFor();
+            await pad.evaluate(() => window.dispatchEvent(new Event("blur")));
+            assert.match(
+              await frame.locator("output").innerText(),
+              zh ? /中断/ : /Interrupted/,
+            );
+            await frame.locator("button:enabled").waitFor();
+            await hit();
+            await hit();
+            if (!zh) {
+              await pad.click();
+              await page.keyboard.down("Space");
+              await page.keyboard.down("Space");
+              await page.keyboard.up("Space");
+            } else {
+              await pad.press("Space");
+              await hit();
+            }
+            await hit();
+            await frame
+              .locator("output")
+              .filter({ hasText: "3.0 CPS" })
+              .waitFor();
+            target = "/cps/1/" + (zh ? "touch" : "space") + "/3";
+            assert.equal(
+              await frame.locator("a").getAttribute("href"),
+              root + "cps-test/#widget" + target,
+            );
+          } else if (ten) {
             await hit();
             await frame.locator(".running").waitFor();
             await pad.evaluate(() => window.dispatchEvent(new Event("blur")));
@@ -160,7 +217,21 @@ const base = process.env.BASE || "http://127.0.0.1:18998";
           const popup = page.waitForEvent("popup");
           await frame.locator("a").click();
           const full = await popup;
-          await full.waitForSelector(ten ? "#ten-goal:visible" : "#measure");
+          await full.waitForSelector(
+            cps ? "#cps-goal:visible" : ten ? "#ten-goal:visible" : "#measure",
+          );
+          if (cps) {
+            assert.match(await full.innerText("#cps-goal"), /3.0 CPS/);
+            assert.ok(
+              (await full.getAttribute("#language", "href")).endsWith(
+                "#widget" + target,
+              ),
+            );
+            assert.equal(
+              await full.getAttribute('[data-seconds="1"]', "aria-pressed"),
+              "true",
+            );
+          }
           if (ten) {
             const ms = Number(target.split("/").pop());
             assert.ok(

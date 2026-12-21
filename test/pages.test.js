@@ -13,6 +13,7 @@ const read = (p) => readFileSync(dir + p, "utf8");
 test("embed is standalone, unindexed, and linked from both language editions", () => {
   for (const [file, slug] of [
     ["reaction-widget.html", "reaction-time-test"],
+    ["cps-widget.html", "cps-test"],
     ["ten-widget.html", "10-second-challenge"],
   ]) {
     const widget = read("/" + file);

@@ -30,3 +30,21 @@ $("#copy-embed").onclick = async () => {
     );
   }
 };
+const duration = $("#embed-duration");
+if (duration) {
+  const template = kit.querySelector("template").content.firstElementChild;
+  const path = template.getAttribute("src");
+  const field = kit.querySelector("textarea");
+  const original = field.defaultValue;
+  duration.onchange = () => {
+    const selected = duration.value;
+    if (!["1", "5", "10", "30", "60"].includes(selected)) return;
+    const src = path + (selected === "5" ? "" : "/" + selected);
+    field.value = original.replace(path, src);
+    template.setAttribute("src", src);
+    $("#embed-status").textContent = "";
+    kit.querySelector("iframe")?.remove();
+    preview();
+  };
+  duration.onchange();
+}

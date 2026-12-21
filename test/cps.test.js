@@ -26,6 +26,12 @@ test("CPS locks input, counts the first press and excludes the deadline", () => 
 });
 test("CPS bounded invitation and decimal rate", () => {
   assert.equal(rate(readGoal("#cps/5/mouse/37")), "7.4");
+  assert.deepEqual(
+    readGoal("#widget/cps/5/mouse/37"),
+    readGoal("#cps/5/mouse/37"),
+  );
+  assert.equal(readGoal("#widget/cps/1/key/30"), null);
+  assert.equal(readGoal("#widget/cps/1/touch/30/foo"), null);
   for (const h of [
     "#cps/0/space/5",
     "#cps/3/touch/2",

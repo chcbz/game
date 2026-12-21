@@ -18,7 +18,11 @@ export function frameGoal(hash) {
   return m && +m[1] <= 300 ? +m[1] : null;
 }
 const source = () => {
-  if (location.hash === "#widget" || location.hash.startsWith("#widget/ten/"))
+  if (
+    location.hash === "#widget" ||
+    location.hash.startsWith("#widget/ten/") ||
+    (page === "cps-test" && location.hash.startsWith("#widget/cps/"))
+  )
     return "widget";
   if (
     (page === "team-building-games" &&

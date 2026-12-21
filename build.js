@@ -70,6 +70,7 @@ function put(path, text) {
 }
 put("reaction-widget.html", widget());
 put("ten-widget.html", widget("ten"));
+put("cps-widget.html",widget("cps"));
 for (const zh of [false, true]) {
   const L = (en, cn) => (zh ? cn : en),
     base = zh ? "/zh/" : "/",
@@ -331,7 +332,7 @@ for (const zh of [false, true]) {
  ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
  <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${league ? '<link rel="stylesheet" href="/league.css">' : ""}${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}${home ? '<link rel="stylesheet" href="/home.css">' : ""}
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
- <script type="module" src="/arena.js"></script>${league ? '<script type="module" src="/league.js"></script>' : ""}${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
+ <script type="module" src="/arena.js"></script>${league ? '<script type="module" src="/league.js"></script>' : ""}${test ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
@@ -399,6 +400,7 @@ for (const zh of [false, true]) {
  ${action("duel",L("Mixed duel","混合对战"))}
  </section>
  <section class="info" id="pace">
+ <a href="#embed">${L("Embed the click speed test on your site", "把手速测试嵌入你的网站")} ↓</a>
  <h2>${L("Can you keep a steady pace?", "你能保持匀速吗？")}</h2>
  <p>${L("Pick a target. The orange bar counts your presses; purple shows an even pace toward the target, not another player’s live taps. A positive gap means you’re ahead.", "选一个目标。橙条是你的实际次数，紫条是按目标匀速推进的次数，并非对方实时操作。差值为正表示领先。")}</p>
  <div id="pace-list">${[
@@ -518,7 +520,7 @@ for (const zh of [false, true]) {
  <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>
  <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}
  ${reaction ? groupKit(L) : ""}
- ${reaction || ten ? embedKit(origin, zh, ten) : ""}
+ ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
  ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
  <div class="title" id="games"><h2>${daily ? L("Practice individual games", "单项练习") : ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}

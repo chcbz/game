@@ -1,6 +1,6 @@
 export function readGoal(hash) {
   const match =
-    /^#cps\/(1|5|10|30|60)\/(mouse|right|touch|pen|space)\/([1-9]\d{0,5})$/.exec(
+    /^#(?:widget\/)?cps\/(1|5|10|30|60)\/(mouse|right|touch|pen|space)\/([1-9]\d{0,5})$/.exec(
       hash,
     );
   return match
@@ -97,7 +97,9 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
     goal = readGoal(location.hash);
     const battle = battleDuration(location.hash);
     goalText.hidden = !goal && !battle;
-    language.href = base + (goal || battle ? location.hash : "");
+    language.href =
+      base +
+      (goal || battle || location.hash === "#embed" ? location.hash : "");
     $("#battle").classList.toggle("dark", !!battle);
     start.classList.toggle("dark", !battle);
     if (battle) {

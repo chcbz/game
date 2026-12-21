@@ -84,6 +84,20 @@ The original 30 fps clip shows 09.967 → 10.000 → 10.033. Browser playback ca
 
 ### Free games for blogs and classrooms · 免费网页小游戏组件
 
+[![Play the 5 second click speed test or get the embed code](docs/cps-widget.png)](https://game.chcbz.net/cps-test/#embed)
+
+**Click speed test & spacebar counter** · [Pick a duration and copy HTML](https://game.chcbz.net/cps-test/#embed) · [手速测试组件，选择时长并复制代码](https://game.chcbz.net/zh/cps-test/#embed)
+
+Use `#en` or `#zh` for five seconds. Append `/1`, `/10`, `/30` or `/60` for other durations. The first press locks left or right click, touch, pen or Space. Readers can open the full game with their own target. No score is sent to the host page.
+
+```html
+<iframe src="https://game.chcbz.net/cps-widget.html#en"
+  title="Click speed test · Hugh Games" width="100%" height="300"
+  loading="lazy" referrerpolicy="no-referrer"
+  sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+  style="border:0;max-width:520px"></iframe>
+```
+
 [![Play the 10 second stopwatch and get the embed code](docs/ten-widget.png)](https://game.chcbz.net/10-second-challenge/#embed)
 
 **10 second challenge** · [Live preview & HTML](https://game.chcbz.net/10-second-challenge/#embed) · [中文预览及代码](https://game.chcbz.net/zh/10-second-challenge/#embed)
@@ -112,7 +126,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
   style="border:0;max-width:520px"></iframe>
 ```
 
-站长可免费嵌入此组件。只有 `/reaction-widget.html` 和 `/ten-widget.html` 允许跨站嵌入，不要开放主站的 frame-ancestors。widget.js 在构建时复用完整版的 bindTrial 和 bindStopwatch 函数，生成带脚本和样式哈希的单文件；上线时需同步 Nginx 规则。10 秒挑战试玩后可主动打开主站，用 #widget/ten/visible/毫秒数 片段带入目标。只有主动点击进入主站且已授权匿名计数时才会记录 widget 来源，无法推断站外试玩次数。运行 `PLAYWRIGHT_PATH=... CHECK_WIDGET=1 bash deploy/check-crawl.sh` 在临时 Nginx 中做跨域测试。
+站长可免费嵌入此组件。只有 `/cps-widget.html`、`/reaction-widget.html` 和 `/ten-widget.html` 允许跨站嵌入，不要开放主站的 frame-ancestors。widget.js 在构建时复用完整版的 newRun、hit、rate、bindTrial 和 bindStopwatch 函数，生成带脚本和样式哈希的单文件；上线时需同步 Nginx 规则。10 秒挑战试玩后可主动打开主站，用 #widget/ten/visible/毫秒数 片段带入目标。只有主动点击进入主站且已授权匿名计数时才会记录 widget 来源，无法推断站外试玩次数。运行 `PLAYWRIGHT_PATH=... CHECK_WIDGET=1 bash deploy/check-crawl.sh` 在临时 Nginx 中做跨域测试。
 
 ## 项目说明
 
