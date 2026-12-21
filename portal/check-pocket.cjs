@@ -50,6 +50,50 @@ const name = path.join(tmp, "离线游戏 #1.html");
     await page.click("#import-match summary");
     await page.fill("#invite-text", "https://example.org/#v1/duel/2/1");
     assert.ok(await page.isDisabled("#import-play"));
+    await page.click("#try-pace");
+    assert.match(await page.innerText("#invite-preview"), /30 taps in 5 s/);
+    await page.click("#import-play");
+    assert.match(await page.innerText(".room h2"), /Power Pull/);
+    await page.click("#change-keys");
+    await page.click('[data-pair="FJ"]');
+    await page.keyboard.down("f");
+    await page.keyboard.down("j");
+    assert.equal(await page.locator("#key-dialog .pressed").count(), 2);
+    await page.keyboard.up("j");
+    await page.keyboard.up("f");
+    await page.click("#apply-keys");
+    await page.click("#start");
+    await page.waitForSelector(".meter:not([hidden])");
+    await page.keyboard.press("a");
+    await page.keyboard.press("f");
+    await page.waitForSelector("#pull-retry");
+    const bins = async (n) =>
+      page
+        .locator(".pull-report tbody tr")
+        .nth(n)
+        .locator("td")
+        .allTextContents();
+    assert.deepEqual(await bins(1), ["9", "7", "6", "5", "3", "6.0"]);
+    assert.equal((await bins(0))[5], "0.2");
+    await page.click("#pull-retry");
+    assert.match(await page.innerText(".room h2"), /Power Pull/);
+    await page.click("#change-keys");
+    await page.click('[data-pair="AL"]');
+    await page.click("#apply-keys");
+    await page.click("#panel .exit");
+    await page.click("#import-match summary");
+    await page.fill(
+      "#invite-text",
+      "https://game.chcbz.net/zh/daily-challenge/#today",
+    );
+    await page.click("#import-play");
+    assert.ok(
+      (await page.innerText(".room small")).includes(
+        new Date().toISOString().slice(0, 10).replaceAll("-", ""),
+      ),
+    );
+    await page.click(".exit");
+    await page.click("#import-match summary");
     const cup = "https://game.chcbz.net/zh/party-games/#v1/cup/5/513";
     await page.fill("#invite-text", "Hugh Games · 挑战好友\n" + cup);
     assert.match(await page.innerText("#invite-preview"), /5 players.*513/);
@@ -179,7 +223,7 @@ const name = path.join(tmp, "离线游戏 #1.html");
     await page.waitForSelector("body[data-game=tug] #stats");
     assert.deepEqual(errors, []);
     console.log(
-      "Offline file: 26 bilingual screens, all games, 8-player bracket, keyboard/touch duel, local history, QR, cross-language cup import, daily practice and shared link round-trip passed. No external requests.",
+      "Offline file: 26 bilingual screens, all games, key pairs, 5 s replay, daily card, 8-player bracket, keyboard/touch duel, local history, QR, cross-language cup import, daily practice and shared link round-trip passed. No external requests.",
     );
   } finally {
     await browser.close();

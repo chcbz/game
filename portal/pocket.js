@@ -3,9 +3,7 @@
 import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { inviteRoutes } from "./invite.js";
-import { collections } from "../content.js";
-import { games, modes } from "../public/catalog.js";
+import { games } from "../public/catalog.js";
 const read = (name) => readFileSync("portal-out/" + name, "utf8");
 const pages = {};
 for (const lang of ["en", "zh"]) {
@@ -50,10 +48,8 @@ const output = await build({
     const games=document.querySelector('a[href="#games"]');
     if(games)games.onclick=e=>{e.preventDefault();document.querySelector("#games").scrollIntoView()};
     addEventListener("hashchange",()=>location.reload());
-    import("./arena.js").then(({start})=>{
-      if(!page.id) import("../portal/invite.js").then(({installImport})=>
-        installImport(${JSON.stringify(inviteRoutes(games,collections))},page.lang==="zh-CN",${JSON.stringify(modes)},start));
-    });
+    if(page.id) import("./arena.js");
+    else import("./welcome.js");
     `,
     resolveDir: process.cwd() + "/portal-out",
   },

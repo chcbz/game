@@ -27,17 +27,19 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
-### Hugh Games Pocket v2 · 12 offline HTML games in a single file
+### Hugh Games Pocket v3 · 12 offline HTML games in a single file
 
-**[Download hugh-games.html · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v2/hugh-games.html)** · [Play a 5-player draw online](https://game.chcbz.net/party-games/#v1/cup/5/513) · [中文试玩同一签表](https://game.chcbz.net/zh/party-games/#v1/cup/5/513)
+**[Download hugh-games.html · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v3/hugh-games.html)** · [Play a 5-player draw online](https://game.chcbz.net/party-games/#v1/cup/5/513) · [中文试玩同一签表](https://game.chcbz.net/zh/party-games/#v1/cup/5/513)
 
-Open the downloaded file in a modern desktop browser. No installation, web server or connection needed. In the main menu choose **Play a challenge link offline** and paste this link to reproduce the same opening draw:
+**[Static HTML5 game ZIP · 静态站点部署包](https://github.com/chcbz/game/releases/download/pocket-v3/hugh-games-party.zip)** · [Which download?](https://game.chcbz.net/offline-games/#static-zip) · [两种下载有何区别？](https://game.chcbz.net/zh/offline-games/#static-zip)
+
+Open hugh-games.html in a modern desktop browser. No installation, web server or connection needed. In the main menu choose **Play a challenge link offline** and paste this link to reproduce the same opening draw:
 
 ```text
 https://game.chcbz.net/party-games/#v1/cup/5/513
 ```
 
-在电脑浏览器打开文件，展开「离线打开挑战链接」，粘贴上面的地址即可无网开赛。支持官网 #v1/ 比赛链接，包括单项、每日挑战和 3–8 人聚会赛。不会同步得分，不含单人测速目标。
+在电脑浏览器打开文件，展开「离线打开挑战链接」，粘贴上面的地址即可无网开赛。支持官网 #v1/ 比赛链接，包括单项、每日挑战和 3–8 人聚会赛。不会同步得分，不含单人测速目标。也可粘贴五秒拔河 #pull/ 节奏、每日挑战 #today 链接，或直接加载「五秒 30 次」示例。
 
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
@@ -176,7 +178,7 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 
 ## 共用键盘
 
-[同键盘双人小游戏](https://game.chcbz.net/zh/same-keyboard-games/)和 12 款游戏的回合准备页均可测试、切换键位。A + L、F + J、Q + P、Z + M、← + →、W + ↑ 六组可选。使用物理位置，按住第一键再按第二键，反过来也试一次。仅验证浏览器能否同时收到这一对键，不测输入延迟。只在本机保存已确认的预设编号，邀请链接不含键位。改键不影响触屏、单人测速或已发布的 Pocket v2 文件。运行 `node check-keys.cjs` 验证改键及离线计分。
+[同键盘双人小游戏](https://game.chcbz.net/zh/same-keyboard-games/)和 12 款游戏的回合准备页均可测试、切换键位。A + L、F + J、Q + P、Z + M、← + →、W + ↑ 六组可选。使用物理位置，按住第一键再按第二键，反过来也试一次。仅验证浏览器能否同时收到这一对键，不测输入延迟。只在本机保存已确认的预设编号，邀请链接不含键位。改键不影响触屏、单人测速或已发布的 Pocket v1/v2 文件。运行 `node check-keys.cjs` 验证改键及离线计分。
 
 ## 每日挑战卡片、RSS 与静态预览
 
@@ -208,7 +210,7 @@ systemctl --user list-timers hugh-games-daily.timer
 
 使用 Node 22 和 zip，先执行 `npm ci` 安装锁定版本的构建依赖，再执行 `npm run pocket` 生成 `portal-out/hugh-games.html`。普通主站构建仍无需安装依赖。单文件复用下方可移植版的 26 个中英文界面，图片、代码与样式全部内联。HTML 的 CSP 默认拒绝网络资源，仅允许指定脚本与样式及内联图片。没有统计、后台服务或外部脚本。只在玩家主动打开官网或挑战链接时需要联网。浏览器可能禁止本地文件保存战绩。
 
-用 `npm run check:pocket` 断网测试，环境同 check:browser；可设置 `VERIFY_QR=1` 校验二维码。发布后设置 `DOWNLOAD_URL=https://game.chcbz.net/zh/offline-games/` 会先下载线上文件与本地构建逐字节比对。下载链接固定指向 GitHub Release pocket-v2，后续更新需同步版本链接；历史包请从相应标签复现。
+用 `npm run check:pocket` 断网测试，环境同 check:browser；可设置 `VERIFY_QR=1` 校验二维码。发布后设置 `DOWNLOAD_URL=https://game.chcbz.net/zh/offline-games/` 会先下载线上文件与本地构建逐字节比对。下载链接固定指向 GitHub Release pocket-v3，后续更新需同步版本链接；历史包请从相应标签复现。
 
 ## 可移植 HTML5 派对版
 

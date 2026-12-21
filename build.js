@@ -13,8 +13,9 @@ import { collections, tips } from "./content.js";
 import { watchPage, videoMap } from "./watch.js";
 import { embedKit, widget } from "./widget.js";
 const origin = "https://game.chcbz.net",
-  pocketURL =
-    "https://github.com/chcbz/game/releases/download/pocket-v2/hugh-games.html",
+  downloads = "https://github.com/chcbz/game/releases/download/pocket-v3/",
+  pocketURL = downloads + "hugh-games.html",
+  zipURL = downloads + "hugh-games-party.zip",
   urls = [],
   videos = [];
 const out = process.argv[2] || "dist";
@@ -194,15 +195,18 @@ for (const zh of [false, true]) {
       isAccessibleForFree: true,
       ...(pause && { video: pause }),
       ...(offline && {
-        associatedMedia: {
+        associatedMedia: [
+          [pocketURL, "text/html", "Hugh Games Pocket"],
+          [zipURL, "application/zip", "Hugh Games Party Arena"],
+        ].map(([contentUrl, encodingFormat, name]) => ({
           "@type": "MediaObject",
-          name: "Hugh Games Pocket",
-          version: "2",
-          contentUrl: pocketURL,
-          encodingFormat: "text/html",
+          name,
+          version: "3",
+          contentUrl,
+          encodingFormat,
           isAccessibleForFree: true,
           inLanguage: ["en", "zh-CN"],
-        },
+        })),
       }),
       ...(!item && {
         isPartOf: {
@@ -383,13 +387,18 @@ for (const zh of [false, true]) {
  }
  ${
    offline
-     ? `<section class="info" id="desktop"><h2>${L("Pocket v2: 12 offline games in one HTML file", "Pocket v2：12 款离线小游戏，单个 HTML 文件")}</h2>
+     ? `<section class="info" id="desktop"><h2>${L("Pocket v3: 12 offline games in one HTML file", "Pocket v3：12 款离线小游戏，单个 HTML 文件")}</h2>
  <p>${L("Download once while online. Open hugh-games.html in a modern desktop browser, even without Wi-Fi. No install, account or server. Play solo, share A and L with a friend, or pass the keyboard around for a 3–8 player cup.", "联网时下载一次，用新版桌面浏览器打开 hugh-games.html。无需安装、账号或服务器。可单人练习、用 A 和 L 双人同屏，或让 3–8 人轮换键盘打淘汰赛。")}</p>
  <p><a id="pocket" class="btn dark" href="${pocketURL}" rel="noreferrer">${L("Download HTML from GitHub ↓", "从 GitHub 下载 HTML ↓")}</a></p>
  <p>${L("The file works on its own. Your browser may restrict local saves. If your phone only previews HTML, use the offline browser option above.", "文件可独立运行。战绩能否保存取决于浏览器的本地文件权限。手机若只能预览 HTML，请使用上方的网页离线模式。")}</p>
  <h3>${L("How do I replay a friend’s challenge without Wi-Fi?", "没网时，怎么重玩好友分享的比赛？")}</h3>
  <p>${L("Copy a match link before you go offline. In the downloaded file’s main menu, expand “Play a challenge link offline”, paste the link and check the game and mode. This restores the starting setup, not the scores. Solo stopwatch, CPS and reaction test targets aren’t included.", "出发前先复制好友发来的比赛链接。打开已下载的文件，在主菜单展开「离线打开挑战链接」，粘贴后核对游戏和模式。复现的是比赛开局，不同步分数，不支持单人秒表、手速和反应测试目标。")}</p>
+ <p>${L("No link yet? Select the 30-tap example to try a five-second pace offline. For daily cards ending in #today, the file uses your device’s UTC date. To play on one keyboard, choose Test or change keys before a round.", "还没有链接？在导入区选「五秒 30 次」就能断网挑战。粘贴以 #today 结尾的每日卡片链接，会按设备当前 UTC 日期开赛。共用键盘时，回合开始前可选「测试或更换按键」。")}</p>
  <a href="${origin + base}party-games/#v1/cup/5/513">${L("Example: 5-player knockout draw · #513", "示例：5 人淘汰赛签表 · #513")} ↗</a>
+ <p><a href="${origin + base}play/tug/#pull/9-7-6-5-3">${L("Five-second tapping pace · 30 taps", "五秒拔河节奏 · 30 次")} ↗</a></p>
+ <h3 id="static-zip">${L("Single HTML file or HTML5 game ZIP?", "单个 HTML 和 HTML5 游戏 ZIP，应该下载哪个？")}</h3>
+ <p>${L("For one computer without a server, use the HTML file above. For a static website, extract the ZIP into one directory and serve index.html over HTTP or HTTPS. Use zh.html for Chinese. Keep the JavaScript, CSS and SVG files together. Opening the ZIP’s index.html as a local file may block game modules.", "个人电脑断网玩，选上方 HTML 单文件。部署到静态网站，选 ZIP，解压到同一目录，通过 HTTP 或 HTTPS 访问 index.html，中文入口是 zh.html。保留同目录的 JS、CSS 和 SVG 文件；直接双击解压后的 index.html 可能无法加载游戏模块。")}</p>
+ <a id="party-zip" href="${zipURL}" rel="noreferrer">${L("Download static game ZIP from GitHub", "从 GitHub 下载静态游戏 ZIP")} ↓</a>
  </section>`
      : ""
  }

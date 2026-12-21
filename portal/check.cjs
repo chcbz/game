@@ -74,7 +74,26 @@ const dir = "/files/host/path/";
     await f.waitForSelector("#stats");
     const shot = async (name) =>
       p.screenshot({ path: "portal-out/" + name + ".png" });
+    await f.waitForSelector("#import-match");
     await shot("menu");
+    await f.click("#import-match summary");
+    await f.fill(
+      "#invite-text",
+      "https://game.chcbz.net/zh/play/tug/#pull/3-5-6-7-9",
+    );
+    await f.click("#import-play");
+    assert.match(await f.innerText(".room"), /Power Pull/);
+    assert.match(await f.innerText(".room"), /3 \/ 5 \/ 6 \/ 7 \/ 9/);
+    await f.click(".exit");
+    await f.click("#import-match summary");
+    await f.fill(
+      "#invite-text",
+      "https://game.chcbz.net/zh/party-games/#v1/cup/5/513",
+    );
+    await f.click("#import-play");
+    await f.click(".bracket summary");
+    assert.equal(await f.locator(".bracket li").count(), 4);
+    await f.click(".exit");
     for (const name of names.filter((n) => n.endsWith(".html"))) {
       await f.goto(origin(cdn) + dir + name);
       await f.waitForSelector("#stats");

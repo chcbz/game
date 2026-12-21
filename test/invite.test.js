@@ -55,3 +55,31 @@ test("Only a single official, supported match may be imported", () => {
     assert.equal(parseInvite(text, routes, true), null, text);
   }
 });
+test("Portable daily cards and bounded five-second pace links work in either language", () => {
+  for (const prefix of [site, site + "zh/"]) {
+    const daily = parseInvite(prefix + "daily-challenge/#today", routes, true);
+    assert.equal(daily.mode, "daily");
+    assert.equal(
+      daily.seed,
+      +new Date().toISOString().slice(0, 10).replaceAll("-", ""),
+    );
+    assert.equal(daily.deck.length, 12);
+    const item = parseInvite(
+      "Beat my pace!\n" + prefix + "play/tug/#pull/9-0-8-4-5",
+      routes,
+      true,
+    );
+    assert.deepEqual(item.pull, [9, 0, 8, 4, 5]);
+    assert.equal(item.fixed, "tug");
+    assert.equal(item.name, "能量拔河");
+    for (const path of [
+      "play/tug/#today",
+      "play/tug/#pull/9-8-3-4-100",
+      "play/tug/#pull/0-0-0-0-0",
+      "play/tug/#pull/1-2-3-4-5?x",
+      "daily-challenge/#pull/9-0-8-4-5",
+      "play/flash/#pull/1-2-3-4-5",
+    ])
+      assert.equal(parseInvite(prefix + path, routes, false), null);
+  }
+});

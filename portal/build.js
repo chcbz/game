@@ -1,8 +1,15 @@
 // Standalone HTML5 game for hosts that serve ZIP contents under an unknown subpath.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  utimesSync,
+  chmodSync,
+} from "node:fs";
 import { execFileSync } from "node:child_process";
 import { games, modes } from "../public/catalog.js";
-import { tips } from "../content.js";
+import { inviteRoutes } from "./invite.js";
+import { tips, collections } from "../content.js";
 const out = "portal-out";
 mkdirSync(out, { recursive: true });
 const files = new Map();
@@ -29,6 +36,22 @@ files.set(
 );
 files.set("reaction.js", "export function installTest(){}");
 files.set("portal.css", readFileSync("portal/portal.css"));
+// Both portable builds use the same entry point. Flatten the source import
+// because game modules and the invite parser are siblings in the ZIP.
+files.set(
+  "invite.js",
+  readFileSync("portal/invite.js", "utf8").replace(
+    '"../public/pull.js"',
+    '"./pull.js"',
+  ),
+);
+files.set(
+  "welcome.js",
+  `import {start} from "./arena.js";
+import {installImport} from "./invite.js";
+import {modes} from "./catalog.js";
+installImport(${JSON.stringify(inviteRoutes(games, collections))},document.documentElement.lang==="zh-CN",modes,start);`,
+);
 const route = (zh, id) =>
   id ? (zh ? "zh-" : "en-") + id + ".html" : zh ? "zh.html" : "index.html";
 for (const zh of [false, true]) {
@@ -58,7 +81,7 @@ for (const zh of [false, true]) {
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hugh Games · ${title}</title>
-<link rel="icon" href="arena.svg"><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="portal.css"><script type="module" src="arena.js"></script></head>
+<link rel="icon" href="arena.svg"><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="portal.css"><script type="module" src="${id ? "arena" : "welcome"}.js"></script></head>
 <body data-portable="${page}" data-game="${id}">
 <header><a class="logo" href="${main}"><img src="arena.svg" width="32" height="32" alt="">Hugh <span>Games</span></a>
 <nav><a href="${id ? main : "#games"}">${L("Games", "游戏")}</a><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${route(!zh, id)}">${L("中文", "EN")}</a></nav></header>
@@ -78,12 +101,19 @@ ${item ? `<div class="info"><p>${L(...tips[id].slice(2))}</p><a href="${main}">�
     );
   }
 }
-for (const [name, data] of files) writeFileSync(out + "/" + name, data);
+// A fixed DOS timestamp, file permissions and timezone make identical builds
+// byte-comparable without embedding the host's local clock or umask.
+for (const [name, data] of files) {
+  const path = out + "/" + name;
+  writeFileSync(path, data);
+  chmodSync(path, 0o644);
+  utimesSync(path, 946684800, 946684800);
+}
 const archive = "hugh-games-party.zip";
 const zip = execFileSync(
   "zip",
   ["-X", "-q", "-9", "-", ...[...files.keys()].sort()],
-  { cwd: out },
+  { cwd: out, env: { ...process.env, TZ: "UTC" } },
 );
 writeFileSync(out + "/" + archive, zip);
 console.log(archive, files.size, "files,", zip.length, "bytes");

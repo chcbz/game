@@ -357,7 +357,8 @@ function setup(mode, initialSize) {
 export function start(mode, n, seed, preset) {
   m = newMatch(mode, n, seed);
   m.preset = preset;
-  count("setup", mode, fixed || "none");
+  m.pull = preset?.pull;
+  count("setup", mode, preset?.fixed || fixed || "none");
   ready();
 }
 const score = () =>
@@ -368,10 +369,7 @@ const score = () =>
 const currentRound = () =>
   round(m, m.preset?.fixed ?? fixed, m.preset?.deck ?? deck);
 function startPull(bins) {
-  m = newMatch("solo", 2, 0);
-  m.pull = bins;
-  count("setup", "solo", "tug");
-  ready();
+  start("solo", 2, 0, { fixed: "tug", pull: bins });
 }
 function ready() {
   r = currentRound();
