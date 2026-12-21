@@ -20,6 +20,28 @@ const origin = "https://game.chcbz.net",
 const out = process.argv[2] || "dist";
 mkdirSync(out, { recursive: true });
 cpSync("public", out, { recursive: true });
+function cardKit(page, L) {
+  const url = page + "#today",
+    image = page + "lineup.svg";
+  const alt = L("Play the daily games at Hugh Games", "Hugh Games 每日挑战");
+  const html = `<a href="${url}"><img src="${image}" alt="${alt}" width="720" style="max-width:100%;height:auto" referrerpolicy="no-referrer"></a>`;
+  const md = `[![${alt}](${image})](${url})`;
+  return `<details class="info" id="daily-card">
+<summary>${L("Add a daily game card to your README or blog", "在 README 或博客放一张每日挑战卡")}</summary>
+<p>${L("One linked image, no script. The first three rounds refresh at 00:00 UTC. Image caches can lag; the link always opens today’s first round. Win two rounds to finish early.", "只需一张带链接的图片，不用脚本。开局前三项每天北京时间 8 点更新，先赢两局可提前结束。图片缓存可能延迟，点击始终进入当天第一局。")}</p>
+<a href="#today"><img src="lineup.svg" alt="${alt}" loading="lazy" width="720" height="196"></a>
+${[
+  ["Markdown", md],
+  ["HTML", html],
+]
+  .map(
+    ([format, code]) =>
+      `<label>${format}<textarea rows="3" readonly>${code.replaceAll("<", "&lt;")}</textarea></label><button class="btn" data-card-copy="${format}">${L("Copy ", "复制 ") + format}</button> <output></output>`,
+  )
+  .join("")}
+</details>`;
+}
+
 function put(path, text) {
   writeFileSync(out + "/" + path, text);
 }
@@ -322,7 +344,8 @@ for (const zh of [false, true]) {
  ${
    daily
      ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div><div class="rss"><a id="feed" href="${origin + path}daily.rss">${L("Daily challenge RSS", "每日挑战 RSS 订阅")}</a><button hidden id="copy-rss">${L("Copy feed URL", "复制订阅地址")}</button><output id="rss-status"></output></div></section>
- <section class="info"><h2>${L("Warm up for today’s opening games", "今日开局热身")}</h2><ol id="warmup"></ol></section>`
+ <section class="info"><h2>${L("Warm up for today’s opening games", "今日开局热身")}</h2><ol id="warmup"></ol></section>
+ ${cardKit(origin + path, L)}`
      : ""
  }
  ${
@@ -410,6 +433,7 @@ const files = entries
   .filter(
     (f) =>
       f !== "sw.js" &&
+      !f.endsWith("/lineup.svg") &&
       (/\.(js|css|svg)$/.test(f) ||
         f.endsWith("app.json") ||
         /^app-\d+\.png$/.test(f)),

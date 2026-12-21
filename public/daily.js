@@ -51,6 +51,33 @@ export function mountWeek({ $, data, L, day, title, start }) {
       }
     };
   }
+  const kit = $("#daily-card");
+  for (const button of kit?.querySelectorAll("[data-card-copy]") ?? []) {
+    button.onclick = async () => {
+      const code = button.previousElementSibling.querySelector("textarea");
+      const status = button.nextElementSibling;
+      try {
+        await navigator.clipboard.writeText(code.value);
+        status.textContent = L("Copied", "已复制");
+      } catch {
+        code.focus();
+        code.select();
+        status.textContent = L(
+          "Selected · copy manually",
+          "已选中，请手动复制",
+        );
+      }
+    };
+  }
+  function openCard() {
+    if (kit && location.hash === "#daily-card") kit.open = true;
+    if (location.hash !== "#today" || $("#panel").open) return;
+    // Resolve the viewer's UTC date, never a cached image date.
+    history.replaceState(null, "", location.pathname + location.search);
+    start("daily", 2, week(day())[0].seed);
+  }
+  window.addEventListener("hashchange", openCard);
+  openCard();
   function render() {
     clearTimeout(timer);
     const today = day();

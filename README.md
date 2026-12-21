@@ -4,6 +4,10 @@
 
 Share one phone or keyboard. Tap your half or use **A** and **L**. No account, download or second device. Play against a friend or the CPU, or pass the device around for a 3–8 player tournament.
 
+[![Play the daily games at Hugh Games](https://game.chcbz.net/daily-challenge/lineup.svg)](https://game.chcbz.net/daily-challenge/#today)
+
+[Play today’s match](https://game.chcbz.net/daily-challenge/#today) · [中文今日开局](https://game.chcbz.net/zh/daily-challenge/#today) · [Copy the live card for your README or blog](https://game.chcbz.net/daily-challenge/#daily-card) · [获取中文卡片](https://game.chcbz.net/zh/daily-challenge/#daily-card)
+
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
@@ -164,11 +168,15 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
 
-## 每日挑战 RSS 与静态预览
+## 每日挑战卡片、RSS 与静态预览
+
+[![Hugh Games 每日挑战](https://game.chcbz.net/zh/daily-challenge/lineup.svg)](https://game.chcbz.net/zh/daily-challenge/#today)
+
+卡片是普通 SVG 图片加链接，无脚本、无个人标识。图片代理或浏览器可能展示旧图；点击 #today 按设备当前 UTC 日期准备第一局，手动开始才计时。需要邀请好友重玩某一天时，请使用站内「分享今日挑战」生成带固定日期的链接。运行 `node check-daily-card.cjs` 验证双语预览、Markdown/HTML、UTC 切日和离线入口。
 
 构建时生成 /daily-challenge/daily.rss 和 /zh/daily-challenge/daily.rss，首页及每日挑战页面声明 RSS 自动发现。每份保留 7 条，GUID 为固定日期的挑战链接。浏览器加载、离线和跨日时用 public/daily.js 更新日期、前三局和热身入口。订阅无需账号；不收集订阅者资料。
 
-线上使用 Node 22.12+，用户级 systemd 定时器在 UTC 00:00:01 从当时已发布的 current/public 目录读取游戏引擎，仅更新两份每日页面、两份 RSS 和 sitemap 的两处 lastmod，不读取工作树、不提交搜索引擎。各文件同目录原子替换。离线包保持发布时的快照，由客户端按日期刷新。安装或修改定时脚本后，核对当前发布已支持 RSS，再执行：
+线上使用 Node 22.12+，用户级 systemd 定时器在 UTC 00:00:01 从当时已发布的 current/public 目录读取游戏引擎，仅更新两份每日页面、两份 lineup.svg、两份 RSS 和 sitemap 的两处 lastmod，不读取工作树、不提交搜索引擎。各文件同目录原子替换。离线包保持发布时的快照，由客户端按日期刷新。安装或修改定时脚本后，核对当前发布已支持 RSS，再执行：
 
 ```bash
 install -m 644 refresh-daily.mjs ~/apps/game-site/

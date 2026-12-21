@@ -17,6 +17,35 @@ function replace(text, pattern, replacement) {
     throw new Error("Missing daily template: " + pattern);
   return text.replace(pattern, replacement);
 }
+// Plain SVG presentation attributes work under the site's no-inline-style CSP.
+// No remote fonts, scripts or per-reader identifiers.
+function dailyCard({ iso, label, picks }, zh) {
+  const colors = ["#ff966f", "#c3adff", "#8ae4bd"];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="196" viewBox="0 0 720 196" role="img" aria-labelledby="title">
+<title id="title">Hugh Games · ${esc(label)}</title>
+<rect width="720" height="196" rx="25" fill="#211e2c"/>
+<g font-family="Arial, sans-serif" font-weight="bold" fill="#fffaf1">
+<path d="M41 18H60L46 37H58L30 65L38 45H25Z" fill="#ffda58"/>
+<text x="69" y="51" font-size="25">${zh ? "每日挑战" : "Daily games"}</text>
+<text x="374" y="50" text-anchor="middle" font-size="22" fill="#fffaf1">${iso} UTC</text>
+<rect x="508" y="17" width="192" height="49" rx="16" fill="#ffda58"/>
+<text x="593" y="49" text-anchor="middle" font-size="21" fill="#211e2c">${zh ? "挑战电脑" : "Play vs CPU"}</text>
+<path d="M672 32L687 42L672 52Z" fill="#211e2c"/>
+${picks
+  .map(
+    (
+      { title },
+      i,
+    ) => `<g transform="translate(${20 + 230 * i} 83)" fill="#211e2c">
+<rect width="220" height="93" rx="16" fill="${colors[i]}"/>
+<text x="110" y="31" text-anchor="middle" font-size="18">${zh ? "第 " + (i + 1) + " 局" : "ROUND 0" + (i + 1)}</text>
+<text x="110" y="70" text-anchor="middle" font-size="${zh ? 30 : 24}">${esc(title)}</text>
+</g>`,
+  )
+  .join("\n")}
+</g></svg>\n`;
+}
+
 function rss(days, base, zh) {
   const page = origin + base + "daily-challenge/";
   const name = zh ? "Hugh Games 每日挑战" : "Hugh Games Daily Challenge";
@@ -80,6 +109,7 @@ export async function refresh(
       `<ol id="warmup">${list}</ol>`,
     );
     changes.set(path + "index.html", html);
+    changes.set(path + "lineup.svg", dailyCard(days[0], zh));
     changes.set(path + "daily.rss", rss(days, base, zh));
     const loc = "<loc>" + origin + path + "</loc>";
     sitemap = replace(

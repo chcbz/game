@@ -30,6 +30,12 @@ test("daily feeds and static lineups track deployed daily rounds, not the build 
       const path = base + "daily-challenge/";
       const page = "https://game.chcbz.net" + path;
       const feed = read(path + "daily.rss");
+      const card = read(path + "lineup.svg");
+      assert.doesNotMatch(
+        card,
+        /<script|<image|href=|onload=|<foreignObject|<style/i,
+      );
+      assert.doesNotMatch(read("/sw.js"), /lineup\.svg/);
       assert.ok(
         sitemap.includes(
           "<loc>" + page + "</loc><lastmod>" + today + "</lastmod>",
@@ -60,10 +66,17 @@ test("daily feeds and static lineups track deployed daily rounds, not the build 
         });
         const title = iso + " UTC · " + names.join(" → ");
         assert.ok(item.includes("<title>" + title + "</title>"));
-        if (!i)
+        if (!i) {
+          assert.ok(card.includes("Hugh Games · " + title + "</title>"));
+          for (const name of names)
+            assert.ok(card.includes(">" + name + "</text>"));
+          assert.ok(
+            html.includes("](" + page + "lineup.svg)](" + page + "#today)"),
+          );
           assert.ok(
             html.includes('<strong id="today-lineup">' + title + "</strong>"),
           );
+        }
       });
     }
     const inode = statSync(root + "/sitemap.xml").ino;

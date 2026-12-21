@@ -233,10 +233,22 @@ small {
   text-decoration: underline;
   font-weight: 750;
 }
+#daily-card img {
+  display: block;
+  width: min(720px, 100%);
+  height: auto;
+}
+#daily-card label {
+  display: block;
+  margin-top: 20px;
+  font-weight: bold;
+}
+#daily-card summary,
 #embed summary {
   font-weight: 800;
   cursor: pointer;
 }
+#daily-card textarea,
 #embed textarea {
   display: block;
   width: 100%;
