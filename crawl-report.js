@@ -5,10 +5,13 @@ import { createInterface } from "node:readline";
 
 const dir = process.argv[2] || "/var/log/hugh-games";
 const since = process.argv[3] || "";
-const pages = [
-  ...readFileSync("dist/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g),
-].map((m) => new URL(m[1]).pathname);
-const paths = new Set([...pages, "/classic/", "/robots.txt", "/sitemap.xml"]);
+const maps = ["/sitemap.xml", "/video-sitemap.xml"];
+const pages = maps.flatMap((map) =>
+  [...readFileSync("dist" + map, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (m) => new URL(m[1]).pathname,
+  ),
+);
+const paths = new Set([...pages, "/classic/", "/robots.txt", ...maps]);
 const reports = {};
 for (const file of readdirSync(dir).filter((name) =>
   /^crawl\.log([.-]\d+)?(\.gz)?$/.test(name),
@@ -43,6 +46,7 @@ for (const report of Object.values(reports)) {
   const { successfulPaths } = report;
   report.robots = successfulPaths.has("/robots.txt");
   report.sitemap = successfulPaths.has("/sitemap.xml");
+  report.videoSitemap = successfulPaths.has("/video-sitemap.xml");
   report.missingPages = pages.filter((p) => !successfulPaths.has(p));
   report.pagesFetched = pages.length - report.missingPages.length;
   delete report.successfulPaths;

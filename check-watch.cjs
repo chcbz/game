@@ -72,8 +72,50 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.click("#share");
       assert.equal(
         await p.evaluate(() => window.sent),
-        "https://game.chcbz.net" + root + "pause-at-10/",
+        "https://game.chcbz.net" + root + "pause-at-10/#frames/0",
       );
+      const watch = base + root + "pause-at-10/";
+      const openGoal = async (n) => {
+        await p.goto(watch + "#frames/" + n);
+        await p.waitForFunction(
+          (n) => document.querySelector("#language").hash === "#frames/" + n,
+          n,
+        );
+        assert.ok(await video.evaluate((v) => v.paused));
+      };
+      await openGoal(0);
+      await turn(299);
+      assert.match(await p.innerText("#duel"), /Friend wins|好友获胜/);
+      await turn(300);
+      assert.match(await p.innerText("#duel"), /Draw|平局/);
+      await openGoal(3);
+      await turn(298);
+      assert.match(await p.innerText("#duel"), /You win|你赢了/);
+      await p.evaluate(() =>
+        Object.defineProperty(navigator, "share", {
+          value: async (data) => (window.sent = data.url),
+        }),
+      );
+      await p.click("#share");
+      assert.equal(
+        await p.evaluate(() => window.sent),
+        "https://game.chcbz.net" + root + "pause-at-10/#frames/2",
+      );
+      await p.click("#language");
+      await p.waitForFunction(
+        () => document.querySelector("#language").hash === "#frames/3",
+      );
+      await p.click("#local");
+      await p.waitForURL(
+        watch.replace(
+          root + "pause-at-10/",
+          (root === "/" ? "/zh/" : "/") + "pause-at-10/",
+        ),
+      );
+      await p.waitForSelector("#pause-toggle");
+      await p.goto(watch + "#frames/301");
+      await toggle.waitFor();
+      assert.equal(await p.locator("#local").isVisible(), false);
       await p.click('a[href$="#blind3"]');
       await p.waitForSelector("#ten-pad");
       assert.deepEqual(errors, []);

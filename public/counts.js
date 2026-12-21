@@ -13,6 +13,10 @@ export function consent(yes) {
     localStorage.setItem(key, allowed ? "on" : "off");
   } catch {}
 }
+export function frameGoal(hash) {
+  const m = /^#frames\/(0|[1-9]\d{0,2})$/.exec(hash);
+  return m && +m[1] <= 300 ? +m[1] : null;
+}
 const source = () => {
   if (location.hash === "#widget" || location.hash.startsWith("#widget/ten/"))
     return "widget";
@@ -20,6 +24,7 @@ const source = () => {
     location.hash.startsWith("#v1/") ||
     location.hash.startsWith("#ten/") ||
     location.hash.startsWith("#blind3/") ||
+    (page === "pause-at-10" && frameGoal(location.hash) !== null) ||
     location.hash.startsWith("#rt5/") ||
     location.hash.startsWith("#cps/")
   )

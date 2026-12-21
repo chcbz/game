@@ -16,7 +16,7 @@ import {readFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 const dir=process.argv[2];
-const paths=[...readFileSync("dist/sitemap.xml","utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+const paths=["sitemap.xml","video-sitemap.xml"].flatMap(file=>[...readFileSync("dist/"+file,"utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname));
 const visit=async(path,ua,method="GET")=>{
   const r=await fetch("http://127.0.0.1:18998"+path,{method,headers:{"User-Agent":ua,"Referer":"https://example.org/private"},redirect:"manual"});
   await r.arrayBuffer();
@@ -24,6 +24,9 @@ const visit=async(path,ua,method="GET")=>{
 for(const p of paths) await visit(p+"?private=123","Mozilla/5.0 (compatible; Googlebot/2.1; +https://www.google.com/bot.html)");
 await visit("/robots.txt","bingbot/2.0");
 await visit("/sitemap.xml?private=x","bingbot/2.0");
+await visit("/video-sitemap.xml?private=x","bingbot/2.0");
+await visit("/pause/zh.mp4","Googlebot");
+await visit("/pause-at-10/private/","Googlebot");
 await visit("/zh/","Baiduspider");
 await visit("/zh/","DuckDuckBot");
 await visit("/zh/","YandexBot");
@@ -37,12 +40,15 @@ const visitCount=async(slug)=>fetch("http://127.0.0.1:18998/_counts/zh/"+slug+"/
 assert.equal((await visitCount("10-second-challenge")).status,204);
 assert.notEqual((await visitCount("not-published")).status,204);
 assert.match(readFileSync(dir+"/counts.log","utf8").trim(),/^\d{4}-\d\d-\d\d \/_counts\/zh\/10-second-challenge\/invite\/view\/none\/none$/);
+assert.equal((await visitCount("pause-at-10")).status,204);
 const log=readFileSync(dir+"/crawl.log","utf8").trim().split("\n");
-assert.equal(log.length,paths.length+5);
+assert.equal(log.length,paths.length+6);
 for(const line of log)assert.match(line,/^\d{4}-\d\d-\d\d (google|bing|baidu|duckduckgo|yandex) 200 \/[a-z0-9.\/-]*$/);
 const report=JSON.parse(execFileSync(process.execPath,["crawl-report.js",dir])).unverifiedCrawlerClaims;
 assert.equal(report.google.pagesFetched,paths.length);
 assert.equal(report.bing.sitemap,true);
+assert.equal(report.bing.videoSitemap,true);
+assert.equal(report.google.videoSitemap,false);
 assert.equal(report.bing.robots,true);
 assert.equal(report.bing.pagesFetched,0);
 assert.equal(Object.keys(report).length,5);

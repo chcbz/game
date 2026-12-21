@@ -5,16 +5,20 @@ const fs = require("node:fs");
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const dnt of [false, true]) {
+    for (const signal of ["none", "dnt", "gpc"]) {
+      const protectedBrowser = signal !== "none";
       const page = await browser.newPage({ serviceWorkers: "block" });
       page.setDefaultTimeout(3000);
       const events = [];
-      await page.addInitScript((dnt) => {
+      await page.addInitScript((signal) => {
+        Object.defineProperty(navigator, "globalPrivacyControl", {
+          value: signal === "gpc",
+        });
         Object.defineProperty(navigator, "webdriver", { value: false });
         Object.defineProperty(navigator, "doNotTrack", {
-          value: dnt ? "1" : "0",
+          value: signal === "dnt" ? "1" : "0",
         });
-      }, dnt);
+      }, signal);
       await page.route("**/*", async (route) => {
         const req = route.request(),
           url = new URL(req.url());
@@ -43,7 +47,7 @@ const fs = require("node:fs");
       await page.waitForTimeout(200);
       assert.deepEqual(
         events.map((x) => x[0]),
-        dnt
+        protectedBrowser
           ? []
           : [
               "/_counts/en/party-games/share/view/none/none",
@@ -60,7 +64,7 @@ const fs = require("node:fs");
         referer: "https://github.com/chcbz/game",
       });
       await page.waitForTimeout(200);
-      if (!dnt)
+      if (!protectedBrowser)
         assert.equal(
           events.at(-1)[0],
           "/_counts/en/beat/github/view/none/none",
@@ -69,7 +73,7 @@ const fs = require("node:fs");
         "https://game.chcbz.net/zh/10-second-challenge/#ten/blind/9950",
       );
       await page.waitForTimeout(200);
-      if (!dnt) {
+      if (!protectedBrowser) {
         assert.equal(
           events.at(-1)[0],
           "/_counts/zh/10-second-challenge/invite/view/none/none",
@@ -80,7 +84,7 @@ const fs = require("node:fs");
         "https://game.chcbz.net/10-second-challenge/#widget/ten/visible/9980",
       );
       await page.waitForTimeout(200);
-      if (!dnt)
+      if (!protectedBrowser)
         assert.equal(
           events.at(-1)[0],
           "/_counts/en/10-second-challenge/widget/view/none/none",
@@ -90,7 +94,7 @@ const fs = require("node:fs");
       );
       await page.waitForSelector("#ten-pad");
       await page.waitForTimeout(200);
-      if (!dnt) {
+      if (!protectedBrowser) {
         assert.deepEqual(
           events.slice(-2).map((x) => x[0]),
           [
@@ -100,9 +104,37 @@ const fs = require("node:fs");
         );
         assert.equal(events.at(-1)[3], "https://game.chcbz.net/");
       }
+      await page.goto("https://game.chcbz.net/zh/pause-at-10/#frames/123");
+      await page.waitForSelector("#pause-toggle");
+      await page.evaluate(() => {
+        const clip = document.querySelector("video");
+        Object.defineProperty(navigator, "share", { value: async () => {} });
+        Object.defineProperty(clip, "paused", { value: false });
+        Object.defineProperty(clip, "currentTime", {
+          value: 9.9,
+          writable: true,
+        });
+        clip.dispatchEvent(new Event("playing"));
+        document.querySelector("#pause-toggle").click();
+        document.querySelector("#share").click();
+      });
+      await page.waitForTimeout(200);
+      if (!protectedBrowser) {
+        assert.deepEqual(
+          events
+            .slice(-4)
+            .map((x) => x[0])
+            .sort(),
+          ["complete/solo", "share/solo", "start/solo", "view/none"].map(
+            (event) => "/_counts/zh/pause-at-10/invite/" + event + "/none",
+          ),
+        );
+        for (const e of events.slice(-4))
+          assert.equal(e[3], "https://game.chcbz.net/");
+      }
       await page.goto("https://game.chcbz.net/reaction-time-test/#widget");
       await page.waitForTimeout(200);
-      if (!dnt) {
+      if (!protectedBrowser) {
         assert.equal(
           events.at(-1)[0],
           "/_counts/en/reaction-time-test/widget/view/none/none",
@@ -111,10 +143,10 @@ const fs = require("node:fs");
         await page.click("#consent");
       }
       await page.reload();
-      assert.equal(events.length, dnt ? 0 : 8);
+      assert.equal(events.length, protectedBrowser ? 0 : 12);
       await page.close();
     }
-    console.log("Default off, opt-in, origin, opt-out and DNT passed");
+    console.log("Default off, opt-in, origin, opt-out DNT and GPC passed");
   } finally {
     await browser.close();
   }

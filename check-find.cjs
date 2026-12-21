@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 25);
+    assert.equal(await p.locator("#find-list a").count(), 26);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -64,6 +64,13 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       assert.equal(
         await p.locator("#find-list a").evaluate((a) => a.pathname),
         "/zh/offline-games/",
+      );
+    }
+    for (const query of ["pause at 10 seconds", "视频暂停", "10 秒暂停挑战"]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p.locator("#find-list a").evaluate((a) => a.pathname),
+        "/zh/pause-at-10/",
       );
     }
     await p.fill("#query", "rhythm");
@@ -102,7 +109,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 25 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 26 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

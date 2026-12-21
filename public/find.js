@@ -22,7 +22,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
         " pocket single file html games github download offline game pack 单文件 离线游戏 下载 电脑离线";
     if (link.pathname.endsWith("/10-second-challenge/"))
       terms +=
-        " pause video challenge stopwatch timer blind timer three rounds 10 seconds 暂停挑战 视频暂停 盲计时三连 秒表";
+        " challenge stopwatch timer blind timer three rounds 10 seconds 盲计时三连 秒表";
     if (link.pathname.endsWith("/cps-test/"))
       terms +=
         " click speed test right click spacebar counter space bar 1 5 10 30 60 seconds 鼠标右键测速 空格键计数器 10秒 30秒 60秒";
@@ -34,6 +34,12 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     zh ? "聚会擂台" : "Party Arena",
     "home party arena 聚会擂台 首页 winner stays knockout cup 淘汰赛 轮换擂台",
     "♛",
+  );
+  add(
+    base + "pause-at-10/",
+    zh ? "暂停在 10 秒 · 双人视频挑战" : "Pause at 10 seconds · Video challenge",
+    "pause at 10 seconds video challenge two player frame 10.000 双人视频挑战 10秒暂停挑战 视频暂停 帧",
+    "Ⅱ",
   );
   for (const a of document.querySelectorAll(".routes a[data-alias]")) {
     add(

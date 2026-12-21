@@ -43,7 +43,9 @@ Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/)
 
 The original 30 fps clip shows 09.967 → 10.000 → 10.033. Browser playback can skip frames; video results are separate from the stopwatch record. Open the page first, then press play. The video is not included in the offline cache.
 
-双人版每人暂停一次，按相差帧数比较，提前一帧和晚一帧算平局。视频需联网播放，成绩仅在当前页面显示。运行 `node check-watch.cjs` 验证双语播放页、平局、双方获胜、分享和盲计时入口。原版[单人暂停挑战](https://game.chcbz.net/zh/10-second-challenge/#pause)继续可用。
+**[Beat a one-frame miss](https://game.chcbz.net/pause-at-10/#frames/1) · [挑战一帧误差](https://game.chcbz.net/zh/pause-at-10/#frames/1)** — Pause on the exact 10.000 frame to win. Share your result for a rematch.
+
+双人版每人暂停一次，按相差帧数比较，提前一帧和晚一帧算平局。视频需联网播放，主动分享时仅将误差帧数写入链接片段（#frames/0 至 #frames/300），不上传成绩。分享前只玩了一轮时用该轮结果，两人都玩过时取更准的一轮。好友打开链接可单人挑战同一目标，切换语言保留目标。这不是经过认证的成绩。运行 `node check-watch.cjs` 验证双语播放页、平局、双方获胜、分享和盲计时入口。原版[单人暂停挑战](https://game.chcbz.net/zh/10-second-challenge/#pause)继续可用。
 
 制作脚本及分发文案见 [media](media/README.md)。使用支持 HTTP Range 的服务器运行 `node check-pause.cjs`，核对播放、相邻三帧、盲计时切换、分享链接和下载文件。只读本地的 Python 简易 HTTP 服务器不支持按范围定位视频，不能代替 Nginx 做本项验证。
 
@@ -103,7 +105,7 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
-[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 48 个页面和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
+[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 48 个游戏页面、两个视频页和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求、视频、视频海报和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
 
 ## 双人反应时间
 
@@ -125,7 +127,7 @@ view 是授权后页面展示，setup 是选定比赛，start 是首次有效操
 
 ## 搜索抓取检查
 
-运行 `npm run build` 后用 `node crawl-report.js /var/log/hugh-games [YYYY-MM-DD]` 查看各爬虫声明的 robots、sitemap、成功请求的页面数（2xx 或 304）、未观察到成功请求的页面及最多 20 个错误样例。GitHub 引荐在玩家主动开启的匿名计数中单列为 github，邀请链接仍优先归类为 invite。
+运行 `npm run build` 后用 `node crawl-report.js /var/log/hugh-games [YYYY-MM-DD]` 查看各爬虫声明的 robots、普通及视频 sitemap、成功请求的页面数（2xx 或 304）、未观察到成功请求的页面及最多 20 个错误样例。GitHub 引荐在玩家主动开启的匿名计数中单列为 github，邀请链接仍优先归类为 invite。
 
 独立的 crawl.log 仅记录声明为 Googlebot、bingbot、Baiduspider、DuckDuckBot、YandexBot 的 GET 请求，限公开页面、robots 和 sitemap。只保存日期、类别、状态码和白名单路径，按日轮转 28 份，不写入原始 UA、IP、参数或来源。声明可以伪造，不代表已收录、排名或自然流量。新增页面时同步更新 Nginx 白名单；执行 `bash deploy/check-crawl.sh` 在本地回环地址验证，勿向正式站发送模拟爬虫访问。
 

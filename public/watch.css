@@ -98,3 +98,18 @@ article a {
     font-size: 17px;
   }
 }
+article #local[hidden] {
+  display: none;
+}
+summary {
+  cursor: pointer;
+}
+#privacy {
+  margin: 18px 0 36px;
+}
+@media (max-width: 380px) {
+  section .btn:not(#pause-toggle) {
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+}
