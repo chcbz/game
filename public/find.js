@@ -20,6 +20,8 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     if (link.pathname.endsWith("/same-keyboard-games/"))
       terms +=
         " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";
+    if (link.pathname.endsWith("/party-games/"))
+      terms += " printable single elimination tournament brackets PDF team byes 3 4 5 6 7 8 player template 可打印 对阵表 模板 单败淘汰赛 轮空";
     if (link.pathname.endsWith("/offline-games/"))
       terms +=
         " pocket single file html games github download html5 static site zip offline game pack 单文件 离线游戏 下载 电脑离线 静态网站 游戏压缩包";

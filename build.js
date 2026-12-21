@@ -105,6 +105,7 @@ for (const zh of [false, true]) {
         ? L(item[2], item[3])
         : L("Party Arena", "聚会擂台");
     const party = group?.slug === "party-games";
+    const pdf = "/print/brackets-" + (zh ? "zh" : "en") + ".pdf";
     const offline = group?.slug === "offline-games";
     const title = offline
       ? L(
@@ -194,6 +195,19 @@ for (const zh of [false, true]) {
       image: cover,
       isAccessibleForFree: true,
       ...(pause && { video: pause }),
+      ...(party && {
+        associatedMedia: {
+          "@type": "MediaObject",
+          name: L(
+            "Printable single elimination brackets for 3–8 players",
+            "3–8 人可打印单败淘汰赛对阵表",
+          ),
+          encodingFormat: "application/pdf",
+          inLanguage: lang,
+          contentUrl: origin + pdf,
+          isAccessibleForFree: true,
+        },
+      }),
       ...(offline && {
         associatedMedia: [
           [pocketURL, "text/html", "Hugh Games Pocket"],
@@ -283,6 +297,7 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
  ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
  ${daily ? '<output id="daily-link"></output>' : ""}
@@ -303,16 +318,25 @@ for (const zh of [false, true]) {
  }
  ${
    party
-     ? `<section class="info"><h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
+     ? `<section class="info" id="print"><h2>${L("Printable tournament brackets for 3–8 players or teams", "3–8 人或队伍的单败淘汰赛对阵表打印模板")}</h2>
+ <p>${L("For a paper tournament, choose your group size below. Print just that page in landscape. Write names beside P numbers and move the winner of each game to its matching # slot. Scan the QR code to play the same draw on one device.", "纸上办赛，按人数选择下方页码，横向打印对应页。在 P 编号旁写姓名或队名，每场胜者填到下一轮对应的 # 场次位置。扫码可在一台设备上从头玩同一签表。")}</p>
+ <a id="print-pdf" class="btn" href="${pdf}" download>${L("Download all 6 sheets · PDF", "下载全部 6 张对阵表 PDF")} ↓</a>
+ <p>${L("The PDF uses a fixed draw (#513). For a fresh draw, select a player count in the first column, then save the SVG and print it from your browser. For team play, choose one representative per side for each match.", "PDF 使用固定签表（#513）。想随机抽签，点表格第一列的人数，下载横版 SVG，用浏览器打开后打印。若按队比赛，每场每队派一位代表出战。")}</p>
+ <h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
  <p>${L("Select a group size to draw a bracket. Assign numbers before the draw. Each match eliminates one player, so five players need four decisions. A tie repeats the pairing without eliminating anyone.", "点击人数生成对阵表，抽签前先给每人编号。每场淘汰一人，所以五人需要四场分出胜负的对局。平局时原两人加赛，不淘汰任何人。")}</p>
- <table class="draw-table"><thead><tr>${[L("Players", "人数"), L("Opening games", "首轮场次"), L("Byes", "轮空人数"), L("Total", "总场次")].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>
+ <table class="draw-table"><thead><tr>${[L("Players", "人数"), L("Opening games", "首轮场次"), L("Byes", "轮空人数"), L("Total", "总场次"), "PDF"].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>
  ${[3, 4, 5, 6, 7, 8]
    .map((n) => {
      const draw = newMatch("cup", n, 0);
-     return `<tr><th scope="row"><button data-draw="${n}" aria-label="${L("Draw a bracket for " + n + " players", "生成 " + n + " 人对阵表")}">${n} ↗</button></th><td>${draw.queue.length / 2}</td><td>${draw.waiting.length}</td><td>${n - 1}</td></tr>`;
+     return `<tr><th scope="row"><button data-draw="${n}" aria-label="${L("Draw a bracket for " + n + " players", "生成 " + n + " 人对阵表")}">${n} ↗</button></th><td>${draw.queue.length / 2}</td><td>${draw.waiting.length}</td><td>${n - 1}</td><td><a href="${pdf}#page=${n - 2}" aria-label="${L(n + " player bracket PDF", n + " 人对阵表 PDF")}">${L("p.", "第")}${n - 2}${L("", "页")}</a></td></tr>`;
    })
    .join("")}</tbody></table>
  <p>${L("For six players, two opening winners join two players with byes in the semifinals. Eight players need four quarterfinals, two semifinals and one final. Save the image at any stage. Its QR code replays the original draw, not a live score.", "六人赛的首轮两名胜者与两名轮空者进入半决赛。八人赛则有四场四分之一决赛、两场半决赛和一场决赛。随时可保存对阵图，扫码能从头重玩同一签表，不同步比分。")}</p></section>`
+     : ""
+ }
+ ${
+   group?.slug === "team-building-games"
+     ? `<div class="info"><a href="${origin + base}party-games/#print">${L("Hosting a team event? Print a 3–8 team bracket with byes", "主持团建？打印 3–8 队淘汰赛对阵表（含轮空）")} ↗</a></div>`
      : ""
  }
  ${

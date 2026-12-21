@@ -26,3 +26,31 @@ test("all cup paths agree with the displayed bracket, including byes, draws and 
     }
   }
 });
+
+import { sheet } from "../public/sheet.js";
+test("print trees retain every numbered match through all rounds and show the champion", () => {
+  for (let n = 3; n <= 8; n++) {
+    const m = newMatch("cup", n, 513);
+    const link = "https://game.chcbz.net/party-games/#v1/cup/" + n + "/513";
+    for (let step = 0; step < n; step++) {
+      const svg = sheet(plan(m), n, link, false);
+      assert.ok(svg.includes('href="' + link + '"'));
+      assert.equal((svg.match(/fill="#a1e0c3"/g) || []).length, step);
+      for (let i = 1; i < n; i++)
+        assert.equal(svg.split(">#" + i + "  ").length, 2);
+      assert.equal(
+        (svg.match(/>#\d+<\/text>/g) || []).length,
+        Math.max(0, n - step - 2),
+      );
+      if (m.champ !== null)
+        assert.ok(
+          svg.includes(
+            'y="405" font-size="22" font-weight="800">P' +
+              (m.champ + 1) +
+              "</text>",
+          ),
+        );
+      else award(m, step % 2);
+    }
+  }
+});

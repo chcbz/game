@@ -25,6 +25,21 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       assert.ok(
         await p.evaluate(() => document.body.scrollWidth <= innerWidth),
       );
+      const pdf = "/print/brackets-" + (zh ? "zh" : "en") + ".pdf";
+      const [sheets] = await Promise.all([
+        p.waitForEvent("download"),
+        p.click("#print-pdf"),
+      ]);
+      assert.deepEqual(
+        await fs.readFile(await sheets.path()),
+        await fs.readFile("public" + pdf),
+      );
+      assert.deepEqual(
+        await p
+          .locator(".draw-table a")
+          .evaluateAll((as) => as.map((a) => a.getAttribute("href"))),
+        Array.from({ length: 6 }, (_, i) => pdf + "#page=" + (i + 1)),
+      );
       if (zh) {
         await p.waitForFunction(() => !!navigator.serviceWorker.controller);
         // Force dynamic imports to use the worker, not the HTTP cache.
@@ -68,6 +83,44 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           return qr.data;
         }
       };
+      const vector = async (n, final = false) => {
+        const [file] = await Promise.all([
+          p.waitForEvent("download"),
+          p.click("#cup-svg"),
+        ]);
+        assert.equal(file.suggestedFilename(), "hugh-bracket-" + n + ".svg");
+        const svg = await fs.readFile(await file.path(), "utf8");
+        const rendered = await p.evaluate(async (svg) => {
+          const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+          const img = new Image();
+          img.src = URL.createObjectURL(
+            new Blob([svg], { type: "image/svg+xml" }),
+          );
+          await img.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = 1120;
+          canvas.height = 790;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          URL.revokeObjectURL(img.src);
+          return {
+            url: doc.querySelector("a").getAttribute("href"),
+            image: canvas.toDataURL(),
+            wins: doc.querySelectorAll('rect[fill="#a1e0c3"]').length,
+          };
+        }, svg);
+        assert.equal(rendered.wins, final ? n - 1 : 0);
+        if (process.env.VERIFY_QR) {
+          const png = require("pngjs").PNG.sync.read(
+            Buffer.from(rendered.image.split(",")[1], "base64"),
+          );
+          assert.equal(
+            require("jsqr")(png.data, png.width, png.height)?.data,
+            rendered.url,
+          );
+        }
+        return rendered.url;
+      };
+      await vector(8);
       await download(8, "draw");
       await p.selectOption("#size", "5");
       await p.waitForSelector(".bracket[open]");
@@ -87,6 +140,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       const link = await p.evaluate(() => window.shared.url);
       assert.ok(link.startsWith(base + path + "#v1/cup/5/"));
       if (downloaded) assert.equal(downloaded, link);
+      assert.equal(await vector(5), link);
       await p.click("#begin");
       await p.waitForSelector(".bracket summary");
       assert.deepEqual(await pairs.allTextContents(), draw);
@@ -113,6 +167,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       );
       await p.click(".bracket summary");
       assert.equal(await download(5, "final"), downloaded);
+      assert.equal(await vector(5, true), link);
       if (link) {
         await p.goto(base + path + new URL(link).hash);
         await p.reload();
@@ -123,7 +178,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       assert.deepEqual(errors, []);
       console.log(
         path,
-        "5/8 player draw, byes, semifinal, final, PNG" +
+        "5/8 player draw, byes, semifinal, final, PDF, SVG, PNG" +
           (downloaded ? ", QR replay" : ", link replay") +
           (zh ? ", offline" : "") +
           " passed",

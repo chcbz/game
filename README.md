@@ -27,6 +27,12 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
+### Printable single elimination brackets · A4 横版淘汰赛对阵表
+
+**[English PDF](https://game.chcbz.net/print/brackets-en.pdf)** · **[中文 PDF](https://game.chcbz.net/print/brackets-zh.pdf)** · [Generate a different draw](https://game.chcbz.net/party-games/#print) · [自选人数抽签](https://game.chcbz.net/zh/party-games/#print)
+
+Print one sheet for 3–8 players or teams. Write names beside each P number and move winners into the matching # slots. Scan or click the sheet to play the same opening draw on one screen.
+
 ### Hugh Games Pocket v3 · 12 offline HTML games in a single file
 
 **[Download hugh-games.html · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v3/hugh-games.html)** · [Play a 5-player draw online](https://game.chcbz.net/party-games/#v1/cup/5/513) · [中文试玩同一签表](https://game.chcbz.net/zh/party-games/#v1/cup/5/513)
@@ -125,7 +131,7 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 
 ## 聚会淘汰赛对阵表
 
-[3–8 人淘汰赛对阵表](https://game.chcbz.net/zh/party-games/) 可按人数抽签、重新抽签、分享初始签表或下载 PNG。比赛过程中可展开对阵表，查看晋级者、下一场对手或保存当前结果。抽签用玩家编号，分享链接和图片二维码只复现初始对阵，不包含姓名或进度。平局仍由原两人加赛。用 node check-bracket.cjs 检查生成、晋级、回放与离线操作，设置 VERIFY_QR=1 可解码下载图片复核。已发布的 pocket-v1 文件仍为原始版本。
+[3–8 人淘汰赛对阵表](https://game.chcbz.net/zh/party-games/) 可按人数抽签、重新抽签、分享初始签表或下载 PNG 和横向可打印 SVG。固定 PDF 使用签表编号 513，按 3–8 人顺序每种一页。更新模板或规则后，设置 PLAYWRIGHT_PATH 并运行 `node brackets.mjs` 重新生成两份 PDF，核对链接及二维码后再构建。比赛过程中可展开对阵表，查看晋级者、下一场对手或保存当前结果。抽签用玩家编号，分享链接和图片二维码只复现初始对阵，不包含姓名或进度。平局仍由原两人加赛。用 node check-bracket.cjs 检查生成、晋级、回放与离线操作，设置 VERIFY_QR=1 可解码下载图片复核。已发布的 pocket-v1 文件仍为原始版本。
 
 ## 每日挑战与回放
 

@@ -19,6 +19,7 @@ for (const asset of [
   "pull.js",
   "clip.js",
   "bracket.js",
+  "sheet.js",
   "catalog.js",
   "engine.js",
   "arena.css",

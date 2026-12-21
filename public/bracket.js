@@ -1,3 +1,4 @@
+import { sheet } from "./sheet.js";
 import { newMatch } from "./engine.js";
 import { drawCode } from "./qr-code.js";
 
@@ -61,6 +62,7 @@ export function renderBracket(host, match, link, L, expanded, share) {
          <b>${pair(r)}${r.winner != null ? " → " + slot(r.winner) : ""}</b></li>`,
       )
       .join("")}</ol>
+    <button class="btn" id="cup-svg">${L("Print layout · SVG", "下载横版打印图 SVG")}</button>
     <button class="btn" id="cup-png">${L("Save bracket PNG", "下载对阵图")}</button>
     ${expanded ? `<button class="btn" id="cup-share">${L("Share this draw", "分享签表")}</button><output id="cup-link"></output>` : ""}
     <small>${L("Scan the image to restart this draw, not to sync results.", "扫码可从头玩同一签表，不同步战绩。")}</small></details>`;
@@ -72,6 +74,17 @@ export function renderBracket(host, match, link, L, expanded, share) {
         host.querySelector("#cup-link"),
         true,
       );
+  host.querySelector("#cup-svg").onclick = () => {
+    const xml = sheet({ rows, byes }, match.score.length, link, L(false, true));
+    const url = URL.createObjectURL(
+      new Blob([xml], { type: "image/svg+xml;charset=utf-8" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hugh-bracket-" + match.score.length + ".svg";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
   host.querySelector("#cup-png").onclick = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
