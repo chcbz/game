@@ -18,7 +18,16 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         page.on("pageerror", (e) => errors.push(e.message));
         page.setDefaultTimeout(6500);
         const url = base + root + "reaction-time-test/";
-        await page.goto(url);
+        await page.goto(url + "#rt5/1500");
+        assert.match(
+          await page.locator("#friend-target").innerText(),
+          /1500 ms/,
+        );
+        assert.ok(
+          (await page.locator("#language").getAttribute("href")).endsWith(
+            "#rt5/1500",
+          ),
+        );
         await page.evaluate(() =>
           Object.defineProperty(navigator, "share", {
             value: async (payload) => (window.payload = payload),
@@ -44,6 +53,14 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         }
         const median = await page.locator("#median").innerText();
         assert.ok(parseInt(median) >= 100 && parseInt(median) < 1500, median);
+        assert.ok(
+          (await page.locator("#comparison").innerText()).includes(
+            1500 - parseInt(median) + " ms",
+          ),
+        );
+        await page.click("#send-target");
+        const invite = await page.evaluate(() => window.payload.url);
+        assert.equal(invite, url + "#rt5/" + parseInt(median));
         await page.click("#send-score");
         const payload = await page.evaluate(() => window.payload);
         assert.ok(payload.text.includes(median));
@@ -51,6 +68,14 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         await page.click("#repeat-test");
         assert.match(await page.locator(".room").innerText(), /1 \/ 5/);
         await page.click(".exit");
+        await page.goto(invite);
+        await page.waitForFunction(
+          (m) => document.querySelector("#friend-target").innerText.includes(m),
+          median,
+        );
+        await page.click("#friend-target button");
+        assert.equal(page.url(), url);
+        assert.ok(await page.locator("#friend-target").isHidden());
         await page.reload();
         assert.equal(
           await page.evaluate(

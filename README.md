@@ -12,7 +12,7 @@
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。
 
-[Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。仅在主动分享时，文本中会带本次中位数，URL 与统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
+[Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
 ## 匿名计数
 

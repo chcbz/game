@@ -7,9 +7,42 @@ export function summary(times) {
   };
 }
 
+export function readTarget(hash) {
+  const match = /^#rt5\/(0|[1-9]\d{0,4})$/.exec(hash);
+  return match && Number(match[1]) <= 60000 ? Number(match[1]) : null;
+}
+
 export function installTest({ $, box, btn, L, count, share, data, save }) {
   const start = $("#measure");
   if (!start) return;
+  const language = $("#language");
+  const plain = language.href;
+  const targetBox = document.createElement("p");
+  targetBox.id = "friend-target";
+  start.parentElement.before(targetBox);
+  function refreshTarget() {
+    const goal = readTarget(location.hash);
+    targetBox.hidden = goal === null;
+    language.href = plain + (goal === null ? "" : location.hash);
+    if (goal === null) return;
+    const reset = document.createElement("button");
+    reset.textContent = L("Clear target", "取消目标");
+    reset.onclick = () => {
+      window.history.replaceState(
+        null,
+        "",
+        location.pathname + location.search,
+      );
+      refreshTarget();
+    };
+    targetBox.replaceChildren(
+      L("Beat a median of ", "挑战中位数 ") + goal + " ms · ",
+      reset,
+    );
+  }
+  refreshTarget();
+  window.addEventListener("hashchange", refreshTarget);
+  let target;
   const metric = (event) => count(event, "solo", "flash");
   const times = [];
   const history = () => times.map((t) => t + " ms").join(" · ");
@@ -18,6 +51,7 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
   const interrupted = L("Trial interrupted", "本次中断");
   function begin() {
     times.length = 0;
+    target = readTarget(location.hash);
     metric("setup");
     trial();
   }
@@ -97,14 +131,34 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
     const { median, mean, best } = summary(times);
     data.reactionMedian = Math.min(data.reactionMedian ?? Infinity, median);
     save();
+    const diff = median - target;
+    const comparison =
+      diff === 0
+        ? L("Tie", "平局")
+        : diff < 0
+          ? L("Faster by ", "快了 ") + -diff + " ms"
+          : L("Slower by ", "慢了 ") + diff + " ms";
     box(`<small>${L("5 trials · Median", "5 次测试 · 中位数")}</small>
       <h2 id="median">${median} ms</h2>
+      ${target === null ? "" : `<strong id="comparison">${L("Target", "目标")} ${target} ms · ${comparison}</strong>`}
       <p>${L("Average", "平均")} ${mean} ms · ${L("Fastest", "最快")} ${best} ms</p>
       <p>${L("Best median here", "本机最佳中位数")} ${Number(data.reactionMedian)} ms</p>
       <p><small>${history()}</small></p>
       ${btn("repeat-test", L("Test again", "再测一次"))}
       ${btn("send-score", L("Share result", "分享成绩"), "")}
+      <p>${btn("send-target", L("Challenge friends", "挑战好友"), "")}</p>
+      <small>${L("Challenge links include your median only.", "挑战链接仅附带本次中位数。")}</small>
       <p><output id="result-link"></output></p>`);
+    $("#send-target").onclick = () =>
+      share(
+        location.origin + location.pathname + "#rt5/" + median,
+        L("Can you beat my five-try median of ", "测 5 次，中位数能快过我的 ") +
+          median +
+          " ms" +
+          L("?", " 吗？"),
+        $("#result-link"),
+        true,
+      );
     $("#repeat-test").onclick = () => {
       metric("rematch");
       begin();

@@ -14,7 +14,8 @@ export function consent(yes) {
   } catch {}
 }
 const source = () => {
-  if (location.hash.startsWith("#v1/")) return "invite";
+  if (location.hash.startsWith("#v1/") || location.hash.startsWith("#rt5/"))
+    return "invite";
   if (location.hash === "#shared") return "share";
   if (!document.referrer) return "direct";
   const ref = new URL(document.referrer);

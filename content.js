@@ -18,6 +18,10 @@ export const collections = [
       "Lower is faster. For 201, 215, 220, 224 and 590 ms, the average is 290 ms but the middle value is 220 ms. Compare medians on the same device: screen refresh and input delay affect your time. This is a game, not a medical assessment.",
       "数值越小越快。例如 201、215、220、224、590 毫秒，平均值是 290 毫秒，中位数是 220 毫秒。一次分心对中位数影响较小。屏幕刷新和输入延迟都会影响成绩，建议用同一设备比较。仅供娱乐，不用于医学评估。",
     ],
+    challenge: [
+      "Choose Challenge friends after five attempts. A friend opens the link on their own device, takes five fresh trials and sees the difference in milliseconds. The link carries your median, not your identity or individual times. It is a friendly target, not a verified record.",
+      "测完 5 次后选「挑战好友」。对方用自己的设备打开链接，独立测 5 次，即可看到相差多少毫秒。链接只附带中位数，不含身份和单次成绩。目标值可以修改，不是认证纪录。",
+    ],
   },
   {
     slug: "same-phone-games",

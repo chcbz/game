@@ -331,6 +331,16 @@ dialog::backdrop {
 .room .btn {
   margin: 7px 5px;
 }
+#friend-target {
+  margin-top: 16px;
+  background: var(--sun);
+  border: var(--line);
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+#friend-target button {
+  text-decoration: underline;
+}
 #reaction-pad {
   display: block;
   width: 100%;
