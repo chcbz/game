@@ -89,3 +89,9 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 ```
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
+
+## 可移植 HTML5 派对版
+
+`npm run portal` 使用 Node 22、系统 zip 生成 `portal-out/hugh-games-party.zip`。与主站共用 12 款游戏、五种赛制和双语规则，不包含站点统计、反应测试工具、经典街机或主站离线安装功能。所有资源都在包内，收藏和记录使用可用的浏览器本地存储。仅在玩家主动访问官网、分享或扫码时使用主站地址。
+
+`npm run check:portal` 使用 unzip 和 Playwright 从实际压缩包读取资源，模拟第三方 iframe 下的多级 CDN 目录，测试导航、对局、挑战链接与站外请求，并在 portal-out 生成封面和截图。发布文案与人工核对项见 [portal/listing.md](portal/listing.md) 和 [portal/upload.md](portal/upload.md)。构建和检查均不会向平台投稿。

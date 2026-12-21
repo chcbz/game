@@ -5,6 +5,8 @@
   "scripts": {
     "build": "node build.js",
     "test": "node --test",
-    "check:browser": "node check-browser.cjs"
+    "check:browser": "node check-browser.cjs",
+    "portal": "node portal/build.js",
+    "check:portal": "node portal/check.cjs"
   }
 }

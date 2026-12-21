@@ -18,6 +18,15 @@ const $ = (s) => document.querySelector(s),
   panel = $("#panel");
 const zh = document.documentElement.lang === "zh-CN",
   L = (en, cn) => (zh ? cn : en);
+// A portal hosts the game inside an arbitrary subdirectory. Never share a CDN URL.
+const portable = document.body.hasAttribute("data-portable");
+const publicPage = portable
+  ? "https://game.chcbz.net" + document.body.dataset.portable
+  : location.origin + location.pathname;
+const gameHref = (id) =>
+  portable
+    ? (zh ? "zh-" : "en-") + id + ".html"
+    : (zh ? "/zh" : "") + "/play/" + id + "/";
 const deck = document.body.dataset.deck
   ? document.body.dataset.deck.split(" ")
   : undefined;
@@ -36,7 +45,9 @@ let m,
   origin,
   actions,
   live = false;
-const dataKey = "chcbz-party-v1";
+const dataKey = portable
+  ? "hugh-games-portal-v1:" + new URL(".", import.meta.url).pathname
+  : "chcbz-party-v1";
 let data = { fav: [], recent: [], played: 0, days: [], dailyWins: 0 };
 try {
   Object.assign(data, JSON.parse(localStorage.getItem(dataKey)));
@@ -145,36 +156,37 @@ $("#stats").onclick = () => {
     .filter((id) => Number.isFinite(data.best[id]))
     .map(
       (id) =>
-        `<a class="recent" href="${zh ? "/zh" : ""}/play/${id}/">${bestLabel(id)} ↗</a>`,
+        `<a class="recent" href="${gameHref(id)}">${bestLabel(id)} ↗</a>`,
     )
     .join("");
   box(
     `<h2>${L("My stats", "我的记录")}</h2><p>${L("Completed matches", "已完成比赛")} · ${data.played}</p><p>${L("Daily wins (days)", "每日挑战获胜天数")} · ${data.dailyWins}</p><p>${L("Daily streak", "连续挑战天数")} · ${streak}</p>
     ${Number.isFinite(data.reactionMedian) ? `<a class="recent" href="${zh ? "/zh" : ""}/reaction-time-test/">${L("Best median · 5 attempts", "5 次反应测试 · 最佳中位数")} · ${data.reactionMedian} ms ↗</a>` : ""}
     ${records ? `<h3>${L("Best on this device", "本机最佳")}</h3>${records}` : ""}
-    <h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${zh ? "/zh" : ""}/play/${id}/">${title(id)} ↗</a>`).join("") || "—"}`,
+    <h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${gameHref(id)}">${title(id)} ↗</a>`).join("") || "—"}`,
   );
 };
 document
   .querySelectorAll("[data-mode]")
   .forEach((b) => (b.onclick = () => setup(b.dataset.mode)));
-$("#privacy").onclick = () => {
-  box(
-    `<h2>${L("Anonymous counts", "匿名统计")}</h2><p>${L("Optional: help us improve by counting page views, starts, finishes and shares by day, language, page, game, mode and source category. No IDs, IP addresses, scores or full URLs are saved in these counts. We keep up to five weeks on this server. Your choice stays on this device. Browser privacy signals take priority.", "可自愿开启本站统计，按天、语言、页面、玩法、模式和来源类别计数访问、开局、完赛和分享等操作。统计日志不保存身份标识、IP、成绩或完整网址，最多保留五周。偏好仅保存在本机，浏览器禁止追踪设置优先。")}</p>${btn("consent", allowed ? L("Turn off", "关闭统计") : L("Turn on", "开启统计"))}`,
-  );
-  $("#consent").onclick = () => {
-    consent(!allowed);
-    if (allowed) count("view");
-    panel.close();
-    privacyLabel();
+if (!portable)
+  $("#privacy").onclick = () => {
+    box(
+      `<h2>${L("Anonymous counts", "匿名统计")}</h2><p>${L("Optional: help us improve by counting page views, starts, finishes and shares by day, language, page, game, mode and source category. No IDs, IP addresses, scores or full URLs are saved in these counts. We keep up to five weeks on this server. Your choice stays on this device. Browser privacy signals take priority.", "可自愿开启本站统计，按天、语言、页面、玩法、模式和来源类别计数访问、开局、完赛和分享等操作。统计日志不保存身份标识、IP、成绩或完整网址，最多保留五周。偏好仅保存在本机，浏览器禁止追踪设置优先。")}</p>${btn("consent", allowed ? L("Turn off", "关闭统计") : L("Turn on", "开启统计"))}`,
+    );
+    $("#consent").onclick = () => {
+      consent(!allowed);
+      if (allowed) count("view");
+      panel.close();
+      privacyLabel();
+    };
   };
-};
 function privacyLabel() {
   $("#privacy").textContent = allowed
     ? L("Counts: on", "统计：开")
     : L("Counts: off", "统计：关");
 }
-privacyLabel();
+if (!portable) privacyLabel();
 installTest({ $, box, btn, L, count, share, data, save });
 async function share(link, text, field, includeText = false) {
   const copy = includeText ? text + "\n" + link : link;
@@ -191,11 +203,7 @@ async function share(link, text, field, includeText = false) {
   }
 }
 $("#send").onclick = () =>
-  share(
-    location.origin + location.pathname + "#shared",
-    document.title,
-    $("#copied"),
-  );
+  share(publicPage + "#shared", document.title, $("#copied"));
 function setup(mode) {
   if (mode === "cup" || mode === "relay") {
     box(
@@ -225,7 +233,7 @@ function ready() {
    .slice(0, 2)
    .map(
      (i, j) =>
-       `<b>${player(i)} · ${m.score[i]}<br>${j ? (solo() ? "CPU" : "L") : "A"}</b>`,
+       `<b>${player(i)} · ${m.score[i]}<br>${j ? (solo() ? L("Automatic", "自动操作") : "L") : "A"}</b>`,
    )
    .join("")}</div>
  <p>${solo() ? L("Tap orange or press A.", "按橙色区域或 A 键。") : L("Orange: A · Purple: L. Tap your own pad on mobile.", "橙方按 A，紫方按 L。手机点击各自色块。")}</p>
@@ -248,7 +256,7 @@ function play() {
     pad.disabled = i === 1 && solo();
 
     pad.querySelector("span").textContent =
-      player(m.queue[i]) + " / " + (i ? (solo() ? "CPU" : "L") : "A");
+      i && solo() ? "CPU" : player(m.queue[i]) + " / " + (i ? "L" : "A");
     pad.onpointerdown = (e) => {
       e.preventDefault();
       input(i);
@@ -483,8 +491,8 @@ function finish() {
   const record = deviceBest(r, solo(), data.best);
   award(m, side);
   data.recent = [r.id, ...data.recent.filter((x) => x !== r.id)].slice(0, 6);
-  if (m.champ != null) {
-    if (m.started) count("complete", m.mode, m.started);
+  if (m.champ != null && m.started) {
+    count("complete", m.mode, m.started);
     data.played++;
     if (m.mode === "daily" && m.seed === dailySeed()) {
       if (!data.days.includes(day())) data.days.push(day());
@@ -502,6 +510,7 @@ function finish() {
     : victor;
   box(`<small>${title(r.id)} · ${r.id === "clock" ? L("Timing error", "时间误差") : L("Round", "本局")} ${detail.join(" : ")} ${r.id === "echo" ? " / " + r.count : ""}</small>
  <h2>${heading}</h2>
+ ${over && !m.started ? `<p>${L("No player input — match not counted in stats.", "没有玩家操作，本场不计入战绩。")}</p>` : ""}
  ${record ? `<strong>★ ${L("New device best", "刷新本机纪录")} · ${bestLabel(r.id)}</strong>` : ""}
  <div class="stand">${m.score.map((s, i) => `<span>${player(i)} <b>${s}</b></span>`).join("")}</div>
  ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + " · " + m.queue.slice(0, 2).map(player).join(" / ") + "</p>" : ""}
@@ -515,14 +524,7 @@ function finish() {
   };
   if (!over) return;
   const link =
-    location.origin +
-    location.pathname +
-    "#v1/" +
-    m.mode +
-    "/" +
-    m.score.length +
-    "/" +
-    m.seed;
+    publicPage + "#v1/" + m.mode + "/" + m.score.length + "/" + m.seed;
   const name = fixed ? title(fixed) : $("h1").textContent;
   $("#share").onclick = () =>
     share(
@@ -615,7 +617,7 @@ if (invite) {
     $("#join").onclick = () => start(mode, +n, +seed);
   }
 }
-if ("serviceWorker" in navigator)
+if (!portable && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 if ($("#saved")) {
   const saved = $("#saved"),

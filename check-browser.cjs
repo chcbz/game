@@ -213,6 +213,22 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       }
       assert.deepEqual(errors, []);
       console.log("42 pages: bot, keyboard, canonical and scores passed");
+      await page.goto(base + "/");
+      await page.click("[data-mode=daily]");
+      for (let i = 0; i < 12; i++) {
+        await page.click("#start");
+        assert.equal(await page.locator(".p1 span").innerText(), "CPU");
+        await page.clock.fastForward(12000);
+        if (await page.locator("#poster").count()) break;
+        await page.click("#next");
+      }
+      assert.match(await page.locator(".room").innerText(), /No player input/);
+      const stats = await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("chcbz-party-v1")),
+      );
+      assert.equal(stats.days.length, 0);
+      assert.equal(stats.played, 0);
+      console.log("Idle matches do not earn stats or a daily streak");
     }
   } finally {
     await browser.close();
