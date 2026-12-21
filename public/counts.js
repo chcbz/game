@@ -21,6 +21,8 @@ const source = () => {
   if (location.hash === "#widget" || location.hash.startsWith("#widget/ten/"))
     return "widget";
   if (
+    (page === "team-building-games" &&
+      /^#league\/[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
     location.hash.startsWith("#v1/") ||
     location.hash.startsWith("#ten/") ||
     location.hash.startsWith("#blind3/") ||

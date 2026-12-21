@@ -18,13 +18,18 @@ test("round robin: every pair plays once, one game per player per round and bala
       assert.equal(new Set([...home, ...away].map((g) => g.round)).size, n - 1);
     }
     assert.equal(leagueSize("#league/" + n), n);
+    games.forEach((_, i) =>
+      assert.equal(leagueSize("#league/" + n + "/" + (i + 1)), n),
+    );
+    for (const i of [0, games.length + 1, "01", "1/2"])
+      assert.equal(leagueSize("#league/" + n + "/" + i), null);
     const table = standings(
       n,
       games.map(() => -1),
     );
     assert.ok(table.every((p) => p.rank === 1 && p.pts === n - 1));
   }
-  for (const bad of ["#league/2", "#league/9", "#league/03", "#league/5/1"])
+  for (const bad of ["#league/2", "#league/9", "#league/03", "#league/5/11"])
     assert.equal(leagueSize(bad), null);
 });
 test("byes and unplayed matches earn no points; corrections recalculate standings", () => {

@@ -48,6 +48,8 @@ export function standings(n, results) {
   return table;
 }
 export function leagueSize(hash) {
-  const match = /^#league\/([3-8])$/.exec(hash);
-  return match ? Number(match[1]) : null;
+  const match = /^#league\/([3-8])(?:\/([1-9]\d?))?$/.exec(hash);
+  if (!match) return null;
+  const n = Number(match[1]);
+  return Number(match[2]) > (n * (n - 1)) / 2 ? null : n;
 }

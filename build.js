@@ -21,7 +21,7 @@ const origin = "https://game.chcbz.net",
 const out = process.argv[2] || "dist";
 mkdirSync(out, { recursive: true });
 cpSync("public", out, { recursive: true });
-function leagueKit(L, base) {
+function leagueKit(L, base, workbook) {
   return `<section class="info" id="league">
  <h2>${L("Round robin schedule generator", "单循环赛程生成器")}</h2>
  <p>${L("Choose 3–8 players or teams. Each pair meets once. Use Play for one mini-game per match, or select a result manually for an event away from the screen. Change the result back to Pending to replay.", "选 3–8 人或队伍，每两方交手一次。点「开赛」用一局小游戏决胜，也可以直接填入线下比赛的结果。改回「未赛」即可重玩。")}</p>
@@ -29,6 +29,11 @@ function leagueKit(L, base) {
  <button id="league-csv">${L("Download CSV", "下载 CSV")}</button><button id="league-share">${L("Share schedule", "分享赛程")}</button><button id="clear-league" disabled>${L("Reset scores", "清空比分")}</button></div>
  <output id="league-link"></output><output id="league-status"></output>
  <small>${L("Win 3 · Draw 1 · Loss 0. Equal points share a rank. One score sheet per group size stays in this browser when storage is available. Share links carry only the schedule, not your results.", "胜 3 分，平 1 分，负 0 分。同分并列。本机浏览器允许存储时，每种人数各保存一份赛果。分享链接只含赛程，不含成绩。")}</small>
+ <details id="excel"><summary>${L("Excel template · Editable names and scores", "Excel 积分表模板 · 可改队名、填比分")}</summary>
+ <h3>${L("Round robin schedule in Excel", "单循环赛 Excel 赛程表怎么用？")}</h3>
+ <p>${L("Choose the tab for 3–8 teams. Rename teams in yellow, then enter both scores for each match. A 0–0 score counts as a draw; leave unplayed scores blank. Points and ranks update automatically.", "按队数选择工作表，在黄色格中修改队名，逐场填写双方比分。0 比 0 算平局，未赛请留空。积分和名次会自动更新。")}</p>
+ <p>${L("Click a match number to open that pairing online. Names and scores stay in the workbook. To save web results instead, use CSV.", "点击场次编号可在线打开对应对局，队名和比分不会同步。下载的是空白模板，要保存网页赛果请选「下载 CSV」。")}</p>
+ <a href="${workbook}" id="league-book" download>${L("Download Excel template (.xlsx)", "下载 Excel 模板（.xlsx）")} ↓</a></details>
  <div class="league-grid"><div id="standings"><strong id="league-progress" aria-live="polite"></strong><table class="draw-table"><thead><tr id="league-head"></tr></thead><tbody id="league-ranks"></tbody></table></div><div id="fixtures"></div></div>
  <h2>${L("How many matches in a 5-team round robin?", "5 队单循环赛要打几场？")}</h2>
  <p>${L("Five teams play 10 matches in five rounds. Each round has two games and one team resting. Six teams play 15 matches in five rounds with no byes. The total for n teams is n × (n − 1) ÷ 2.", "5 队共 10 场，分 5 轮，每轮 2 场、1 队轮空。6 队共 15 场，同样打 5 轮，无人轮空。总场次为队数乘以队数减一，再除以二。")}</p>
@@ -122,6 +127,7 @@ for (const zh of [false, true]) {
         : L("Party Arena", "聚会擂台");
     const league = group?.slug === "team-building-games";
     const party = group?.slug === "party-games";
+    const workbook = "/print/round-robin-" + (zh ? "zh" : "en") + ".xlsx";
     const pdf = "/print/brackets-" + (zh ? "zh" : "en") + ".pdf";
     const offline = group?.slug === "offline-games";
     const title = offline
@@ -212,6 +218,16 @@ for (const zh of [false, true]) {
       image: cover,
       isAccessibleForFree: true,
       ...(pause && { video: pause }),
+      ...(league && {
+        associatedMedia: {
+          "@type": "MediaObject",
+          name: L("Round robin Excel template for 3–8 teams", "3–8 队单循环赛 Excel 积分表模板"),
+          encodingFormat: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          inLanguage: lang,
+          contentUrl: origin + workbook,
+          isAccessibleForFree: true,
+        },
+      }),
       ...(party && {
         associatedMedia: {
           "@type": "MediaObject",
@@ -354,7 +370,7 @@ for (const zh of [false, true]) {
  }
  ${
    league
-     ? leagueKit(L, base) +
+     ? leagueKit(L, base, workbook) +
        `<div class="info"><a href="${origin + base}party-games/#print">${L("Hosting a team event? Print a 3–8 team bracket with byes", "主持团建？打印 3–8 队淘汰赛对阵表（含轮空）")} ↗</a></div>`
      : ""
  }

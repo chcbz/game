@@ -103,9 +103,12 @@ function draw(n) {
   $("league-status").textContent = "";
   $("league-link").textContent = "";
   if (leagueSize(location.hash) || location.hash === "#league")
-    $("language").hash = "#league/" + n;
+    $("language").hash = leagueSize(location.hash)
+      ? location.hash
+      : "#league/" + n;
   const list = fixtures(n);
-  let markup = "";
+  let markup = "",
+    index = 0;
   for (let r = 1; r <= list.at(-1).round; r++) {
     const group = list.filter((f) => f.round === r);
     const bye = Array.from({ length: n }, (_, i) => i + 1).find((p) =>
@@ -114,7 +117,7 @@ function draw(n) {
     markup += `<section><h3>${L("Round ", "第 ") + r + L("", " 轮")} · ${gameTitle(r)}${bye ? L(" · Bye: P", " · 轮空 P") + bye : ""}</h3>`;
     for (const f of group) {
       const pair = "P" + f.a + " vs P" + f.b;
-      markup += `<div><b>${pair}</b><select aria-label="${pair} · ${L("Result", "赛果")}"><option value="">${L("Pending", "未赛")}</option>${[0, 1, -1].map((s) => `<option value="${s}">${result(f, s) + (s === -1 ? "" : L(" wins", " 胜"))}</option>`).join("")}</select><button>${L("Play", "开赛")} ↗</button></div>`;
+      markup += `<div id="league/${n}/${++index}"><b>${pair}</b><select aria-label="${pair} · ${L("Result", "赛果")}"><option value="">${L("Pending", "未赛")}</option>${[0, 1, -1].map((s) => `<option value="${s}">${result(f, s) + (s === -1 ? "" : L(" wins", " 胜"))}</option>`).join("")}</select><button>${L("Play", "开赛")} ↗</button></div>`;
     }
     markup += "</section>";
   }
@@ -192,12 +195,21 @@ $("league-csv").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
 function invite() {
-  const n = location.hash === "#league" ? size : leagueSize(location.hash);
+  document
+    .querySelector("#fixtures .selected-match")
+    ?.classList.remove("selected-match");
+  const n = location.hash === "#league" ? size || 5 : leagueSize(location.hash);
   if (n) {
     draw(n);
-    $("league").scrollIntoView();
-  } else if ($("language").hash.startsWith("#league")) $("language").hash = "";
+    const fixture = $(location.hash.slice(1));
+    if (fixture && fixture !== $("league")) {
+      fixture.classList.add("selected-match");
+      fixture.scrollIntoView({ block: "center" });
+    } else $("league").scrollIntoView();
+  } else {
+    if (!size) draw(5);
+    if ($("language").hash.startsWith("#league")) $("language").hash = "";
+  }
 }
-draw(leagueSize(location.hash) || 5);
-if (leagueSize(location.hash)) $("league").scrollIntoView();
+invite();
 window.addEventListener("hashchange", invite);

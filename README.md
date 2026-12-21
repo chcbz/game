@@ -28,6 +28,12 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
+### Round robin Excel template · 单循环赛自动积分表
+
+**[Download Excel (.xlsx)](https://game.chcbz.net/print/round-robin-en.xlsx)** · **[下载中文版 Excel](https://game.chcbz.net/print/round-robin-zh.xlsx)** · [Try match 7 of 10](https://game.chcbz.net/team-building-games/#league/5/7) · [打开五队赛第 7 场](https://game.chcbz.net/zh/team-building-games/#league/5/7)
+
+Choose a tab for 3–8 teams, edit names and enter both scores in yellow. The workbook calculates wins, draws, losses, points and shared ranks offline. Click a match number to play that pairing online. Results do not sync.
+
 ### Printable single elimination brackets · A4 横版淘汰赛对阵表
 
 **[English PDF](https://game.chcbz.net/print/brackets-en.pdf)** · **[中文 PDF](https://game.chcbz.net/print/brackets-zh.pdf)** · [Generate a different draw](https://game.chcbz.net/party-games/#print) · [自选人数抽签](https://game.chcbz.net/zh/party-games/#print)
@@ -133,6 +139,15 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 ## 单循环赛
 
 3–8 人或队伍，每两方交手一次，奇数队每轮轮空一队。可用小游戏决胜，也可手动录入赛果。每种人数在当前浏览器各保存一份积分表，分享链接只含赛程，需保留成绩时请下载 CSV。
+
+模板在 public/print 下，正常构建无需额外依赖。更新赛程后，在仓库外安装生成和校验工具，重新生成两个语言版本。校验会读取成品、检查逐场链接，并将多组模拟比分的公式结果与游戏积分榜对照。
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" --ignore-scripts exceljs@4.4.0 hyperformula@3.1.0
+NODE_PATH="$tools/node_modules" node league-book.cjs
+NODE_PATH="$tools/node_modules" node league-book.cjs --check
+```
 
 ## 聚会淘汰赛对阵表
 

@@ -104,6 +104,13 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             read(link[1].split("#")[0] + "index.html").includes(
               'id="' + link[1].split("#")[1] + '"',
             )) ||
+          (p.endsWith("/team-building-games/") &&
+            link[1] ===
+              "/print/round-robin-" +
+                (p.startsWith("/zh/") ? "zh" : "en") +
+                ".xlsx" &&
+            new URL(meta.associatedMedia.contentUrl).pathname === link[1] &&
+            read(link[1]).startsWith("PK")) ||
           (p.endsWith("/party-games/") &&
             /^\/print\/brackets-(en|zh)\.pdf(#page=[1-6])?$/.test(link[1]) &&
             new URL(meta.associatedMedia.contentUrl).pathname ===

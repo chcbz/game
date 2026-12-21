@@ -31,6 +31,34 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         await p.screenshot({
           path: process.env.PREVIEW + "league-" + lang + ".png",
         });
+      await p.click("#excel summary");
+      const [book] = await Promise.all([
+        p.waitForEvent("download"),
+        p.click("#league-book"),
+      ]);
+      const name = "round-robin-" + lang + ".xlsx";
+      assert.equal(book.suggestedFilename(), name);
+      assert.deepEqual(
+        await fs.readFile(await book.path()),
+        await fs.readFile("public/print/" + name),
+      );
+      await p.click("#excel summary");
+      await p.goto(base + path + "#league/8/28");
+      const target = p.locator("#fixtures div.selected-match");
+      await target.waitFor();
+      assert.equal(await target.getAttribute("id"), "league/8/28");
+      assert.ok(
+        await target.evaluate(
+          (el) =>
+            el.getBoundingClientRect().bottom <= innerHeight &&
+            el.getBoundingClientRect().top >= 0,
+        ),
+      );
+      await p.click("#language");
+      await p.waitForSelector("#fixtures div.selected-match");
+      assert.ok(p.url().endsWith("#league/8/28"));
+      await p.goto(base + path + "#league/5");
+      await p.waitForSelector("#fixtures select");
       const results = p.locator("#fixtures select");
       const size = async (n) => {
         await p.selectOption("#league-size", String(n));

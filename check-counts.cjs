@@ -132,6 +132,15 @@ const fs = require("node:fs");
         for (const e of events.slice(-4))
           assert.equal(e[3], "https://game.chcbz.net/");
       }
+      await page.goto(
+        "https://game.chcbz.net/zh/team-building-games/#league/5",
+      );
+      await page.waitForTimeout(200);
+      if (!protectedBrowser)
+        assert.equal(
+          events.at(-1)[0],
+          "/_counts/zh/team-building-games/invite/view/none/none",
+        );
       await page.goto("https://game.chcbz.net/reaction-time-test/#widget");
       await page.waitForTimeout(200);
       if (!protectedBrowser) {
@@ -143,7 +152,7 @@ const fs = require("node:fs");
         await page.click("#consent");
       }
       await page.reload();
-      assert.equal(events.length, protectedBrowser ? 0 : 12);
+      assert.equal(events.length, protectedBrowser ? 0 : 13);
       await page.close();
     }
     console.log("Default off, opt-in, origin, opt-out DNT and GPC passed");

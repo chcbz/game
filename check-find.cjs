@@ -73,7 +73,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/pause-at-10/",
       );
     }
-    for (const query of ["round robin", "单循环赛程"]) {
+    for (const query of ["round robin", "单循环赛程", "excel", "积分表模板"]) {
       await p.fill("#query", query);
       assert.equal(
         await p
