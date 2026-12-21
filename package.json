@@ -7,6 +7,11 @@
     "test": "node --test",
     "check:browser": "node check-browser.cjs",
     "portal": "node portal/build.js",
-    "check:portal": "node portal/check.cjs"
+    "check:portal": "node portal/check.cjs",
+    "pocket": "npm run portal && node portal/pocket.js",
+    "check:pocket": "node portal/check-pocket.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

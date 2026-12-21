@@ -147,3 +147,15 @@ test("hero priority and module hints match the active tool only", () => {
     assert.deepEqual(preloads, expected, path);
   }
 });
+
+test("both offline guides point to the same versioned desktop download", () => {
+  for (const path of ["/offline-games/", "/zh/offline-games/"]) {
+    const html = read(path + "index.html");
+    assert.ok(html.includes('id="pocket"'));
+    assert.ok(
+      html.includes(
+        'href="https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html"',
+      ),
+    );
+  }
+});

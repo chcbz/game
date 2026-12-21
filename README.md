@@ -13,6 +13,8 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
 | [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Set up a knockout cup or stay at the table. |
 
+**[Download the offline HTML file · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html)** — open `hugh-games.html` in a recent desktop browser. All 12 party games run locally without a server. The website and replay links require internet on first visit.
+
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
 ### Free games for blogs and classrooms · 免费网页小游戏组件
@@ -113,6 +115,12 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 ```
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
+
+## 电脑离线单文件版
+
+使用 Node 22 和 zip，先执行 `npm ci` 安装锁定版本的构建依赖，再执行 `npm run pocket` 生成 `portal-out/hugh-games.html`。普通主站构建仍无需安装依赖。单文件复用下方可移植版的 26 个中英文界面，图片、代码与样式全部内联。HTML 的 CSP 默认拒绝网络资源，仅允许指定脚本与样式及内联图片。没有统计、后台服务或外部脚本。只在玩家主动打开官网或挑战链接时需要联网。浏览器可能禁止本地文件保存战绩。
+
+用 `npm run check:pocket` 断网测试，环境同 check:browser；可设置 `VERIFY_QR=1` 校验二维码。发布后设置 `DOWNLOAD_URL=https://game.chcbz.net/zh/offline-games/` 会先下载线上文件与本地构建逐字节比对。下载链接固定指向 GitHub Release pocket-v1，后续更新需同步版本链接；历史包请从相应标签复现。
 
 ## 可移植 HTML5 派对版
 

@@ -24,7 +24,9 @@ const publicPage = portable
   : location.origin + location.pathname;
 const gameHref = (id) =>
   portable
-    ? (zh ? "zh-" : "en-") + id + ".html"
+    ? document.body.hasAttribute("data-pocket")
+      ? "#" + (zh ? "zh-" : "en-") + id
+      : (zh ? "zh-" : "en-") + id + ".html"
     : (zh ? "/zh" : "") + "/play/" + id + "/";
 const deck = document.body.dataset.deck
   ? document.body.dataset.deck.split(" ")
