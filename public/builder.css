@@ -127,3 +127,23 @@ output {
 #difficulty {
   margin-top: 6px;
 }
+#memory-gif {
+  scroll-margin-top: 14px;
+}
+#recall-art img {
+  width: 100%;
+  max-width: 720px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+#recall-links {
+  margin: 14px 0;
+}
+#recall-links a {
+  background: var(--sun);
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+#recall-links a:is(:hover,:focus-visible) {
+  background: #a1e0c3;
+}

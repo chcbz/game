@@ -11,8 +11,8 @@ export function publisher({ origin, base, lang, L }) {
   );
   const name = L("Game embed builder", "小游戏嵌入工具");
   const description = L(
-    "Embed a stopwatch, reaction test or click counter with HTML or a WordPress shortcode. Make a GitHub README badge that links to a playable challenge.",
-    "为博客、教学网页或个人网站选择秒表挑战、反应速度或手速测试。在线试玩，切换语言和宽度，复制 HTML、WordPress 短代码或 GitHub README 挑战徽章。",
+    "Embed a stopwatch, reaction test or click counter with HTML or a WordPress shortcode. Add a badge or a five-second memory GIF to your GitHub README.",
+    "为博客、教学网页或个人网站选择秒表挑战、反应速度或手速测试。在线试玩，切换语言和宽度，复制 HTML、WordPress 短代码或 GitHub README 挑战徽章和五秒记忆动图题。",
   );
   const info = {
     ten: L(
@@ -50,10 +50,26 @@ export function publisher({ origin, base, lang, L }) {
 <label for="difficulty">${L("Target level","目标难度")}</label>
 <select id="difficulty"><option value="0">${L("Warm-up","热身")}</option><option value="1" selected>${L("Standard","标准")}</option><option value="2">${L("Expert","进阶")}</option></select>
 <p><a id="md-preview" href="${example.href}" target="_blank" rel="noopener"><img width="${locale==="zh"?148:186}" height="30" src="${example.src}" alt="${example.title}"> <span>${example.label}</span></a></p>
+<p><a href="#memory-gif">${L("Make a five-second memory GIF puzzle","制作五秒记忆动图题")} ↓</a></p>
 <label for="md-code">Markdown</label>
 <textarea readonly id="md-code" rows="4">${example.markdown}</textarea>
 <div class="buttons"><button class="btn dark" id="md-copy">${L("Copy Markdown","复制 Markdown")}</button><output id="md-status"></output></div>
 <p>${L("Paste into README.md on a GitHub profile or a Markdown blog. The badge is a linked image, not a game running inside GitHub. No API key or GitHub Action needed. To use a personal result, finish a solo test and open the Markdown option under its score card.", "粘贴到 GitHub 个人主页的 README.md 或支持 Markdown 的博客。徽章是图片链接，点击后在本站开玩，不在 GitHub 内运行。无需密钥或 GitHub Actions。想用自己的成绩？完成单人测试后，在成绩卡下展开 Markdown 选项。")}</p>
+</section>
+<section class="info" id="memory-gif">
+<h2>${L("Add a memory game to a GitHub README","给 GitHub README 加一道看图记忆题")}</h2>
+<p>${L("Show nine pictures for five seconds. When the grid flips, readers choose a numbered link. Their pick opens on Hugh Games, where they can undo it and finish the same three rounds. No scripts or iframe in your post.","动图展示九张图五秒，翻面后读者点击数字链接，带着第一格选择到 Hugh Games 继续三轮挑战，可以撤销重选。文章中无需脚本或 iframe。")}</p>
+<div class="options">
+<label>${L("Puzzle","题号")}<select id="recall-set"></select></label>
+<label>${L("Card language","卡片语言")}<select id="recall-lang"><option value="en">English</option><option value="zh" ${locale==="zh"?"selected":""}>中文</option></select></label>
+<label>${L("Format","格式")}<select id="recall-format"><option value="markdown">Markdown</option><option value="html">HTML</option></select></label></div>
+<div class="buttons"><button id="recall-preview">${L("Preview GIF","预览动图")} ▶</button></div>
+<div id="recall-art"></div><strong id="recall-question"></strong><div class="routes" id="recall-links"></div>
+<label for="recall-code">${L("Paste into your README or blog","粘贴到 README 或博客")}</label>
+<textarea id="recall-code" readonly rows="6"></textarea>
+<div class="buttons"><button class="btn dark" id="recall-copy">${L("Copy puzzle","复制题目代码")}</button><output id="recall-status"></output></div>
+<p>${L("The GIF loops. If animations are paused, give yourself five seconds and count squares from the top left, 1 to 9. The image loads from game.chcbz.net unless your platform caches it. No results are attached or posted.","动图循环播放。如果平台暂停动图，可自行计时五秒，从左上到右下按 1 至 9 编号。图片由 game.chcbz.net 提供，部分平台会缓存。代码不含个人成绩，也不会自动发布。")}</p>
+<a href="${base}visual-memory-test/">${L("Try a new visual memory test","换一组看图记忆题")} ↗</a>
 </section>
 <section class="info" id="wordpress"><h2>${L("WordPress game plugin & shortcode", "WordPress 小游戏插件与短代码")}</h2>
 <p><a href="https://github.com/chcbz/game/releases/download/wordpress-v1/hugh-games.zip">${L("Download the free plugin (ZIP)", "下载免费插件（ZIP）")} ↗</a> · ${L("Requires plugin installation rights and a theme that calls wp_footer().", "需要安装插件的权限，主题须调用 wp_footer()。")}</p>

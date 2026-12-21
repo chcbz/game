@@ -250,6 +250,13 @@ const fs = require("node:fs");
         "start/coop",
         "share/coop",
       ]);
+      await page.goto(site + "visual-memory-test/?private=1#recall/513/2", {
+        referer: "https://github.com/chcbz/game",
+      });
+      await page.waitForSelector("#grid .picked");
+      await expectEvents("en/visual-memory-test/github", ["view/none"]);
+      await page.keyboard.press("5");
+      await expectEvents("en/visual-memory-test/github", ["start/solo"]);
       await page.goto(site + "visual-memory-test/#card/914");
       await page.click("#grid button:enabled");
       await expectEvents("en/visual-memory-test/invite", [

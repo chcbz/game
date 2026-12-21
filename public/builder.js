@@ -1,10 +1,11 @@
+import { cards, challenge } from "./recall.js";
 import { presetBadge, copyCode } from "./badges.js";
 import { shortcode, frameCode, widgetConfig, widgets } from "./widget-code.js";
 const $ = (id) => document.getElementById(id);
 const lang = document.documentElement.lang.slice(0, 2);
 const L = (en, cn) => (lang === "zh" ? cn : en);
 const buttons = document.querySelectorAll("[data-widget]");
-let kind;
+let kind, widgetHash;
 function showBadge() {
   const data = presetBadge(
     kind,
@@ -36,7 +37,8 @@ function render(update) {
     ($("difficulty").value === "1" ? "" : "/badge/" + $("difficulty").value);
   const code = frameCode(kind, locale, seconds, width);
   if (update) history.replaceState(null, "", hash);
-  $("language").hash = hash;
+  widgetHash = hash;
+  $("language").hash = location.hash === "#memory-gif" ? "#memory-gif" : hash;
   $("time-option").hidden = kind !== "cps";
   for (const b of buttons)
     b.setAttribute("aria-pressed", b.dataset.widget === kind);
@@ -63,6 +65,10 @@ function render(update) {
   stage.replaceChildren(frame);
 }
 function restore() {
+  if (kind && location.hash === "#memory-gif") {
+    $("language").hash = location.hash;
+    return;
+  }
   const c = widgetConfig(location.hash) ?? {
     kind: "ten",
     lang,
@@ -110,7 +116,7 @@ $("example").onclick = () => {
 };
 
 $("copy-link").onclick = async () => {
-  const url = location.origin + location.pathname + $("language").hash;
+  const url = location.origin + location.pathname + widgetHash;
   try {
     await navigator.clipboard.writeText(url);
     $("link-status").textContent = L("Setup link copied", "配置链接已复制");
@@ -118,3 +124,51 @@ $("copy-link").onclick = async () => {
     $("link-status").textContent = url;
   }
 };
+
+for (const { seed } of cards)
+  $("recall-set").add(new Option("#" + seed, String(seed)));
+function renderRecall() {
+  const data = challenge(
+    cards[$("recall-set").selectedIndex],
+    $("recall-lang").value === "zh",
+  );
+  $("recall-code").value = data[$("recall-format").value];
+  $("recall-question").textContent = data.question;
+  $("recall-status").textContent = "";
+  $("recall-links").replaceChildren(
+    ...data.links.map(({ n, url }) => {
+      const a = document.createElement("a");
+      const { pathname, hash } = new URL(url);
+      a.href = pathname + hash;
+      a.textContent = n + " ↗";
+      return a;
+    }),
+  );
+  const art = $("recall-art");
+  art.replaceChildren();
+  function previewLabel() {
+    $("recall-preview").textContent = art.childElementCount
+      ? L("Hide GIF", "隐藏动图")
+      : L("Preview GIF", "预览动图") + " ▶";
+  }
+  previewLabel();
+  $("recall-preview").onclick = () => {
+    if (art.childElementCount) art.replaceChildren();
+    else {
+      const img = new Image();
+      img.alt = data.question;
+      img.src = data.src;
+      img.onerror = () => {
+        if (img.isConnected)
+          art.textContent = L("Connect to load the GIF.", "请联网加载动图。");
+      };
+      art.append(img);
+    }
+    previewLabel();
+  };
+}
+for (const id of ["recall-set", "recall-lang", "recall-format"])
+  $(id).onchange = renderRecall;
+$("recall-copy").onclick = () =>
+  copyCode($("recall-code"), $("recall-status"), L);
+renderRecall();

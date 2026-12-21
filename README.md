@@ -4,6 +4,20 @@
 
 Share one phone or keyboard. Tap your half or use **A** and **L**. No account, download or second device. Play against a friend or the CPU, or pass the device around for a 3–8 player tournament.
 
+### Five seconds, nine pictures · 五秒记住九张图
+
+![Memory puzzle #513 · 五秒看图，翻面后选位置](public/memory/recall-513.gif)
+
+**Where was the moon?**　[**2**](https://game.chcbz.net/visual-memory-test/#recall/513/2)　·　[**4**](https://game.chcbz.net/visual-memory-test/#recall/513/4)　·　[**8**](https://game.chcbz.net/visual-memory-test/#recall/513/8)　·　[Study again](https://game.chcbz.net/visual-memory-test/#pic/513)
+
+**月亮在哪里？**　[**2 号格**](https://game.chcbz.net/zh/visual-memory-test/#recall/513/2)　·　[**4 号格**](https://game.chcbz.net/zh/visual-memory-test/#recall/513/4)　·　[**8 号格**](https://game.chcbz.net/zh/visual-memory-test/#recall/513/8)　·　[重新看图](https://game.chcbz.net/zh/visual-memory-test/#pic/513)
+
+Your pick opens the next question. Count from the top left, 1–9. · 从左上到右下按 1–9 编号，点选带入第一格答案，进入下一题。
+
+[Add a puzzle to your README](https://game.chcbz.net/embed-games/#memory-gif) · [给博客嵌入一道记忆题](https://game.chcbz.net/zh/embed-games/#memory-gif)
+
+### Daily games · 每日挑战
+
 [![Play the daily games at Hugh Games](https://game.chcbz.net/daily-challenge/lineup.svg)](https://game.chcbz.net/daily-challenge/#today)
 
 [Play today’s match](https://game.chcbz.net/daily-challenge/#today) · [中文今日开局](https://game.chcbz.net/zh/daily-challenge/#today) · [Copy the live card for your README or blog](https://game.chcbz.net/daily-challenge/#daily-card) · [获取中文卡片](https://game.chcbz.net/zh/daily-challenge/#daily-card)
@@ -391,3 +405,7 @@ BASE=http://127.0.0.1:18817 KIT_FILE=portal-out/hugh-duet.html node check-duet-k
 触点数来自测试区内的触摸指针，不累计点击，不使用浏览器声明的硬件触点上限。24 格只标记实际采样到的格子。双人模式只接受两个同时按住指定格子的触点，每组保持半秒，全部松开才进入下一组。链接只带模式，不上传或持久保存触点。
 
 `node check-touch.cjs` 用 Chromium 模拟多指按下、滑动、取消、提前松手、五轮合作、离线和转入音游。真实设备上的系统手势、边缘拦截和多指上限需实机验证。生成分享封面：构建后运行 `node covers.cjs --touch` 并重新构建。
+
+### README memory cards · 动图题
+
+设置 PLAYWRIGHT_PATH 和 FFMPEG 后执行 `node media/recall.mjs`，用游戏相同的种子和图形生成 513、628、914 三张 GIF。每张展示五秒、提问六秒，循环播放。启用浏览器减弱动态效果时可以看第一帧再点选。生成器仅在主动预览时加载 GIF，页面嵌入则由读者的浏览器或平台代理加载图片。答案选项为固定链接，预选不算开局或得分，提交后按正常规则判分。运行 `node check-recall.cjs` 验证中英交接和离线答题。

@@ -1,3 +1,4 @@
+import { recall } from "./recall.js";
 import { newRun, firstInput, completeRun, shared } from "./play-counts.js";
 import {
   boards,
@@ -102,7 +103,8 @@ function show(next, task, action) {
   $("note").textContent = "";
 }
 function load() {
-  const invite = invitation(location.hash);
+  const first = recall(location.hash);
+  const invite = first ? { ...first, scan: true } : invitation(location.hash);
   const day = Number(new Date().toISOString().slice(0, 10).replaceAll("-", ""));
   seed = invite?.seed ?? day;
   goal = invite?.goal ?? null;
@@ -118,7 +120,15 @@ function load() {
       : "");
   if (invite?.scan) {
     answer();
-    $("progress").textContent = L("From card #", "挑战卡 #") + seed;
+    if (first) {
+      // A link preselects a square, not a scored answer or a counted start.
+      picks.push(first.slot - 1);
+      promptPick();
+    }
+    $("progress").textContent =
+      L("From card #", "挑战卡 #") +
+      seed +
+      (first ? " · " + label(board().asks[0]) + " → " + first.slot : "");
     $("memory").scrollIntoView({ block: "nearest" });
     return;
   }
@@ -377,6 +387,8 @@ $("go").onclick = () => {
 $("undo").onclick = () => {
   if (stage !== "answer") return;
   picks.pop();
+  if (!picks.length && recall(location.hash))
+    $("progress").textContent = L("From card #", "挑战卡 #") + seed;
   promptPick();
 };
 window.addEventListener("keydown", (e) => {

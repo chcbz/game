@@ -84,6 +84,7 @@ export function picturesPage({ origin, base, lang, L }) {
 <p>${L("The higher total wins; equal scores are a draw. Share a two-player link to replay the set on another device. The score card shows both totals and its QR opens a solo challenge against the higher score. No live connection required.","三轮总分高者获胜，同分算平局。双人链接可在另一台设备重玩原题；成绩卡展示双方总分，扫码则是单人挑战较高分。不需要联机。")}</p>
 <h2>${L("Send a five-second picture challenge", "怎样发起五秒看图挑战？")}</h2>
 <p>${L("Save the card before playing or after the final round. Give a friend five seconds to study it. Scanning the QR skips straight to the first question without showing the board again. Can’t scan? Enter the card number above. You can also share the puzzle link. It starts with a timed look at the same pictures.", "开局前或三轮结束后保存挑战卡，让朋友看 5 秒。扫码直接进入第一轮答题，不再展示原图。不能扫码时可以在上方输入挑战卡编号。也可以分享题目链接，打开后从同一组图片的计时看图开始。")}</p>
+<p><a href="${base}embed-games/#memory-gif">${L("Add a five-second memory GIF to a GitHub README or blog","给 GitHub README 或博客嵌入五秒记忆动图题")} ↗</a></p>
 <details id="sample"><summary>${L("Try a scan-to-play example · #513", "试一张扫码挑战卡 · #513")}</summary>
 <img src="${illustration.path}" alt="${illustration.caption}" width="1080" height="1350" loading="lazy">
 <button id="sample-play" class="btn dark">${L("Hide card and answer", "收起卡片，开始答题")}</button></details>

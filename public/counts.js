@@ -70,6 +70,13 @@ const source = () => {
     location.hash.startsWith("#cps/")
   )
     return "invite";
+  // README and blog quizzes keep the referring channel when available.
+  if (
+    !document.referrer &&
+    page === "visual-memory-test" &&
+    /^#recall\/(513|628|914)\/[1-9]$/.test(location.hash)
+  )
+    return "invite";
   if (location.hash === "#shared") return "share";
   if (!document.referrer) return "direct";
   const ref = new URL(document.referrer);
