@@ -63,6 +63,12 @@ for (const zh of [false, true]) {
     const cps = group?.slug === "cps-test";
     const ten = group?.slug === "10-second-challenge";
     const test = reaction || cps || ten;
+    const replayHelp = ["flash", "reverse"].includes(item?.[0])
+      ? `<h2>${L("How to save a reaction replay", "如何保存双人反应回放？")}</h2><p>${L(
+          "Choose Play 2P on this page. If both players respond in the final round, choose Make 6s replay and keep the page visible. Save the vertical clip to compare the two times in slow motion. The QR code starts the same challenge, not a live room. If video export is unavailable, save the score card instead.",
+          "在本页选择「双人开战」。最后一局两人都有效按下后，点「生成 6 秒竖屏回放」，保持页面在前台，生成后再点下载。视频用动画对比两人的反应时间，扫码可重玩同一场挑战，不是联机对战。浏览器不支持视频导出时，可下载战绩卡。",
+        )}</p>`
+      : "";
     const heading = group
       ? L(...group.title)
       : item
@@ -228,7 +234,7 @@ for (const zh of [false, true]) {
    group
      ? `<section class="info"><h2>${daily ? L("How to play the daily challenge", "每日挑战怎么玩？") : ten ? L("How to play the 10 second game", "10 秒挑战怎么玩？") : cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${reaction ? `<a href="${base}play/flash/">${L("2 player reaction time test: compare both times on one screen", "双人反应速度测试：同屏比较两人的毫秒差距")} ↗</a>` : ""}${test ? `<h2>${ten ? L("How to get closer to 10.000", "10 秒挑战有什么诀窍？") : cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}${daily ? `<h2>${L("When does my streak count?", "怎样保持连续挑战？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${ten ? L("Who wins if one player stops early?", "提前和超时怎么比？") : cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
      : item
-       ? `<div class="info">${item[0] === "reverse" ? `<a href="${base}play/flash/">${L("Prefer tapping on GO? Try the 2 player reaction test", "想看到 GO 就按？试试双人闪电抢拍")} ↗</a>` : ""}${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("Player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p><a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
+       ? `<div class="info">${item[0] === "reverse" ? `<a href="${base}play/flash/">${L("Prefer tapping on GO? Try the 2 player reaction test", "想看到 GO 就按？试试双人闪电抢拍")} ↗</a>` : ""}${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("Player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p>${replayHelp}<a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
        : `<section class="modes">${["relay", "cup", "daily"].map((m, i) => `<button data-mode="${m}"><span aria-hidden="true">${["↻", "♛", "☀"][i]}</span><div><strong>${L(...modes[m].slice(0, 2))}</strong><small>${L(...modes[m].slice(2))}</small></div><b>↗</b></button>`).join("")}</section>`
  }
  ${

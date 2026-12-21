@@ -19,6 +19,8 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
+**[Make a 6-second reaction replay](https://game.chcbz.net/play/reverse/)** · [生成 6 秒竖屏回放](https://game.chcbz.net/zh/play/flash/) — Finish a quick duel with two valid taps in the last round. Make and save a vertical clip with the millisecond gap and a QR challenge. On supported browsers only; nothing is posted for you.
+
 ### Free games for blogs and classrooms · 免费网页小游戏组件
 
 [![Play the 10 second stopwatch and get the embed code](docs/ten-widget.png)](https://game.chcbz.net/10-second-challenge/#embed)
@@ -129,6 +131,10 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 ```
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
+
+## 双人反应回放
+
+闪电抢拍、反向指令独立页的双人对战结束后，若最后一轮双方均有效按键，支持的浏览器可在本地用 Canvas 和 MediaRecorder 生成 720×1280 无声动画，优先 MP4，备选 WebM。不录屏、不调用摄像头或麦克风，不上传成绩。生成时切到后台会取消，可重试。用 node check-clip.cjs 测试两种格式的下载、播放、尺寸和时长；VERIFY_QR=1 时解码视频末帧，CLIP_DIR 可指定样片目录。测试使用模拟按键，样片二维码指向测试 BASE，不要分享本地测试地址。
 
 ## 电脑离线单文件版
 

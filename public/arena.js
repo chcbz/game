@@ -694,10 +694,25 @@ function finish() {
   const output = $(".room output");
   const poster = $("#poster");
   poster.disabled = true;
+  const replay =
+    split != null && m.mode === "duel" && fixed === r.id
+      ? {
+          L,
+          code,
+          name,
+          gap,
+          cue: r.id === "flash" ? "GO" : "STOP",
+          scores: r.p.map((p) => Math.round(p.tap - r.cue)),
+        }
+      : null;
   import("./qr-code.js")
     .then(({ drawCode }) => {
       drawCode(code, link);
       output.after(code, prompt);
+      if (replay)
+        import("./clip.js")
+          .then(({ offerClip }) => offerClip(replay, poster))
+          .catch(() => {});
     })
     .catch(() => {
       // Offline with an older cache: keep the text link and download available.

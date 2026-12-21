@@ -314,9 +314,11 @@ article:nth-child(4n) .symbol {
 }
 @media (hover: hover) {
   .cards article:hover,
-  .btn:hover,
   .modes button:hover {
     transform: translateY(-3px);
+  }
+  .btn:hover {
+    filter: brightness(1.09);
   }
   nav a:hover,
   footer a:hover {
