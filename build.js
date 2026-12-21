@@ -137,6 +137,7 @@ for (const zh of [false, true]) {
   mkdirSync(out+builder.path,{recursive:true});
   put(builder.path+"index.html",builder.html);
   urls.push(origin+builder.path);
+  if(tool===picker)shots.set(origin+builder.path,origin+"/rounds/"+lang.slice(0,2)+"-deck.png");
   if(tool===picturesPage)shots.set(origin+builder.path,origin+"/rounds/"+lang.slice(0,2)+"-memory.png");
   }
   for (const entry of [null, ...games, ...collections]) {
@@ -655,7 +656,7 @@ for (const zh of [false, true]) {
  ${presets}</section>` : ""}
  ${home ? "" : gameGrid}
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}
- ${item || group ? `<section class="info"><a href="${base}random-game-picker/">${L("What should we play next? Spin the random game picker wheel","下一局玩什么？转动随机游戏转盘")} ↗</a></section>` : ""}
+ ${item || group ? `<section class="info"><a href="${base}random-game-picker/">${L("What should we play next? Spin the random game picker wheel","下一局玩什么？转动随机游戏转盘")} ↗</a>${league || party ? ` · <a href="${base}random-game-picker/#cards">${L("Printable QR game cards", "打印二维码游戏抽签卡")} ↗</a>` : ""}</section>` : ""}
  ${home || test ? `<section class="info"><a href="${base}embed-games/">${L("Free game embeds · HTML, WordPress and GitHub README badges","游戏嵌入工具 · HTML、WordPress 与 GitHub README 徽章")} ↗</a></section>`:""}
  <div class="tools"><button id="send">${L("Share this page", "分享此页")} ↗</button><output id="copied"></output><button id="audio" aria-pressed="false">${L("Sound: off", "音效：关")}</button><button id="privacy">${L("Anonymous counts", "匿名统计")}</button></div>
  </main><footer><a href="/classic/">经典街机 ↗</a><span>${L("Progress stays on this device", "记录仅保存在本机")}</span><a href="https://github.com/chcbz/game">GitHub ↗</a></footer>

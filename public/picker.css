@@ -200,3 +200,110 @@ input {
     margin-top: 4px;
   }
 }
+#deck-pdf {
+  display: inline-block;
+  font-weight: 800;
+  text-decoration: underline;
+  margin-top: 12px;
+}
+#cards .actions {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+#cards [hidden],
+#game-deck {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body:has(#game-deck) > :not(#game-deck) {
+    display: none;
+  }
+  body:has(#game-deck),
+  :root {
+    background: white;
+  }
+  #game-deck {
+    display: block;
+  }
+  .card-sheet {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 89mm;
+    width: 185mm;
+    break-inside: avoid;
+    font:
+      11pt/1.32 Arial,
+      sans-serif;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .card-sheet + .card-sheet {
+    break-before: page;
+  }
+  .card-sheet article {
+    display: flex;
+    flex-direction: column;
+    padding: 5mm;
+    border: 0.25mm dashed #787581;
+  }
+  .card-sheet article > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-sheet b {
+    padding: 0.6mm 3mm;
+    background: #ffda58;
+    border-radius: 5mm;
+    border: 0.3mm solid;
+  }
+  .card-sheet h2 {
+    font-size: 19pt;
+    margin: 2mm 0;
+  }
+  .card-sheet a {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    gap: 2mm;
+    font:
+      bold 9.5pt/1.55 Arial,
+      sans-serif;
+  }
+  .card-sheet small {
+    display: block;
+    font-size: 8pt;
+  }
+  .card-sheet canvas {
+    width: 27mm;
+    height: 27mm;
+  }
+}
+#cards {
+  display: flow-root;
+}
+.deck-example img {
+  float: right;
+  width: min(32%, 294px);
+  height: auto;
+  margin: 0 0 12px 22px;
+}
+@media (max-width: 700px) {
+  #cards {
+    display: flex;
+    flex-direction: column;
+  }
+  .deck-example {
+    order: 1;
+  }
+  .deck-example img {
+    width: min(100%, 294px);
+    float: none;
+    margin: 15px 0 0;
+  }
+}

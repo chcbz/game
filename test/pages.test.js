@@ -112,7 +112,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             (slug) => link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + slug,
           ) ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(embed-games\/#memory-gif|2-player-rhythm-game\/#compose|10-second-challenge\/#(blind3|pause|half)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
+            /^\/(zh\/)?(random-game-picker\/#cards|embed-games\/#memory-gif|2-player-rhythm-game\/#compose|10-second-challenge\/#(blind3|pause|half)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -128,6 +128,11 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
               "/print/memory-" +
                 (p.startsWith("/zh/") ? "zh" : "en") +
                 ".pdf" &&
+            new URL(meta.associatedMedia[1].contentUrl).pathname === link[1] &&
+            meta.associatedMedia[1].encodingFormat === "application/pdf" &&
+            read(link[1]).startsWith("%PDF-")) ||
+          (p.endsWith("/random-game-picker/") &&
+            link[1] === "/print/game-cards-" + (p.startsWith("/zh/") ? "zh" : "en") + ".pdf" &&
             new URL(meta.associatedMedia[1].contentUrl).pathname === link[1] &&
             meta.associatedMedia[1].encodingFormat === "application/pdf" &&
             read(link[1]).startsWith("%PDF-")) ||
@@ -399,17 +404,18 @@ test("localized game stills are visible, unique and mapped to the right question
       /<url><loc>([^<]+)<\/loc><image:image><image:loc>([^<]+)<\/image:loc><\/image:image><\/url>/g,
     ),
   ];
-  assert.equal(entries.length, games.length * 2 + 4);
-  assert.equal(new Set(entries.map((m) => m[2])).size, 28);
+  assert.equal(entries.length, games.length * 2 + 6);
+  assert.equal(new Set(entries.map((m) => m[2])).size, 30);
   const questions = new Set();
   for (const [, url, shot] of entries) {
     const path = new URL(url).pathname;
     const league = path.endsWith("/team-building-games/");
-    if (league || path.endsWith("/visual-memory-test/")) {
+    const deck = path.endsWith("/random-game-picker/");
+    if (deck || league || path.endsWith("/visual-memory-test/")) {
       const html = read(path + "index.html");
       const meta = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
       const image =
-        "/rounds/" + (path.startsWith("/zh/") ? "zh" : "en") + (league ? "-standings.png" : "-memory.png");
+        "/rounds/" + (path.startsWith("/zh/") ? "zh" : "en") + (league ? "-standings.png" : deck ? "-deck.png" : "-memory.png");
       assert.equal(shot, "https://game.chcbz.net" + image);
       assert.equal(meta.associatedMedia[league ? 4 : 0].contentUrl, shot);
       assert.ok(
@@ -418,8 +424,11 @@ test("localized game stills are visible, unique and mapped to the right question
         ),
       );
       const png = readFileSync(dir + image);
-      assert.equal(png.readUInt32BE(16), 1080);
-      assert.equal(png.readUInt32BE(20), 1350);
+      const media = meta.associatedMedia[league ? 4 : 0];
+      assert.equal(png.readUInt32BE(16), deck ? 1050 : 1080);
+      assert.equal(png.readUInt32BE(20), deck ? 1011 : 1350);
+      assert.equal(media.width, png.readUInt32BE(16));
+      assert.equal(media.height, png.readUInt32BE(20));
       assert.ok(!read("/sw.js").includes(image));
       continue;
     }

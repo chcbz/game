@@ -37,6 +37,10 @@ function show(draw) {
   $("language").hash = hash;
   $("pool").disabled = false;
   $("size").textContent = list.length;
+  $("deck-size").textContent = list.length;
+  $("print-picked").disabled = !list.length;
+  $("print-rest").hidden = !draw || draw.step === list.length;
+  $("rest-size").textContent = list.length - (draw?.step || 0);
   $("launch").hidden = $("send-draw").hidden = !draw;
   clearOutput();
   $("drawn").textContent = draw ? draw.picked.map(name).join(" → ") : "";
@@ -76,6 +80,7 @@ function show(draw) {
 function restore() {
   animation?.cancel();
   animation = null;
+  const cards = location.hash === "#cards";
   const draw = readDraw(location.hash);
   const pool = /^#pool\/(0|[1-9]\d{0,3})$/.exec(location.hash);
   setList(
@@ -86,6 +91,15 @@ function restore() {
         : presets.all,
   );
   show(draw);
+  if (cards) {
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#cards",
+    );
+    $("language").hash = "#cards";
+    $("cards").scrollIntoView();
+  }
 }
 $("spin").onclick = async () => {
   const mask = maskOf(choose());
@@ -96,6 +110,7 @@ $("spin").onclick = async () => {
   );
   if (!draw || animation) return;
   $("custom").open = false;
+  $("print-picked").disabled = $("print-rest").hidden = true;
   $("spin").disabled = $("reset").disabled = $("pool").disabled = true;
   $("launch").hidden = $("send-draw").hidden = true;
   clearOutput();
@@ -159,3 +174,48 @@ window.addEventListener("hashchange", restore);
 restore();
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// The paper draw contains no seed or scores: each pair starts a fresh game.
+async function printDeck(remaining) {
+  const selected = choose().filter(
+    (id) => !remaining || !current?.picked.includes(id),
+  );
+  if (!selected.length || animation) return;
+  const note = $("deck-note");
+  note.textContent = "";
+  try {
+    const { drawCode } = await import("./qr-code.js");
+    const deck = document.createElement("div");
+    deck.id = "game-deck";
+    let sheet;
+    for (const [index, id] of selected.entries()) {
+      if (index % 6 === 0) {
+        sheet = document.createElement("div");
+        sheet.className = "card-sheet";
+        deck.append(sheet);
+      }
+      const item = game(id);
+      const number = String(games.indexOf(item) + 1).padStart(2, "0");
+      const url =
+        "https://game.chcbz.net" + L("/", "/zh/") + "play/" + id + "/";
+      const card = document.createElement("article");
+      card.innerHTML = `<div><strong>Hugh Games</strong><b>№ ${number}</b></div>
+       <h2>${name(id)}</h2><p>${item[zh ? 5 : 4]}</p>
+       <a href="${url}#shared"><canvas width="336" height="336"></canvas>
+       <span>${L("Scan or tap · Play 2P", "扫码或点击 · 双人开战")}<br>${L("Tap your side or use A + L", "点按各自一侧或用 A 和 L 键")}<small>${url.slice(8)}</small></span></a>`;
+      drawCode(card.querySelector("canvas"), url + "#shared");
+      sheet.append(card);
+    }
+    $("game-deck")?.remove();
+    document.body.append(deck);
+    window.print();
+  } catch {
+    note.textContent = L(
+      "Printing unavailable. Use the PDF above.",
+      "无法打印，请使用上方 PDF。",
+    );
+  }
+}
+$("print-picked").onclick = () => printDeck(false);
+$("print-rest").onclick = () => printDeck(true);
+window.addEventListener("afterprint", () => $("game-deck")?.remove());

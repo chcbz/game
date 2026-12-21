@@ -111,7 +111,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/visual-memory-test/",
       );
     }
-    for (const query of ["随机游戏转盘", "random game picker wheel"]) {
+    for (const query of ["随机游戏转盘", "random game picker wheel", "printable brain break cards", "打印游戏卡"]) {
       await p.fill("#query", query);
       assert.equal(
         await p.locator("#find-list a").getAttribute("href"),

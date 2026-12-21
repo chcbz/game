@@ -75,6 +75,16 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 每日挑战完赛后可勾选「链接和二维码带上我的比分」，或在近 7 天区域分享今日最佳。只有主动选择时，挑战地址才附加最终比分，例如 `/2-1`。链接可编辑，不作为认证战绩，也不会替好友写入成绩。已发布的 Pocket v3 请去掉末尾的比分再导入原始比赛。
 
+### Printable brain break cards · 课间小游戏抽签卡
+
+[12 cards · English PDF](https://game.chcbz.net/print/game-cards-en.pdf) · [12 张抽签卡 · 中文 PDF](https://game.chcbz.net/print/game-cards-zh.pdf) · [Print a custom deck](https://game.chcbz.net/random-game-picker/#cards) · [自选游戏打印](https://game.chcbz.net/zh/random-game-picker/#cards)
+
+<a href="https://game.chcbz.net/random-game-picker/#cards"><img src="public/rounds/en-deck.png" alt="Quick Draw printable card" width="260"></a> <a href="https://game.chcbz.net/zh/random-game-picker/#cards"><img src="public/rounds/zh-deck.png" alt="闪电抢拍双人抽签卡" width="260"></a>
+
+Print two A4 sheets, cut and shuffle. Draw one per pair and scan to play on one device. You can also spin first and print only the remaining games. 首次扫码需联网。抽过的卡片放到一旁，每轮换搭档。卡片不含姓名或成绩，扫码按普通分享入口处理。
+
+本地构建并启动静态服务后，运行 `WRITE_DECK=1 node check-deck.cjs` 通过 Chromium 从本机 127.0.0.1:18817 的实际打印界面生成中英文 PDF 和样卡。再次构建后运行 `VERIFY_QR=1 node check-deck.cjs` 检查链接、样卡、离线自选及剩余卡打印。
+
 ### Random game picker · 双人游戏转盘
 
 [Try the same draw](https://game.chcbz.net/random-game-picker/#spin/4095/513/1) · [重玩同一轮抽签](https://game.chcbz.net/zh/random-game-picker/#spin/4095/513/1)

@@ -27,8 +27,8 @@ export function toolPage({
       contentUrl: origin + illustration.path,
       encodingFormat: "image/png",
       inLanguage: lang,
-      width: 1080,
-      height: 1350,
+      width: illustration.width ?? 1080,
+      height: illustration.height ?? 1350,
     },
     worksheet && {
       "@type": "MediaObject",
