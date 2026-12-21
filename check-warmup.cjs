@@ -120,6 +120,17 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.waitForURL(root + "flash/#quiz");
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await p.context().setOffline(true);
+      await p.goto(root + "dash/#quiz");
+      await p.locator("#quiz img").evaluate((img) => img.decode());
+      assert.ok(await p.isVisible("#quiz-card"));
+      await p.evaluate(async () => {
+        const key = (await caches.keys()).find((k) => k.startsWith("arena-"));
+        await (
+          await caches.open(key)
+        ).delete(
+          "/rounds/" + document.documentElement.lang.slice(0, 2) + "-guard.png",
+        );
+      });
       await p.goto(root + "guard/#quiz");
       await p.waitForSelector("#quiz img[hidden]", { state: "attached" });
       assert.ok(await p.isVisible("#quiz figcaption"));

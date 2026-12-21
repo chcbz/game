@@ -18,6 +18,15 @@ export function frameGoal(hash) {
   return m && +m[1] <= 300 ? +m[1] : null;
 }
 const source = () => {
+  // A picker uses replay URLs for consistency. Its launches are not referrals.
+  if (location.hash.startsWith("#v1/") && document.referrer) {
+    const from = new URL(document.referrer);
+    if (
+      from.origin === location.origin &&
+      /^\/(zh\/)?random-game-picker\/$/.test(from.pathname)
+    )
+      return "internal";
+  }
   if (
     location.hash === "#widget" ||
     location.hash.startsWith("#widget/ten/") ||
@@ -27,7 +36,8 @@ const source = () => {
   if (
     (page === "team-building-games" &&
       /^#league\/[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
-    (page === "team-building-games" && /^#break\/[1-9]\d{0,5}$/.test(location.hash)) ||
+    (page === "team-building-games" &&
+      /^#break\/[1-9]\d{0,5}$/.test(location.hash)) ||
     location.hash.startsWith("#v1/") ||
     location.hash.startsWith("#ten/") ||
     location.hash.startsWith("#blind3/") ||

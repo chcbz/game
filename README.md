@@ -10,6 +10,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
+| [Random game picker wheel](https://game.chcbz.net/random-game-picker/) | [随机游戏转盘](https://game.chcbz.net/zh/random-game-picker/) | Choose 2–12 games, spin without repeats and share the same draw by QR. |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
@@ -30,6 +31,12 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Draw a 3–8 player bracket, share it or save it as a PNG. |
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
+
+### Random game picker · 双人游戏转盘
+
+[Try the same draw](https://game.chcbz.net/random-game-picker/#spin/4095/513/1) · [重玩同一轮抽签](https://game.chcbz.net/zh/random-game-picker/#spin/4095/513/1)
+
+勾选至少两款游戏。每次转动从剩余游戏中抽一款，点击双人或人机入口后，浏览器返回可继续抽。抽签链接 `#spin/候选位图/种子/轮次` 在页面内解析，切换语言保留顺序；`#pool/候选位图` 仅保留未开抽的候选列表。顺序可复现，不适合作为有奖抽签。转盘页不发统计请求；经同源转盘进入对局时，已授权的匿名统计按站内跳转归类，不将其视作外部邀请。运行 `VERIFY_QR=1 node check-picker.cjs` 检查分享、断网、实战和返回。重做转盘封面：`npm run build && node covers.cjs --picker && npm run build`。
 
 ### What would you press? · 看图选操作
 
@@ -168,7 +175,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 - public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
 - 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
 - HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
-- build.js 生成 48 个游戏页面、2 个嵌入工具页和 2 个独立视频播放页（见 [视频站点地图](https://game.chcbz.net/video-sitemap.xml)）、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
+- build.js 生成 48 个游戏页面、2 个转盘页、2 个嵌入工具页和 2 个独立视频播放页（见 [视频站点地图](https://game.chcbz.net/video-sitemap.xml)）、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
 - 站点预览图来自已有站点插画和标题。更改标题时先 npm run build，再用配置了 PLAYWRIGHT_PATH 的 node covers.cjs 重新截图并提交 public/covers，最后重新构建。预览图不预加载到离线缓存。
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。

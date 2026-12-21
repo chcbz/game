@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 27);
+    assert.equal(await p.locator("#find-list a").count(), 28);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -65,6 +65,13 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .first()
           .evaluate((a) => a.pathname),
         "/zh/embed-games/",
+      );
+    }
+    for (const query of ["随机游戏转盘", "random game picker wheel"]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p.locator("#find-list a").getAttribute("href"),
+        "/zh/random-game-picker/",
       );
     }
     await p.fill("#query", "never-transmit-query");
@@ -177,7 +184,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 27 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 28 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

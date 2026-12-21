@@ -169,9 +169,12 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .readFileSync("dist/sitemap.xml", "utf8")
           .matchAll(/<loc>([^<]+)/g),
       ].map((x) => new URL(x[1]).pathname);
-      assert.equal(links.length, 50);
+      assert.equal(links.length, 52);
       assert.equal(
-        links.filter((p) => !p.endsWith("/embed-games/")).length,
+        links.filter(
+          (p) =>
+            !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
+        ).length,
         48,
       );
       await page.clock.install();
@@ -181,6 +184,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           await page.locator('link[rel="canonical"]').getAttribute("href"),
           "https://game.chcbz.net" + path,
         );
+        if (path.endsWith("/random-game-picker/")) {
+          await page.waitForSelector("#spin:enabled");
+          assert.equal(await page.locator("#disc svg g").count(), 12);
+          continue;
+        }
         if (path.endsWith("/embed-games/")) {
           await page.waitForSelector("#stage iframe");
           assert.equal(await page.locator("[data-widget]").count(), 3);

@@ -56,12 +56,39 @@ async function fallback(path) {
     if (response.headers.has(name))
       headers.set(name, response.headers.get(name));
   }
-  return new Response(pages[path], { headers });
+  // Offline practice still has a textual clue if the optional still was never loaded.
+  let html = pages[path];
+  const still = html.match(/<img src="(\/rounds\/(?:en|zh)-[a-z]+\.png)"/);
+  if (still && !(await cache.match(still[1]))) {
+    html = html.replace(still[0], "<img hidden");
+  }
+  return new Response(html, { headers });
 }
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (
+    req.destination === "image" &&
+    !url.search &&
+    /^\/rounds\/(en|zh)-[a-z]+\.png$/.test(url.pathname)
+  ) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(key);
+        const saved = await cache.match(req);
+        if (saved) return saved;
+        const image = await fetch(req);
+        if (
+          image.status === 200 &&
+          image.headers.get("Content-Type") === "image/png"
+        )
+          await cache.put(req, image.clone()).catch(() => {});
+        return image;
+      })(),
+    );
+    return;
+  }
   if (files.includes(url.pathname) || req.mode === "navigate") {
     event.respondWith(fetch(req).catch(() => fallback(url.pathname)));
   }

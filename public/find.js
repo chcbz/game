@@ -69,6 +69,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     );
   }
   add(base+"embed-games/",zh?"小游戏嵌入工具":"Game embed builder","free games to embed on my website html iframe generator wordpress shortcode plugin 短代码 插件 game widgets blog 网站小游戏嵌入工具 网页组件 博客代码","↗");
+  add(base+"random-game-picker/",zh?"随机游戏转盘":"Random game picker wheel","random mini games picker wheel spinner what game should we play no repeats 随机游戏转盘 抽签 不重复 玩什么","◉");
   const more = {
     flash: "2 player two player reaction time test 双人反应速度测试",
     beat: "100 bpm rhythm music 节奏 音乐",
