@@ -382,6 +382,7 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Solo test", "单人测速")} ↗</button><button class="btn" id="battle" disabled>${L("2P click battle", "双人手速赛")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(cps ? [] : group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ ${keyboard || ["same-phone-games","couples-games","family-games"].includes(group?.slug) || item?.[0]==="beat" ? `<p><a href="${base}2-player-rhythm-game/"><strong>${L("Co-op rhythm game · Hit 16 beats together","双人节奏默契挑战 · 合作接住 16 拍")} ↗</strong></a></p>` : ""}
  ${quiz ? `<a href="#quiz">${L("Try a practice question","开局练习题")} ↓</a>` : ""}
  ${league ? `<a href="#break">${L("Brain break slides · Free PowerPoint & PDF","投屏破冰游戏 · 免费 PPT 和 PDF")} ↓</a>` : ""}
  ${cps ? `<button id="hundred-start" disabled>${L("100 clicks challenge", "100 次点击挑战")} ↗</button>` : ""}
@@ -392,7 +393,7 @@ for (const zh of [false, true]) {
  ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
  ${daily ? '<output id="daily-link"></output>' : ""}
  ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a> <a id="triple-jump" href="#blind3">${L("Blind timer ×3 ↗", "盲计时三连 ↗")}</a>` : ""}
- <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("Solo: first press starts · 2P: wait for GO", "单人首次按下计时 · 双人等 GO 再按") : reaction ? L("Solo · Tap on GO or on the beep", "单人测试 · 看到 GO 或听到提示音再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
+ <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("Solo: first press starts · 2P: wait for GO", "单人首次按下计时 · 双人等 GO 再按") : reaction ? L("Solo · Tap on GO or on the beep", "单人测试 · 看到 GO 或听到提示音再按") : `${L(home ? "Tap a side or use" : "Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${quiz ? quiz.html : ""}
  ${
@@ -404,7 +405,10 @@ for (const zh of [false, true]) {
  <div class="spot-play">
  <a id="blind-entry" href="${base}10-second-challenge/#blind3">${L("Blind timer ×3", "盲计时三连")} ↗</a>
  <a id="pause-entry" href="${base}pause-at-10/">${L("Pause video", "视频暂停挑战")} ↗</a>
- </div></section><div class="shortcuts">
+ </div></section><div role="navigation" class="shortcuts challenges" aria-label="${L("Quick challenges","快速挑战")}">
+ <a id="duet-entry" href="${base}2-player-rhythm-game/">♫ ${L("2P rhythm duet","双人节奏合拍")} ↗</a>
+ <a id="memory-entry" href="${base}5-second-memory-challenge/">▦ ${L("5s memory grid","五秒记忆复原")} ↗</a>
+ </div><div class="shortcuts">
  <a class="wheel-entry" href="${base}random-game-picker/">${L("Spinner","随机转盘")} ↗</a>
  <a href="#party-modes">${L("Party & daily","多人和每日挑战")} ↓</a>
  <a href="#mixes">${L("Mixes","按场景选")} ↓</a>
@@ -587,15 +591,17 @@ for (const zh of [false, true]) {
  <p>${L("Select Sound test at a comfortable volume. Listen to the sample, then start. The pad stays the same color. Tap or press Space as soon as you hear the short beep. An early tap repeats the trial. No microphone is needed.", "调低音量，选「听觉测试」。听清示例音再开始。测试区不会变色，听到短音就点按或按空格键。抢跑需重测该次。无需麦克风。")}</p>
  <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>
  <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}
- ${home || keyboard || ["same-phone-games","couples-games","family-games"].includes(group?.slug) || item?.[0]==="beat" ? `<section class="info"><a href="${base}2-player-rhythm-game/">${L("2 player rhythm game · Play together, not against each other","双人节奏默契挑战 · 不对战，一起合作接住 16 拍")} ↗</a></section>` : ""}
  ${league || group?.slug==="family-games" ? `<section class="info"><a href="${base}visual-memory-test/#worksheet">${L("Printable visual memory game · 3 boards, worksheet and answer key", "看图记忆游戏打印版 · 3 张图板、答题纸和答案")} ↗</a></section>` : ""}
  ${["same-phone-games","family-games"].includes(group?.slug) || item?.[0]==="echo" ? `<section class="info"><a href="${base}visual-memory-test/#pair">${L("Two-player memory game · Pass one phone and compare all nine answers","双人看图记忆游戏 · 一部手机轮流答，看看谁能拿满 9 分")} ↗</a></section>` : ""}
- ${home || item?.[0]==="echo" ? `<section class="info"><a href="${base}5-second-memory-challenge/">${L("5 second memory video challenge · Rebuild the 3×3 grid","五秒记忆视频挑战 · 复原九宫格")} ↗</a></section>` : ""}
- ${home || item?.[0]==="match" ? `<section class="info"><a href="${base}visual-memory-test/">${L("Visual memory test · Remember nine pictures in five seconds","看图记忆挑战 · 给你 5 秒，能记住九张图的位置吗？")} ↗</a></section>` : ""}
- ${home || reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
+ ${item?.[0]==="echo" ? `<section class="info"><a href="${base}5-second-memory-challenge/">${L("5 second memory video challenge · Rebuild the 3×3 grid","五秒记忆视频挑战 · 复原九宫格")} ↗</a></section>` : ""}
+ ${item?.[0]==="match" ? `<section class="info"><a href="${base}visual-memory-test/">${L("Visual memory test · Remember nine pictures in five seconds","看图记忆挑战 · 给你 5 秒，能记住九张图的位置吗？")} ↗</a></section>` : ""}
+ ${reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
  ${reaction ? groupKit(L) : ""}
  ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
- ${!group && !item ? `<div class="title" id="mixes"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
+ ${!group && !item ? `<div class="title" id="mixes"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">
+ <a href="${base}visual-memory-test/">${L("Visual memory test","看图记忆测试")} ↗</a>
+ <a href="${base}choice-reaction-time-test/">${L("Choice reaction time test","选择反应时测试")} ↗</a>
+ ${presets}</section>` : ""}
  ${home ? "" : gameGrid}
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}
  ${item || group ? `<section class="info"><a href="${base}random-game-picker/">${L("What should we play next? Spin the random game picker wheel","下一局玩什么？转动随机游戏转盘")} ↗</a></section>` : ""}

@@ -1,4 +1,4 @@
-import { chart, invite, makeRun, strike, summary } from "./duet-rules.js";
+import { tempos, chart, invite, makeRun, strike, summary } from "./duet-rules.js";
 import { controls } from "./keys.js";
 
 const $ = (id) => document.getElementById(id);
@@ -63,6 +63,7 @@ function reset() {
   $("best").textContent = personalBest();
   $("notice").textContent = "";
   $("report").hidden = $("share-duet").hidden = true;
+  $("next-duet").hidden = true;
   $("poster-box").replaceChildren();
   for (const t of ticks) t.className = "";
   for (const [i, track] of tracks.entries()) {
@@ -75,13 +76,14 @@ function reset() {
     }
   }
 }
+function selectTempo(value) {
+  bpm = value;
+  goal = null;
+  history.replaceState(null, "", hash());
+  reset();
+}
 for (const b of document.querySelectorAll("[data-bpm]"))
-  b.onclick = () => {
-    bpm = Number(b.dataset.bpm);
-    goal = null;
-    history.replaceState(null, "", hash());
-    reset();
-  };
+  b.onclick = () => selectTempo(Number(b.dataset.bpm));
 $("sound").onclick = () => {
   sound = !sound;
   $("sound").setAttribute("aria-pressed", sound);
@@ -265,6 +267,19 @@ function finish({ hits, best, duos, marks }) {
     run.taps.some((row) => row[i] !== null),
   );
   $("best").textContent = personalBest(bothPlayed ? hits : undefined);
+  const direction = hits >= 14 ? 1 : hits < 10 ? -1 : 0;
+  const next = tempos[tempos.indexOf(bpm) + direction];
+  if (direction && next) {
+    const button = $("next-duet");
+    button.hidden = false;
+    button.textContent =
+      (direction > 0 ? L("Try ", "挑战 ") : L("Practice at ", "练习 ")) +
+      next + " BPM ▶";
+    button.onclick = () => {
+      selectTempo(next);
+      $("start-duet").click();
+    };
+  }
   $("stats").textContent = bpm + " BPM · " + stats;
   const first = marks.findIndex((m) => m !== "hit");
   const tip = {

@@ -37,6 +37,16 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         assert.ok(
           (await p.locator("[data-mode=duel]").boundingBox()).y < top.y,
         );
+        for (const [selector, slug] of [
+          ["#duet-entry", "2-player-rhythm-game"],
+          ["#memory-entry", "5-second-memory-challenge"],
+        ]) {
+          const link = p.locator(selector);
+          const box = await link.boundingBox();
+          assert.ok(box && box.height >= 44);
+          if (width >= 375) assert.ok(box.y + box.height <= height);
+          assert.equal(await link.evaluate((a) => a.href), home + slug + "/");
+        }
         console.log(
           locale || "en",
           width,

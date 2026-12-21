@@ -212,3 +212,23 @@
     font-size: 16px;
   }
 }
+.challenges.shortcuts a:first-child {
+  background: #a1e0c3;
+}
+.challenges.shortcuts a:last-child {
+  background: #ffcfad;
+}
+.challenges.shortcuts a:is(:hover, :focus-visible) {
+  background: var(--sun);
+}
+@media (max-width: 700px) {
+  .shortcuts {
+    margin-top: 9px;
+  }
+  .challenges.shortcuts a:nth-child(2) {
+    flex: 1;
+  }
+  #games {
+    margin: 14px 0 10px;
+  }
+}

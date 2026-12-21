@@ -129,6 +129,21 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           url + "#duet/100/16",
         );
       }
+      assert.match(await p.innerText("#next-duet"), /120 BPM/);
+      await p.click("#next-duet");
+      assert.equal(p.url(), url + "#duet/120");
+      assert.equal(await p.isVisible("#next-duet"), false);
+      await p.evaluate(() => {
+        window.move(13700);
+        const tap = new KeyboardEvent("keydown", { code: "KeyF" });
+        Object.defineProperty(tap, "timeStamp", { value: 13700 });
+        window.dispatchEvent(tap);
+        window.move(21600);
+      });
+      assert.match(await p.innerText("#next-duet"), /100 BPM/);
+      await p.click("#next-duet");
+      assert.equal(p.url(), url + "#duet/100");
+      await p.click("#stop-duet");
       await p.click("[data-bpm='120']");
       assert.equal(await p.isVisible("#target"), false);
       assert.equal(await p.innerText("#best"), "");

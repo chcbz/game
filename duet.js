@@ -25,7 +25,7 @@ export function duet({ origin, base, lang, L }) {
  <button id="sound" aria-pressed="false">${L("Sound off", "声音关")}</button>
  <button id="keys">${L("Test keys", "测试改键")}</button></div>
  <p id="target" hidden></p>
- <div id="actions"><button id="start-duet" class="btn dark" disabled>${L("Start duet", "开始合拍")} ▶</button><button id="stop-duet" hidden>${L("Stop", "停止")} · Esc</button><button id="share-duet" class="btn" hidden>${L("Share score", "分享成绩")}</button></div>
+ <div id="actions"><button id="start-duet" class="btn dark" disabled>${L("Start duet", "开始合拍")} ▶</button><button id="stop-duet" hidden>${L("Stop", "停止")} · Esc</button><button id="next-duet" class="btn" hidden></button><button id="share-duet" class="btn" hidden>${L("Share score", "分享成绩")}</button></div>
  <div id="meter"><b id="score">0 / 16</b><strong id="feedback">${L("Tap at the line", "到线就按")}</strong><b id="combo">× 0</b></div>
  <div id="lanes">${pad(0, "A")}${pad(1, "L")}</div>
  <div id="timeline" aria-hidden="true">${chart.map(() => "<i></i>").join("")}</div>
