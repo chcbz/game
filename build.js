@@ -10,11 +10,13 @@ import { createHash } from "node:crypto";
 import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
 import { collections, tips } from "./content.js";
+import { watchPage, videoMap } from "./watch.js";
 import { embedKit, widget } from "./widget.js";
 const origin = "https://game.chcbz.net",
   pocketURL =
     "https://github.com/chcbz/game/releases/download/pocket-v2/hugh-games.html",
-  urls = [];
+  urls = [],
+  videos = [];
 const out = process.argv[2] || "dist";
 mkdirSync(out, { recursive: true });
 cpSync("public", out, { recursive: true });
@@ -146,6 +148,12 @@ for (const zh of [false, true]) {
       duration: "PT15S",
       uploadDate: "2026-12-21",
     };
+    if (pause) {
+      const page = watchPage({ origin, base, lang, L, pause });
+      videos.push(page.video);
+      mkdirSync(out + page.path, { recursive: true });
+      put(page.path + "index.html", page.html);
+    }
     const meta = {
       "@context": "https://schema.org",
       "@type": test ? "WebApplication" : item ? "VideoGame" : "CollectionPage",
@@ -254,7 +262,7 @@ for (const zh of [false, true]) {
  <p>${L("Stop at ten without looking, or pause the video on the exact frame.", "不看表默数十秒，或按暂停抓住正好 10 秒的那一帧。")}</p></div>
  <div class="spot-play">
  <a id="blind-entry" href="${base}10-second-challenge/#blind3">${L("Blind timer ×3", "盲计时三连")} ↗</a>
- <a id="pause-entry" href="${base}10-second-challenge/#pause">${L("Pause video", "视频暂停挑战")} ↗</a>
+ <a id="pause-entry" href="${base}pause-at-10/">${L("Pause video", "视频暂停挑战")} ↗</a>
  </div></section>`
      : ""
  }
@@ -345,6 +353,7 @@ for (const zh of [false, true]) {
  <output id="pause-score"></output>
  <div class="actions"><button class="btn dark" id="pause-toggle" hidden>${L("Play clip", "播放挑战")}</button><button class="btn" id="pause-blind" hidden>${L("Try blind", "试试盲计时")}</button><button hidden class="btn" id="pause-share">${L("Share clip link", "分享挑战")}</button></div><output id="pause-link"></output>
  <small>${L("At 30 frames per second, 9.967 and 10.033 are one frame away. Playback lag can affect the result. This does not count toward your stopwatch best.", "原片每秒 30 帧，9.967 和 10.033 都只差一帧。播放延迟会影响结果，不计入秒表最佳纪录。")}</small><br>
+ <a href="${base}pause-at-10/"><strong>${L("Watch and compare two players", "双人轮流暂停，比比谁更准")} ↗</strong></a><br>
  <a href="${new URL(pause.contentUrl).pathname}" download="hugh-games-pause-${lang}.mp4">${L("Download the 15s vertical video", "下载 15 秒竖屏视频")} ↓ MP4</a></div>
  </section>`
      : ""
@@ -371,9 +380,14 @@ for (const zh of [false, true]) {
     );
   }
 }
+put("video-sitemap.xml", videoMap(videos));
 put(
   "robots.txt",
-  "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
+  "User-agent: *\nAllow: /\nSitemap: " +
+    origin +
+    "/sitemap.xml\nSitemap: " +
+    origin +
+    "/video-sitemap.xml\n",
 );
 put(
   "sitemap.xml",
@@ -410,4 +424,4 @@ put(
   `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
     worker,
 );
-console.log(urls.length + " bilingual pages");
+console.log(urls.length + " game pages + " + videos.length + " watch pages");

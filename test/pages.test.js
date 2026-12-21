@@ -37,7 +37,7 @@ test("embed is standalone, unindexed, and linked from both language editions", (
 });
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
   const pages = JSON.parse(read("/offline.json"));
-  assert.equal(Object.keys(pages).length, 49);
+  assert.equal(Object.keys(pages).length, 51);
   for (const [path, html] of Object.entries(pages)) {
     assert.equal(html, read(path + "index.html"));
     if (path !== "/classic/")
@@ -98,6 +98,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
     for (const link of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g))
       assert.ok(
         paths.includes(link[1]) ||
+          link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
             /^\/(zh\/)?10-second-challenge\/#(blind3|pause)$/.test(link[1]) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -144,7 +145,7 @@ test("each preset is reproducible, playable and has a distinct game set", () => 
 });
 test("hero priority and module hints match the active tool only", () => {
   for (const path of Object.keys(JSON.parse(read("/offline.json")))) {
-    if (path === "/classic/") continue;
+    if (path === "/classic/" || path.endsWith("/pause-at-10/")) continue;
     const html = read(path + "index.html");
     assert.match(html, /<img class="duo" fetchpriority="high"/);
     const preloads = [
@@ -208,4 +209,43 @@ test("pause clips are localized, downloadable and never precached", () => {
     );
   }
   assert.doesNotMatch(read("/sw.js"), /\.mp4|\.jpg/);
+});
+test("video sitemap points to standalone localized watch pages", () => {
+  const map = read("/video-sitemap.xml");
+  const origin = "https://game.chcbz.net";
+  assert.ok(
+    read("/robots.txt").includes("Sitemap: " + origin + "/video-sitemap.xml"),
+  );
+  const entries = map.match(/<url>.*?<\/url>/gs);
+  assert.equal(entries.length, 2);
+  for (const base of ["/", "/zh/"]) {
+    const path = base + "pause-at-10/";
+    const html = read(path + "index.html");
+    const v = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
+    const row = entries.find((x) =>
+      x.includes("<loc>" + origin + path + "</loc>"),
+    );
+    assert.equal(v["@type"], "VideoObject");
+    assert.equal(v.url, origin + path);
+    assert.ok(html.includes('rel="canonical" href="' + v.url + '"'));
+    for (const [lang, root] of [
+      ["en", "/"],
+      ["zh-CN", "/zh/"],
+      ["x-default", "/"],
+    ])
+      assert.ok(
+        html.includes(
+          'hreflang="' + lang + '" href="' + origin + root + 'pause-at-10/"',
+        ),
+      );
+    for (const value of [v.contentUrl, v.thumbnailUrl, v.description, v.name])
+      assert.ok(row.includes(value));
+    assert.ok(
+      html.includes('poster="' + new URL(v.thumbnailUrl).pathname + '"'),
+    );
+    assert.ok(html.includes('src="' + new URL(v.contentUrl).pathname + '"'));
+    for (const src of [base, base + "10-second-challenge/"])
+      assert.ok(read(src + "index.html").includes('href="' + path + '"'));
+    assert.match(html, /<main><section>\s*<video controls/);
+  }
 });

@@ -117,7 +117,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.waitForURL(url);
       await p.goto(base + "/");
       await p.click("#pause-entry");
-      await p.waitForURL(base + "/10-second-challenge/#pause");
+      await p.waitForURL(base + "/pause-at-10/");
       await p.waitForSelector("#pause-toggle");
       assert.equal(await p.locator("#panel[open]").count(), 0);
       assert.deepEqual(errors, []);

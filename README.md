@@ -11,7 +11,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
 | [Blind timer ×3](https://game.chcbz.net/10-second-challenge/#blind3) | [盲计时三连](https://game.chcbz.net/zh/10-second-challenge/#blind3) | Stop at ten seconds three times. Pass the device or share the total error. |
-| [Pause the video at 10 seconds](https://game.chcbz.net/10-second-challenge/#pause) | [10 秒视频暂停挑战](https://game.chcbz.net/zh/10-second-challenge/#pause) | Stop on the one frame that reads 10.000, then try the blind timer. |
+| [Pause the video at 10 seconds](https://game.chcbz.net/pause-at-10/) | [10 秒视频暂停挑战](https://game.chcbz.net/zh/pause-at-10/) | Take turns pausing at 10.000. The closest frame wins. |
 | [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Measure bursts and endurance from 1 to 60 seconds. |
 | [10 second spacebar counter](https://game.chcbz.net/cps-test/#cps/10/space/60) | [10 秒空格键挑战](https://game.chcbz.net/zh/cps-test/#cps/10/space/60) | Can you beat 60 presses? |
 | [60 second right click test](https://game.chcbz.net/cps-test/#cps/60/right/240) | [60 秒右键测速](https://game.chcbz.net/zh/cps-test/#cps/60/right/240) | Compare your first and last 10 seconds. |
@@ -39,9 +39,11 @@ Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/)
 
 ### 15-second pause challenge · 竖屏暂停挑战
 
-[Play in your browser](https://game.chcbz.net/10-second-challenge/#pause) · [中文试玩](https://game.chcbz.net/zh/10-second-challenge/#pause) · [English MP4](https://game.chcbz.net/pause/en.mp4) · [中文 MP4](https://game.chcbz.net/pause/zh.mp4)
+[Play in your browser](https://game.chcbz.net/pause-at-10/) · [中文试玩](https://game.chcbz.net/zh/pause-at-10/) · [English MP4](https://game.chcbz.net/pause/en.mp4) · [中文 MP4](https://game.chcbz.net/pause/zh.mp4)
 
 The original 30 fps clip shows 09.967 → 10.000 → 10.033. Browser playback can skip frames; video results are separate from the stopwatch record. Open the page first, then press play. The video is not included in the offline cache.
+
+双人版每人暂停一次，按相差帧数比较，提前一帧和晚一帧算平局。视频需联网播放，成绩仅在当前页面显示。运行 `node check-watch.cjs` 验证双语播放页、平局、双方获胜、分享和盲计时入口。原版[单人暂停挑战](https://game.chcbz.net/zh/10-second-challenge/#pause)继续可用。
 
 制作脚本及分发文案见 [media](media/README.md)。使用支持 HTTP Range 的服务器运行 `node check-pause.cjs`，核对播放、相邻三帧、盲计时切换、分享链接和下载文件。只读本地的 Python 简易 HTTP 服务器不支持按范围定位视频，不能代替 Nginx 做本项验证。
 
@@ -84,7 +86,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 - public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
 - 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
 - HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
-- build.js 生成 48 个独立页面、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
+- build.js 生成 48 个游戏页面和 2 个独立视频播放页（见 [视频站点地图](https://game.chcbz.net/video-sitemap.xml)）、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
 - 站点预览图来自已有站点插画和标题。更改标题时先 npm run build，再用配置了 PLAYWRIGHT_PATH 的 node covers.cjs 重新截图并提交 public/covers，最后重新构建。预览图不预加载到离线缓存。
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。
