@@ -13,7 +13,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
   const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
     (x) => new URL(x[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 38);
+  assert.equal(new Set(paths).size, 40);
   const titles = new Set(),
     covers = new Set();
   for (const p of paths) {
@@ -60,8 +60,8 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         ),
       );
   }
-  assert.equal(titles.size, 38);
-  assert.equal(covers.size, 38);
+  assert.equal(titles.size, 40);
+  assert.equal(covers.size, 40);
 });
 test("each preset is reproducible, playable and has a distinct game set", () => {
   const ids = games.map(([id]) => id);

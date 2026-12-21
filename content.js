@@ -1,6 +1,25 @@
 // A collection is a playable preset. Keep its ID and game order stable for shared links.
 export const collections = [
   {
+    slug: "reaction-time-test",
+    ids: "flash reverse",
+    modes: ["duel"],
+    name: ["5 trials / milliseconds", "5 次测量 / 毫秒"],
+    title: ["Reaction Time Test", "反应速度测试"],
+    intro: [
+      "Test your visual reaction time with a tap, mouse click or space bar. Get your median, average and fastest time in milliseconds after five valid attempts.",
+      "用手机点按、鼠标或空格键测反应速度。完成 5 次有效测试，查看中位数、平均用时和最快成绩，单位为毫秒。",
+    ],
+    how: [
+      "Wait for the panel to say GO, then press once. An early press repeats that trial. Start the next trial when you’re ready. For a two-player match instead, use A and L and watch for either GO or STOP according to the round.",
+      "等测试区出现 GO 再按一次。抢跑只重测当前这次，准备好后再进入下一次。想和朋友比？选择双人开战，分别按 A 和 L，根据每回合规则等 GO 或 STOP。",
+    ],
+    tip: [
+      "Lower is faster. For 201, 215, 220, 224 and 590 ms, the average is 290 ms but the middle value is 220 ms. Compare medians on the same device: screen refresh and input delay affect your time. This is a game, not a medical assessment.",
+      "数值越小越快。例如 201、215、220、224、590 毫秒，平均值是 290 毫秒，中位数是 220 毫秒。一次分心对中位数影响较小。屏幕刷新和输入延迟都会影响成绩，建议用同一设备比较。仅供娱乐，不用于医学评估。",
+    ],
+  },
+  {
     slug: "same-phone-games",
     ids: "tug dash flash stop",
     modes: ["duel", "solo"],
@@ -119,8 +138,8 @@ export const tips = {
   flash: [
     "Two-player reaction test",
     "双人反应速度测试",
-    "The countdown ending is not the signal. Wait through the dots. A negative result means a false start, not a faster reaction.",
-    "倒数结束不是抢拍信号。等省略号变成 GO。负数表示抢跑，不是反应更快。",
+    "The countdown ending is not the signal. Wait through the dots. An early tap loses the round. Only the first tap is timed.",
+    "倒数结束不是抢拍信号。等省略号变成 GO。抢跑直接判负，系统只记录最先按下的那一方。",
   ],
   tug: [
     "5-second tapping race",

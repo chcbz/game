@@ -1,4 +1,5 @@
 import { allowed, consent, count } from "./counts.js";
+import { installTest } from "./reaction.js";
 import { games, modes } from "./catalog.js";
 import {
   newMatch,
@@ -148,6 +149,7 @@ $("#stats").onclick = () => {
     .join("");
   box(
     `<h2>${L("My stats", "我的记录")}</h2><p>${L("Completed matches", "已完成比赛")} · ${data.played}</p><p>${L("Daily wins (days)", "每日挑战获胜天数")} · ${data.dailyWins}</p><p>${L("Daily streak", "连续挑战天数")} · ${streak}</p>
+    ${Number.isFinite(data.reactionMedian) ? `<a class="recent" href="${zh ? "/zh" : ""}/reaction-time-test/">${L("Best median · 5 attempts", "5 次反应测试 · 最佳中位数")} · ${data.reactionMedian} ms ↗</a>` : ""}
     ${records ? `<h3>${L("Best on this device", "本机最佳")}</h3>${records}` : ""}
     <h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${zh ? "/zh" : ""}/play/${id}/">${title(id)} ↗</a>`).join("") || "—"}`,
   );
@@ -172,17 +174,19 @@ function privacyLabel() {
     : L("Counts: off", "统计：关");
 }
 privacyLabel();
-async function share(link, text, field) {
+installTest({ $, box, btn, L, count, share, data, save });
+async function share(link, text, field, includeText = false) {
+  const copy = includeText ? text + "\n" + link : link;
   try {
     if (navigator.share)
       await navigator.share({ title: "Hugh Games", text, url: link });
     else {
-      await navigator.clipboard.writeText(link);
-      field.textContent = L("Link copied", "链接已复制");
+      await navigator.clipboard.writeText(copy);
+      field.textContent = L("Copied", "已复制");
     }
     count("share");
   } catch (e) {
-    if (e.name !== "AbortError") field.textContent = link;
+    if (e.name !== "AbortError") field.textContent = copy;
   }
 }
 $("#send").onclick = () =>

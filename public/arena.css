@@ -331,6 +331,21 @@ dialog::backdrop {
 .room .btn {
   margin: 7px 5px;
 }
+#reaction-pad {
+  display: block;
+  width: 100%;
+  min-height: min(42dvh, 360px);
+  background: var(--violet);
+  border: var(--line);
+  border-radius: 18px;
+  margin: 16px 0;
+  font-size: clamp(24px, 5vw, 38px);
+  touch-action: manipulation;
+  user-select: none;
+}
+#reaction-pad.go {
+  background: #a1e0c3;
+}
 #challenge-code {
   display: block;
   width: min(168px, 100%);
