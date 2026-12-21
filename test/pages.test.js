@@ -129,3 +129,17 @@ test("each preset is reproducible, playable and has a distinct game set", () => 
   }
   assert.equal(sets.size, collections.length);
 });
+test("hero priority and module hints match the active tool only", () => {
+  for (const path of Object.keys(JSON.parse(read("/offline.json")))) {
+    if (path === "/classic/") continue;
+    const html = read(path + "index.html");
+    assert.match(html, /<img class="duo" fetchpriority="high"/);
+    const preloads = [
+      ...html.matchAll(/rel="modulepreload" href="\/(\w+)\.js"/g),
+    ].map((m) => m[1]);
+    const expected = ["counts", "engine", "catalog"];
+    if (path.endsWith("/reaction-time-test/")) expected.push("reaction");
+    if (path.endsWith("/cps-test/")) expected.push("cps");
+    assert.deepEqual(preloads, expected, path);
+  }
+});

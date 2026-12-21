@@ -138,9 +138,14 @@ for (const zh of [false, true]) {
               },
             }),
     };
+    const dependencies = ["counts", "engine", "catalog"];
+    if (test) dependencies.push(cps ? "cps" : "reaction");
     const presets = collections
       .filter((c) => c !== group)
-      .map((c) => `<a href="${base + c.slug}/">${L(...c.title)} ↗</a>`)
+      .map(
+        (c) =>
+          `<a href="${base + c.slug}/" data-alias="${[...c.title, ...c.name].join(" ")}">${L(...c.title)} ↗</a>`,
+      )
       .join("");
     urls.push(origin + path);
     mkdirSync(out + path, { recursive: true });
@@ -161,17 +166,19 @@ for (const zh of [false, true]) {
  <meta property="og:locale" content="${zh ? "zh_CN" : "en_US"}"><meta property="og:locale:alternate" content="${zh ? "en_US" : "zh_CN"}">
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
- <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css"><script type="module" src="/arena.js"></script></head>
- <body data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
- <nav><a href="#games">${L("Games", "游戏")}</a><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
+ <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">
+ ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
+ <script type="module" src="/arena.js"></script></head>
+ <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
+ <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${heading}</h1>
  <p>${item || group ? desc : L("One phone. Two rivals. Who’s staying on top?", "手机往桌上一放，面对面开战。谁能守住擂台？")}</p>
  ${group?.slug === "offline-games" ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button></div>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
- <div class="actions">${cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure">${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}</div>
+ <div class="actions">${cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}</div>
  <div class="hint">${cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
- <img class="duo" src="/duo.svg" width="520" height="340" alt=""></section>
+ <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${
    group
      ? `<section class="info"><h2>${cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${test ? `<h2>${cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
@@ -185,6 +192,11 @@ for (const zh of [false, true]) {
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}
  <div class="tools"><button id="send">${L("Share this page", "分享此页")} ↗</button><output id="copied"></output><button id="audio" aria-pressed="false">${L("Sound: off", "音效：关")}</button><button id="privacy">${L("Anonymous counts", "匿名统计")}</button></div>
  </main><footer><a href="/classic/">经典街机 ↗</a><span>${L("Progress stays on this device", "记录仅保存在本机")}</span><a href="https://github.com/chcbz/game">GitHub ↗</a></footer>
+ <dialog id="finder" aria-labelledby="find-title"><div class="find-box">
+ <button id="close-finder" aria-label="${L("Close search", "关闭搜索")}">×</button>
+ <strong id="find-title">${L("Find games", "搜索游戏")}</strong>
+ <input type="search" id="query" aria-labelledby="find-title" autocomplete="off" placeholder="${L("Try rhythm, CPS or offline", "试试：节奏、手速、离线")}" enterkeyhint="go" autofocus>
+ <div id="find-list"></div><p id="no-match" hidden>${L("No match. Try a shorter name.", "没有匹配项，换个短词试试。")}</p></div></dialog>
  <dialog id="panel" aria-label="${L("Party Arena", "聚会擂台")}"></dialog><noscript>${L("Enable JavaScript to play.", "请开启 JavaScript 后游玩。")}</noscript></body></html>`,
     );
   }

@@ -225,6 +225,9 @@ small {
 .room p {
   margin: 16px 0;
 }
+.info a + h2 {
+  margin-top: 18px;
+}
 .info a,
 .recent {
   text-decoration: underline;
@@ -876,4 +879,102 @@ dialog.playing {
 .cps-bins meter {
   display: block;
   width: 100%;
+}
+#find {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  min-height: 40px;
+}
+#find svg {
+  flex-shrink: 0;
+}
+.find-box {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 90dvh;
+}
+#find-title {
+  margin: 4px 42px 6px 0;
+}
+#close-finder {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 40px;
+  height: 40px;
+  border: var(--line);
+  border-radius: 50%;
+  background: white;
+  font-size: 24px;
+}
+#query {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  border: var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  width: 100%;
+}
+#find-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  min-height: 0;
+}
+#find-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 50px;
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+#find-list a::before {
+  content: attr(data-icon);
+  font-size: 20px;
+  text-align: center;
+  min-width: 24px;
+}
+#find-list a:hover,
+#find-list a:focus-visible {
+  background: var(--sun);
+}
+@media (max-width: 540px) {
+  #find span {
+    display: none;
+  }
+  #find {
+    width: 40px;
+  }
+  nav {
+    gap: 9px;
+  }
+  #stats {
+    min-height: 40px;
+  }
+  #language {
+    padding: 8px;
+  }
+}
+@media (max-width: 370px) {
+  header .logo {
+    font-size: 16px;
+    gap: 3px;
+  }
+  header nav {
+    gap: 4px;
+  }
+  header #language {
+    padding: 6px;
+  }
+  .find-box {
+    padding: 16px;
+  }
 }

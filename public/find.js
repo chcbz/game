@@ -1,0 +1,104 @@
+// All search terms stay in the browser. Use the same routes as the static page.
+export function initFinder({ games, gameHref, zh, data, finder }) {
+  const input = finder.querySelector("#query");
+  const list = finder.querySelector("#find-list");
+  finder.addEventListener("close", () => {
+    input.value = "";
+  });
+  const empty = finder.querySelector("#no-match");
+  const normalize = (s) =>
+    s.normalize("NFKC").toLowerCase().replace(/[–-]/g, " ");
+  const entries = [];
+  const add = (url, title, terms, icon, id) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = title;
+    entries.push({ link, terms: normalize(terms), icon, id });
+  };
+  const base = zh ? "/zh/" : "/";
+  add(
+    base,
+    zh ? "聚会擂台" : "Party Arena",
+    "home party arena 聚会擂台 首页 daily 每日挑战 winner stays knockout cup 淘汰赛 轮换擂台",
+    "♛",
+  );
+  for (const a of document.querySelectorAll(".routes a[data-alias]")) {
+    add(
+      a.href,
+      a.textContent.replace(" ↗", ""),
+      a.dataset.alias + " " + a.pathname,
+      "↗",
+    );
+  }
+  if (document.body.dataset.currentAlias) {
+    add(
+      location.pathname,
+      document.querySelector("h1").textContent,
+      document.body.dataset.currentAlias + " " + location.pathname,
+      "↗",
+    );
+  }
+  const more = {
+    flash: "reaction 反应",
+    beat: "100 bpm rhythm music 节奏 音乐",
+    tug: "click speed tug of war 手速",
+    dash: "tap race 手速",
+    echo: "memory 记忆",
+    clock: "stopwatch 秒表",
+    guard: "shield 护盾",
+  };
+  for (const [id, icon, en, cn, rule, ruleZh] of games) {
+    add(
+      gameHref(id),
+      zh ? cn : en,
+      [id, en, cn, rule, ruleZh, more[id]].join(" "),
+      icon,
+      id,
+    );
+  }
+  add(
+    "/classic/",
+    zh ? "经典街机" : "Classic arcade · 中文",
+    "classic arcade snake 2048 贪吃蛇 经典街机 熄灯 lights",
+    "▦",
+  );
+  function render() {
+    const words = normalize(input.value).trim().split(/\s+/);
+    const results = entries.filter((item) =>
+      words.every((w) => item.terms.includes(w)),
+    );
+    const rank = (item) =>
+      data.fav.includes(item.id) ? -2 : data.recent.includes(item.id) ? -1 : 0;
+    results.sort((a, b) => rank(a) - rank(b));
+    list.replaceChildren(
+      ...results.map((item) => {
+        item.link.dataset.icon = rank(item) === -2 ? "♥" : item.icon;
+        return item.link;
+      }),
+    );
+    empty.hidden = results.length !== 0;
+    list.scrollTop = 0;
+  }
+  input.oninput = render;
+  input.onkeydown = (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Enter" || e.key === "ArrowDown") {
+      e.preventDefault();
+      if (e.key === "Enter") list.firstElementChild?.click();
+      else list.firstElementChild?.focus();
+    }
+  };
+  list.onclick = () => finder.close();
+  list.onkeydown = (e) => {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      if (e.key === "ArrowUp")
+        (e.target.previousElementSibling || input).focus();
+      else e.target.nextElementSibling?.focus();
+    }
+  };
+  return () => {
+    render();
+    input.focus();
+  };
+}

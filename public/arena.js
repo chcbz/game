@@ -1,5 +1,4 @@
 import { allowed, consent, count } from "./counts.js";
-import { installTest } from "./reaction.js";
 import { games, modes } from "./catalog.js";
 import {
   newMatch,
@@ -91,7 +90,7 @@ $("#filter").onclick = (e) => {
   f.setAttribute("aria-pressed", f.getAttribute("aria-pressed") !== "true");
   refresh();
 };
-refresh();
+if (data.fav.length) refresh();
 const btn = (id, t, c = "dark") =>
   `<button class="btn ${c}" id="${id}">${t}</button>`;
 let audio;
@@ -186,8 +185,49 @@ function privacyLabel() {
     ? L("Counts: on", "统计：开")
     : L("Counts: off", "统计：关");
 }
-if (!portable) privacyLabel();
-installTest({ $, box, btn, L, count, share, data, save });
+if (!portable) {
+  privacyLabel();
+  const finder = $("#finder");
+  let loading;
+  const openFinder = async () => {
+    if (panel.open || finder.open) return;
+    $("#query").value = "";
+    finder.showModal();
+    loading ??= import("./find.js").then(({ initFinder }) =>
+      initFinder({ games, gameHref, zh, data, finder }),
+    );
+    try {
+      const show = await loading;
+      if (finder.open) show();
+    } catch {
+      loading = null;
+      finder.close();
+      $("#games").scrollIntoView();
+    }
+  };
+  $("#find").onclick = openFinder;
+  finder.querySelector("#close-finder").onclick = () => finder.close();
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key !== "/" ||
+      e.repeat ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      panel.open ||
+      finder.open ||
+      e.target.matches("input,textarea,select,[contenteditable]")
+    )
+      return;
+    e.preventDefault();
+    openFinder();
+  });
+}
+if ($("#measure"))
+  import("./reaction.js").then(({ installTest }) => {
+    installTest({ $, box, btn, L, count, share, data, save });
+    $("#measure").disabled = false;
+  });
 if ($("#cps"))
   import("./cps.js").then(({ installCps }) =>
     installCps({ $, box, btn, L, count, share, data, save }),
