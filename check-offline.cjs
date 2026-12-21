@@ -20,6 +20,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     assert.ok(
       await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     );
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     const client = await context.newCDPSession(page);
     const manifest = await client.send("Page.getAppManifest");
     assert.deepEqual(manifest.errors, []);

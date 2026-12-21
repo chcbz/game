@@ -13,7 +13,9 @@ self.addEventListener("activate", (event) => {
             .filter((k) => k.startsWith("arena-") && k !== key)
             .map((k) => caches.delete(k)),
         ),
-      ),
+      )
+      // Serve on-demand modules offline even on the first page, without a reload.
+      .then(() => self.clients.claim()),
   );
 });
 self.addEventListener("message", (event) => {

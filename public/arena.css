@@ -1042,3 +1042,56 @@ dialog.playing {
     gap: 4px;
   }
 }
+.bracket {
+  border: 2px solid;
+  border-radius: 14px;
+  background: white;
+  padding: 12px;
+  margin: 14px 0;
+  font-size: 15px;
+}
+.bracket summary {
+  font-weight: 850;
+  cursor: pointer;
+}
+.bracket ol {
+  text-align: left;
+  padding: 0;
+  list-style: none;
+  margin: 12px 0;
+}
+.bracket li {
+  display: flex;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 9px 6px;
+  border-bottom: 1px solid #211e2c25;
+}
+.bracket li[aria-current] {
+  background: var(--sun);
+}
+.bracket li span {
+  font-size: 14px;
+}
+.draw-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: clamp(13px, 3vw, 17px);
+}
+.draw-table thead {
+  background: var(--sun);
+}
+.draw-table th,
+.draw-table td {
+  padding: 6px 2px;
+  border-bottom: 1px solid #211e2c33;
+}
+.draw-table button {
+  min-width: 52px;
+  min-height: 40px;
+  border: 2px solid;
+  border-radius: 8px;
+  background: #a1e0c3;
+}

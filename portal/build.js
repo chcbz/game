@@ -8,6 +8,7 @@ mkdirSync(out, { recursive: true });
 const files = new Map();
 for (const asset of [
   "arena.js",
+  "bracket.js",
   "catalog.js",
   "engine.js",
   "arena.css",

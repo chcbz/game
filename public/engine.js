@@ -41,6 +41,7 @@ export function award(m, side) {
   if (side < 0) return;
   m.score[w]++;
   if (m.mode === "cup") {
+    (m.advancers ??= []).push(w);
     m.queue.splice(0, 2);
     m.waiting.push(w);
     if (!m.queue.length) {

@@ -187,11 +187,15 @@ export const collections = [
     slug: "party-games",
     ids: "reverse tug bank dash flash",
     modes: ["relay", "cup"],
-    name: ["Game night", "朋友聚会"],
+    name: ["Game night / Bracket generator", "聚会 / 淘汰赛对阵表生成器"],
     title: ["Party Games for 3–8 Friends", "3–8 人聚会游戏"],
+    searchTitle: [
+      "Party Games & Single Elimination Bracket Generator for 3–8 Players",
+      "3–8 人聚会游戏 · 单败淘汰赛对阵表生成器",
+    ],
     intro: [
-      "One device runs the whole party. Keep the winner at the table or draw a single-elimination bracket.",
-      "用一台设备组织整场聚会。可以让胜者继续守擂，也可以随机抽签，打一场单败淘汰赛。",
+      "Generate a free 3–8 player tournament bracket with automatic byes. Download it as a PNG or play the mini-games on one screen to decide who advances.",
+      "免费生成 3–8 人单败淘汰赛对阵表，自动抽签、安排轮空。下载 PNG 对阵图，或在一块屏幕上玩小游戏决出冠军。",
     ],
     how: [
       "Number everyone in seating order. For five players, a cup takes four decisive rounds. Three people skip the opening round; the winner joins them in the semifinals.",

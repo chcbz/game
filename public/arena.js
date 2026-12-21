@@ -285,12 +285,46 @@ async function share(link, text, field, includeText = false) {
 }
 $("#send").onclick = () =>
   share(publicPage + "#shared", document.title, $("#copied"));
-function setup(mode) {
+function showBracket(match, expanded = false) {
+  const host = $("#cup-plan");
+  if (!host) return;
+  const link = publicPage + "#v1/cup/" + match.score.length + "/" + match.seed;
+  import("./bracket.js")
+    .then(({ renderBracket }) => {
+      if (host.isConnected)
+        renderBracket(host, match, link, L, expanded, share);
+    })
+    .catch(() => {
+      host.textContent = L(
+        "Bracket unavailable. The game still works.",
+        "对阵图暂不可用，仍可正常开赛。",
+      );
+    });
+}
+for (const button of document.querySelectorAll("[data-draw]"))
+  button.onclick = () => setup("cup", button.dataset.draw);
+function setup(mode, initialSize) {
   if (mode === "cup" || mode === "relay") {
     box(
-      `<h2>${modeName(mode)}</h2><p>${modes[mode][zh ? 3 : 2]}</p><label>${L("Players", "参与人数")} <select id="size">${[3, 4, 5, 6, 7, 8].map((n) => "<option>" + n + "</option>").join("")}</select></label><p>${btn("begin", L("Draw & play", "开始比赛"))}</p>`,
+      `<h2>${modeName(mode)}</h2><p>${modes[mode][zh ? 3 : 2]}</p><label>${L("Players", "参与人数")} <select id="size">${[3, 4, 5, 6, 7, 8].map((n) => "<option>" + n + "</option>").join("")}</select></label><p>${btn("begin", mode === "cup" ? L("Play this draw", "按此签表开赛") : L("Draw & play", "开始比赛"))}${mode === "cup" ? btn("redraw", L("Redraw", "重新抽签"), "") : ""}</p>${mode === "cup" ? '<div id="cup-plan"></div>' : ""}`,
     );
-    $("#begin").onclick = () => start(mode, +$("#size").value, randomSeed());
+    if (mode === "cup") {
+      const size = $("#size");
+      if (initialSize) size.value = initialSize;
+      let seed;
+      function draw() {
+        seed = randomSeed();
+        const next = document.createElement("div");
+        next.id = "cup-plan";
+        $("#cup-plan").replaceWith(next);
+        showBracket(newMatch(mode, +size.value, seed), true);
+      }
+      draw();
+      size.onchange = draw;
+      $("#redraw").onclick = draw;
+      $("#begin").onclick = () => start(mode, +size.value, seed);
+    } else
+      $("#begin").onclick = () => start(mode, +$("#size").value, randomSeed());
   } else start(mode, 2, mode === "daily" ? dailySeed() : randomSeed());
 }
 function start(mode, n, seed) {
@@ -319,7 +353,9 @@ function ready() {
    .join("")}</div>
  <p>${solo() ? L("Tap orange or press A.", "按橙色区域或 A 键。") : L("Orange: A · Purple: L. Tap your own pad on mobile.", "橙方按 A，紫方按 L。手机点击各自色块。")}</p>
  ${waiting.length ? `<small>${L("Waiting", "等候中")} · ${waiting.map(player).join(" / ")}</small>` : ""}
- <p>${btn("start", L("Start round", "开始回合"))}</p>`);
+ <p>${btn("start", L("Start round", "开始回合"))}</p>
+ ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}`);
+  if (m.mode === "cup") showBracket(m);
   $("#start").onclick = play;
 }
 function play() {
@@ -591,7 +627,9 @@ function finish() {
  <div class="stand">${m.score.map((s, i) => `<span>${player(i)} <b>${s}</b></span>`).join("")}</div>
  ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + " · " + m.queue.slice(0, 2).map(player).join(" / ") + "</p>" : ""}
  <p>${btn("next", over ? L("New match", "再来一场") : L("Next round", "下一回合"))}</p>
+ ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}
  ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + "<p><output></output></p>" : ""}`);
+  if (m.mode === "cup") showBracket(m);
   $("#next").onclick = () => {
     if (over) {
       count("rematch", m.mode, r.id);

@@ -49,6 +49,7 @@ const name = path.join(tmp, "离线游戏 #1.html");
     await page.waitForSelector("html[lang=en] #language");
     await page.click("[data-mode=cup]");
     await page.selectOption("#size", "8");
+    await page.waitForSelector(".bracket li:nth-child(7)");
     await page.click("#begin");
     assert.match(await page.locator(".room").innerText(), /Waiting/);
     await page.click(".exit");

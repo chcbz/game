@@ -94,6 +94,7 @@ const dir = "/files/host/path/";
     await f.goto(origin(cdn) + dir + "index.html");
     await f.click("[data-mode=cup]");
     await f.selectOption("#size", "8");
+    await f.waitForSelector(".bracket li:nth-child(7)");
     await f.click("#begin");
     assert.match(await f.locator(".room").innerText(), /Waiting/);
     await shot("cup");

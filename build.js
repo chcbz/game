@@ -6,6 +6,7 @@ import {
   readdirSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
+import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
 import { collections, tips } from "./content.js";
 import { embedKit, widget } from "./widget.js";
@@ -67,6 +68,7 @@ for (const zh of [false, true]) {
       : item
         ? L(item[2], item[3])
         : L("Party Arena", "聚会擂台");
+    const party = group?.slug === "party-games";
     const offline = group?.slug === "offline-games";
     const title = offline
       ? L(
@@ -94,7 +96,9 @@ for (const zh of [false, true]) {
                     "Daily Mini Games – Free Challenge & 7-Day Replay",
                     "每日挑战小游戏 · 今日对战与七天回放",
                   )
-                : heading
+                : group.searchTitle
+                  ? L(...group.searchTitle)
+                  : heading
               : item
                 ? heading + " – " + L(...tips[item[0]])
                 : L(
@@ -201,10 +205,24 @@ for (const zh of [false, true]) {
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
- <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${daily ? '<output id="daily-link"></output>' : ""}
- <div class="hint">${daily ? L("Tap orange or press A · Daily reset at 00:00 UTC", "点橙色或按 A · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
+ <div class="hint">${party ? L("3–8 players · Play in pairs using A and L or touch", "3–8 人轮流对战 · 按 A、L 或触屏") : daily ? L("Tap orange or press A · Daily reset at 00:00 UTC", "点橙色或按 A · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
+ ${
+   party
+     ? `<section class="info"><h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
+ <p>${L("Select a group size to draw a bracket. Assign numbers before the draw. Each match eliminates one player, so five players need four decisions. A tie repeats the pairing without eliminating anyone.", "点击人数生成对阵表，抽签前先给每人编号。每场淘汰一人，所以五人需要四场分出胜负的对局。平局时原两人加赛，不淘汰任何人。")}</p>
+ <table class="draw-table"><thead><tr>${[L("Players", "人数"), L("Opening games", "首轮场次"), L("Byes", "轮空人数"), L("Total", "总场次")].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>
+ ${[3, 4, 5, 6, 7, 8]
+   .map((n) => {
+     const draw = newMatch("cup", n, 0);
+     return `<tr><th scope="row"><button data-draw="${n}" aria-label="${L("Draw a bracket for " + n + " players", "生成 " + n + " 人对阵表")}">${n} ↗</button></th><td>${draw.queue.length / 2}</td><td>${draw.waiting.length}</td><td>${n - 1}</td></tr>`;
+   })
+   .join("")}</tbody></table>
+ <p>${L("For six players, two opening winners join two players with byes in the semifinals. Eight players need four quarterfinals, two semifinals and one final. Save the image at any stage. Its QR code replays the original draw, not a live score.", "六人赛的首轮两名胜者与两名轮空者进入半决赛。八人赛则有四场四分之一决赛、两场半决赛和一场决赛。随时可保存对阵图，扫码能从头重玩同一签表，不同步比分。")}</p></section>`
+     : ""
+ }
  ${daily ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div></section>` : ""}
  ${
    group

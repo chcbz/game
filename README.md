@@ -12,7 +12,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Compare 1, 5 and 10 seconds with the same input. |
 | [Beat Drop](https://game.chcbz.net/play/beat/) | [100 BPM 节奏挑战](https://game.chcbz.net/zh/play/beat/) | Hit all eight beats when the dots meet. |
 | [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
-| [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Set up a knockout cup or stay at the table. |
+| [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Draw a 3–8 player bracket, share it or save it as a PNG. |
 
 **[Download the offline HTML file · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html)** — open `hugh-games.html` in a recent desktop browser. All 12 party games run locally without a server. The website and replay links require internet on first visit.
 
@@ -71,6 +71,10 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
 [Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 48 个页面和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
+
+## 聚会淘汰赛对阵表
+
+[3–8 人淘汰赛对阵表](https://game.chcbz.net/zh/party-games/) 可按人数抽签、重新抽签、分享初始签表或下载 PNG。比赛过程中可展开对阵表，查看晋级者、下一场对手或保存当前结果。抽签用玩家编号，分享链接和图片二维码只复现初始对阵，不包含姓名或进度。平局仍由原两人加赛。用 node check-bracket.cjs 检查生成、晋级、回放与离线操作，设置 VERIFY_QR=1 可解码下载图片复核。已发布的 pocket-v1 文件仍为原始版本。
 
 ## 每日挑战与回放
 
