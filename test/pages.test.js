@@ -101,6 +101,9 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
     for (const link of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g))
       assert.ok(
         paths.includes(link[1]) ||
+          (p.endsWith("/keyboard-ghosting-test/") &&
+            link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "cps-test/#cps/10/space/60" &&
+            read(link[1].split("#")[0] + "index.html").includes('data-pace="#cps/10/space/60"')) ||
           (p.endsWith("/embed-games/") &&
             link[1] ===
               presetBadge("ten", p.startsWith("/zh/") ? "zh" : "en").href &&

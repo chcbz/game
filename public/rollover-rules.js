@@ -1,6 +1,16 @@
 import { pairs } from "./keys.js";
 
+export const jumpSteps = [
+  ["KeyW"],
+  ["Space"],
+  ["KeyW", "Space"],
+  ["ShiftLeft", "KeyW", "Space"],
+  ["ShiftRight", "KeyW", "Space"],
+  ["KeyW", "KeyA", "Space"],
+  ["KeyW", "KeyD", "Space"],
+];
 export const presets = {
+  jump: jumpSteps[0],
   move: ["KeyW", "KeyD", "Space"],
   race: ["KeyW", "KeyD", "ArrowUp", "ArrowLeft"],
   six: ["KeyA", "KeyS", "KeyD", "KeyJ", "KeyK", "KeyL"],
@@ -35,8 +45,7 @@ export const label = (code) =>
   })[code] || code.at(-1);
 
 // Keep only the currently depressed set and aggregate checks, never a typed sequence.
-export function tester(id) {
-  const target = presets[id];
+export function tester(id, target = presets[id]) {
   const down = new Set();
   let peak = 0,
     overlap = false,
@@ -74,8 +83,60 @@ export function tester(id) {
         overlap,
         forward,
         reverse,
-        passed: target.length === 2 ? forward && reverse : overlap,
+        passed:
+          id !== "jump" && target.length === 2 ? forward && reverse : overlap,
       };
+    },
+  };
+}
+
+// Only step outcomes, never timing or the order of typed keys. A lost focus
+// is not a release, and a missed combination requires explicit confirmation.
+export function jumpGuide() {
+  const results = jumpSteps.map(() => null);
+  let index = 0;
+  let current = tester("jump", jumpSteps[index]);
+  function select(i) {
+    index = i;
+    current = tester("jump", jumpSteps[i] || []);
+  }
+  function record(seen) {
+    results[index] = seen;
+    select(results.indexOf(null));
+  }
+  return {
+    results,
+    get index() {
+      return index;
+    },
+    get target() {
+      return jumpSteps[index] || [];
+    },
+    get down() {
+      return current.down;
+    },
+    get status() {
+      return current.status;
+    },
+    retry(i) {
+      if (jumpSteps[i]) {
+        results[i] = null;
+        select(i);
+      }
+    },
+    skip() {
+      if (index >= 0 && !current.down.size) record(false);
+    },
+    clear() {
+      select(index);
+    },
+    press(code) {
+      return index >= 0 && current.press(code);
+    },
+    release(code) {
+      if (!current.down.has(code)) return;
+      current.release(code);
+      if (!current.down.size && current.status.passed) record(true);
     },
   };
 }

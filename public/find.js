@@ -70,7 +70,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     );
   }
   add(base+"multi-touch-test/",zh?"多点触控测试":"Multi touch test","multi touch test online multitouch tester touchscreen screen two fingers iphone android 多点触控测试 触屏测试 屏幕检测 双指同按 手机触摸屏","◉");
-  add(base+"keyboard-ghosting-test/",zh?"键盘冲突测试":"Keyboard ghosting test","keyboard test multiple keys anti ghosting online keyboard rollover test 6kro nkro space wasd 键盘冲突测试 按键检测 全键无冲 多键同按 空格键","⌨");
+  add(base+"keyboard-ghosting-test/",zh?"键盘冲突测试":"Keyboard ghosting test","keyboard test multiple keys anti ghosting online keyboard rollover test 6kro nkro space wasd w and spacebar at the same time shift w space can’t jump while moving 移动时无法跳跃 按住w空格没反应 键盘冲突测试 按键检测 全键无冲 多键同按 空格键","⌨");
   add(base+"embed-games/",zh?"小游戏嵌入工具":"Game embed builder","free games to embed on my website html iframe generator wordpress shortcode plugin github readme memory gif puzzle 记忆动图题 博客动图 game badges generator markdown profile 游戏徽章 短代码 插件 game widgets blog 网站小游戏嵌入工具 网页组件 博客代码","↗");
   add(base+"random-game-picker/",zh?"随机游戏转盘":"Random game picker wheel","random mini games picker wheel spinner what game should we play no repeats 随机游戏转盘 抽签 不重复 玩什么","◉");
   add(base+"choice-reaction-time-test/",zh?"选择反应时测试":"Choice reaction time test","two four 2 4 choice reaction time test online speed accuracy dfjk hick’s law hick's law hicks law experiment psychology worksheet csv 希克定律 席克定律 选择反应时实验 选择反应时测试 二选一 四选一 反应速度游戏","▣");

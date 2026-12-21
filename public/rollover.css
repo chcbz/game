@@ -141,3 +141,24 @@ main h1,
     padding: 9px;
   }
 }
+#jump-start:not([hidden]) { display: inline-block; margin-top: 14px; }
+#jump-start[hidden], #jump-check[hidden], #skip[hidden] { display: none; }
+#steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,175px),1fr));
+  gap: 6px;
+}
+#steps button {
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+#steps button[data-seen="true"] { background: #a1e0c3; }
+#steps button[data-seen="false"] { background: #ffc1a9; }
+#steps button[aria-current="step"] { background: var(--sun); }
+#diagnosis { font-weight: 700; }

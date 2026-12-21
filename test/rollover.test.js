@@ -49,3 +49,32 @@ test("free test counts only supported physical positions and resets live state",
   assert.equal(t.status.peak, 43);
   assert.equal(t.status.passed, false);
 });
+test("jump checks wait for release, isolate steps and allow missed combinations to be retried", async () => {
+  const { jumpGuide, jumpSteps } = await import("../public/rollover-rules.js");
+  const guide = jumpGuide();
+  guide.press("KeyW");
+  guide.clear();
+  guide.release("KeyW");
+  assert.equal(guide.index, 0);
+  guide.press("KeyX");
+  guide.press("KeyW");
+  guide.release("KeyX");
+  guide.release("KeyW");
+  assert.equal(guide.index, 0);
+  jumpSteps.forEach((keys, i) => {
+    if (i === 3) return guide.skip();
+    for (const key of keys) guide.press(key);
+    assert.equal(guide.index, i);
+    assert.equal(guide.status.passed, true);
+    guide.skip();
+    assert.equal(guide.index, i);
+    for (const key of keys) guide.release(key);
+  });
+  assert.equal(guide.index, -1);
+  assert.equal(guide.results[3], false);
+  assert.equal(guide.press("Space"), false);
+  guide.retry(3);
+  for (const key of jumpSteps[3]) guide.press(key);
+  for (const key of jumpSteps[3]) guide.release(key);
+  assert.deepEqual(guide.results, Array(7).fill(true));
+});

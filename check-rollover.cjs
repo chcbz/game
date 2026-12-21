@@ -50,6 +50,60 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.keyboard.press("Escape");
       for (const k of "asdjkl") await p.keyboard.up(k);
       assert.equal(await held(), 0);
+      await p.click("#jump-start");
+      assert.equal(await p.inputValue("#preset"), "jump");
+      assert.ok(
+        await p.evaluate(() => document.body.scrollWidth <= innerWidth),
+      );
+      assert.ok(await p.isHidden("#apply"));
+      const combo = async (...keys) => {
+        for (const k of keys) await p.keyboard.down(k);
+        assert.match(await p.innerText("#result"), /✓/);
+        for (const k of keys) await p.keyboard.up(k);
+      };
+      await combo("w");
+      await combo("Space");
+      await combo("w", "Space");
+      await p.keyboard.down("ShiftLeft");
+      await p.keyboard.down("w");
+      assert.match(await p.innerText("#result"), /Space/);
+      await p.keyboard.up("w");
+      await p.keyboard.up("ShiftLeft");
+      await p.click("#skip");
+      await combo("ShiftRight", "w", "Space");
+      await combo("w", "a", "Space");
+      await combo("w", "d", "Space");
+      assert.match(await p.innerText("#result"), /6\/7/);
+      assert.match(await p.innerText("#diagnosis"), /right Shift|右 Shift/);
+      assert.equal(await p.locator('#steps [data-seen="false"]').count(), 1);
+      await p.click('[data-step="3"]');
+      await combo("ShiftLeft", "w", "Space");
+      assert.match(await p.innerText("#result"), /7\/7/);
+      assert.match(await p.innerText("#diagnosis"), /All seven|七组/);
+      assert.ok(
+        await p.evaluate(() => document.body.scrollWidth <= innerWidth),
+      );
+      if (process.env.PREVIEW && width === 1280)
+        await p
+          .locator("#tester")
+          .screenshot({ path: process.env.PREVIEW + "jump.png" });
+      await p.click("#link");
+      assert.equal(await p.evaluate(() => window.clip), url + "#test/jump");
+      await p.click("#jump-game");
+      await p.waitForSelector("#cps-goal:visible");
+      assert.match(await p.innerText("#cps-goal"), /60/);
+      await p.click("#cps");
+      await p.waitForSelector("#cps-pad");
+      await p.keyboard.press("Space");
+      await p.goto(url + "#test/jump");
+      await p.reload();
+      await p.waitForSelector("#jump-check");
+      assert.equal(await p.locator('#steps [data-seen="true"]').count(), 0);
+      assert.ok(
+        await p.evaluate(
+          () => document.activeElement !== document.querySelector("#board"),
+        ),
+      );
       await p.selectOption("#preset", "FJ");
       await p.keyboard.press("Control+f");
       assert.equal(await held(), 0);
@@ -87,7 +141,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       console.log(
         width,
         locale || "en",
-        "multi-key, focus, two orders, link and offline controls passed",
+        "jump guide, spacebar game, multi-key, focus, two orders and offline controls passed",
       );
       await p.close();
     }
