@@ -85,6 +85,7 @@ for (const zh of [false, true]) {
       item = group ? null : entry;
     const slug = group ? group.slug + "/" : item ? "play/" + item[0] + "/" : "",
       path = base + slug;
+    const keyboard = group?.slug === "same-keyboard-games";
     const daily = group?.slug === "daily-challenge";
     const reaction = group?.slug === "reaction-time-test";
     const cps = group?.slug === "cps-test";
@@ -229,7 +230,7 @@ for (const zh of [false, true]) {
               },
             }),
     };
-    const dependencies = ["counts", "engine", "catalog"];
+    const dependencies = ["counts", "engine", "catalog", "keys"];
     if (daily) dependencies.push("daily");
     if (test) dependencies.push(ten ? "ten" : cps ? "cps" : "reaction");
     const presets = collections
@@ -272,9 +273,10 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
  ${daily ? '<output id="daily-link"></output>' : ""}
  ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a> <a id="triple-jump" href="#blind3">${L("Blind timer ×3 ↗", "盲计时三连 ↗")}</a>` : ""}
- <div class="hint">${party ? L("3–8 players · Play in pairs using A and L or touch", "3–8 人轮流对战 · 按 A、L 或触屏") : daily ? L("Tap orange or press A · Daily reset at 00:00 UTC", "点橙色或按 A · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
+ <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${
    home
@@ -339,6 +341,13 @@ for (const zh of [false, true]) {
  <div class="actions"><button id="pace-go" class="btn dark" disabled>${L("Play target", "开始挑战")}</button><button id="pace-share" class="btn" disabled>${L("Invite friends", "邀请好友")}</button></div>
  <output id="pace-link"></output></details>
  <p>${L("For a 60 second CPS test, compare your first and last 10 seconds. For example, 50 clicks in the first block and 40 in the last means your pace went from 5 to 4 CPS. These are practice targets, not rankings.", "60 秒 CPS 测试可以对比开头和结尾的 10 秒。例如第一段点击 50 次，最后一段点击 40 次，手速就从每秒 5 次降到了 4 次。以上均为练习目标，不代表排名。")}</p></section>`
+     : ""
+ }
+ ${
+   keyboard
+     ? `<section class="info" id="keyboard-test"><h2>${L("Can two players press keys at the same time?", "两人同时按键，为什么有时只有一个人能动？")}</h2>
+ <p>${L("Open the two-key test above. Hold A, then press L before releasing A. If both light up together, the browser received that pair. Repeat in reverse. If only one lights up, try F + J or W + ↑, then use the pair that works in your game.", "打开上方双键测试，按住 A 不放，再按 L。两个色块同时打勾，说明浏览器收到了这组按键。换个顺序再试。若只能识别一个，换 F + J 或 W + ↑，选中可用组合后直接开玩。")}</p>
+ <p>${L("A missed key can come from keyboard rollover limits or a system shortcut. This checks one pair, not every possible combination or input latency. Change keys before any arena round. Touch controls and solo test tools stay the same.", "漏键可能来自键盘冲突或系统快捷键。这里只验证所选两键，不测全键无冲或输入延迟。每局准备时都能改键，不影响触屏和单人测速工具。")}</p></section>`
      : ""
  }
  ${

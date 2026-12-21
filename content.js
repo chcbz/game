@@ -11,8 +11,8 @@ export const collections = [
       "每天一组小游戏，和电脑比拼，先赢两局获胜。所有人开局顺序相同，还能重玩前六天的挑战。",
     ],
     how: [
-      "Tap the orange side or press A. The CPU plays purple. The first three games above are the opening order, not a checklist: a 2–0 win ends the match early, and ties can take you beyond three rounds.",
-      "点击橙色区域或按 A 键，电脑负责紫色。上方预告显示前三局顺序，并非都要玩完：2 比 0 就能结束，遇到平局也可能超过三局。",
+      "Tap the orange side or press its key (A by default). The CPU plays purple. The first three games above are the opening order, not a checklist: a 2–0 win ends the match early, and ties can take you beyond three rounds.",
+      "点击橙色区域或按对应键（默认 A），电脑负责紫色。上方预告显示前三局顺序，并非都要玩完：2 比 0 就能结束，遇到平局也可能超过三局。",
     ],
     tip: [
       "A new challenge starts at midnight UTC. Finish today’s match before the reset with at least one valid input to keep your streak, even if you lose. A win counts once per day. Replays are for practice and cannot fill missed days. Records stay in this browser.",
@@ -61,8 +61,8 @@ export const collections = [
       "点击总数除以完整测试秒数就是 CPS。例如 5 秒内点了 37 次，平均就是 7.4 CPS。1 秒看爆发，10 秒看能否保持节奏。建议用同一设备对比，不以此判断世界排名。",
     ],
     challenge: [
-      "Download a score card for a group chat or send a link. The QR code and link carry only the duration, input type and click target. Open it on a device with the same input to try to beat the score. Sharing a screen instead? Play a two-player match of Power Pull and Sprint 20 using A and L or opposite sides of the phone.",
-      "把成绩卡发到群里，或直接分享链接。二维码和链接只附带时长、输入方式和目标次数。好友使用相同输入方式即可挑战。两人在一起时，点「双人开战」就能玩能量拔河和冲刺二十，分别按 A、L 或点手机两侧。",
+      "Download a score card for a group chat or send a link. The QR code and link carry only the duration, input type and click target. Open it on a device with the same input to try to beat the score. Sharing a screen instead? Play a two-player match of Power Pull and Sprint 20 using the default A and L keys or opposite sides of the phone.",
+      "把成绩卡发到群里，或直接分享链接。二维码和链接只附带时长、输入方式和目标次数。好友使用相同输入方式即可挑战。两人在一起时，点「双人开战」就能玩能量拔河和冲刺二十，用默认键 A、L 或点手机两侧。",
     ],
   },
   {
@@ -95,8 +95,8 @@ export const collections = [
       "用手机点按、鼠标或空格键测反应速度。完成 5 次有效测试，查看中位数、平均用时和最快成绩，单位为毫秒。",
     ],
     how: [
-      "Wait for the panel to say GO, then press once. An early press repeats that trial. Start the next trial when you’re ready. For a two-player match instead, use A and L and watch for either GO or STOP according to the round.",
-      "等测试区出现 GO 再按一次。抢跑只重测当前这次，准备好后再进入下一次。想和朋友比？选择双人开战，分别按 A 和 L，根据每回合规则等 GO 或 STOP。",
+      "Wait for the panel to say GO, then press once. An early press repeats that trial. Start the next trial when you’re ready. For a two-player match instead, use your keys (A and L by default) and watch for either GO or STOP according to the round.",
+      "等测试区出现 GO 再按一次。抢跑只重测当前这次，准备好后再进入下一次。想和朋友比？选择双人开战，按各自的键（默认 A 和 L），根据每回合规则等 GO 或 STOP。",
     ],
     tip: [
       "Lower is faster. For 201, 215, 220, 224 and 590 ms, the average is 290 ms but the middle value is 220 ms. Compare medians on the same device: screen refresh and input delay affect your time. This is a game, not a medical assessment.",
@@ -132,13 +132,17 @@ export const collections = [
     modes: ["duel", "solo"],
     name: ["One keyboard", "共用键盘"],
     title: ["Two Player Games on One Keyboard", "同键盘双人小游戏"],
+    searchTitle: [
+      "2 Player Games on One Keyboard – Test & Change Keys",
+      "同键盘双人小游戏 · 双键冲突测试与改键",
+    ],
     intro: [
-      "Share a laptop: A on the left, L on the right. These games reward timing, not key mashing.",
-      "两个人共用一台电脑，左边按 A，右边按 L。这组游戏比节奏和判断，不拼手速。",
+      "Play on one laptop with a friend. Test two keys together, choose your controls and compete in four timing and logic games.",
+      "两人共用一台电脑，先测键盘能否同时识别两键，再自选键位，挑战四款节奏和判断小游戏。",
     ],
     how: [
-      "Use the physical A and L positions on a QWERTY keyboard. Release between taps: holding a key does not repeat. Press Esc if you need to restart the round.",
-      "按标准键盘 A 和 L 所在的位置，每次都要松开再按，长按不会连发。需要重开本局时按 Esc。",
+      "The default keys are the A and L positions on a QWERTY keyboard. Release between taps: holding a key does not repeat. Press Esc if you need to restart the round.",
+      "默认按标准键盘 A 和 L 所在的位置，每次都要松开再按，长按不会连发。需要重开本局时按 Esc。",
     ],
     tip: [
       "In Beat Drop, watch the dots, not your opponent’s hand. In Shield Shift, check your current shield before switching.",

@@ -10,6 +10,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
+| [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
@@ -167,6 +168,10 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 ```
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
+
+## 共用键盘
+
+[同键盘双人小游戏](https://game.chcbz.net/zh/same-keyboard-games/)和 12 款游戏的回合准备页均可测试、切换键位。A + L、F + J、Q + P、Z + M、← + →、W + ↑ 六组可选。使用物理位置，按住第一键再按第二键，反过来也试一次。仅验证浏览器能否同时收到这一对键，不测输入延迟。只在本机保存已确认的预设编号，邀请链接不含键位。改键不影响触屏、单人测速或已发布的 Pocket v2 文件。运行 `node check-keys.cjs` 验证改键及离线计分。
 
 ## 每日挑战卡片、RSS 与静态预览
 

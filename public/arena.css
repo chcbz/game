@@ -1142,3 +1142,40 @@ dialog.playing {
 #warmup li + li {
   margin-top: 12px;
 }
+.key-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.key-options button {
+  border: var(--line);
+  border-radius: 10px;
+  padding: 10px 0;
+  background: white;
+}
+.key-options [aria-pressed="true"] {
+  background: var(--sun);
+}
+#key-dialog .pair b {
+  font-size: 24px;
+}
+#key-dialog .pressed {
+  box-shadow: inset 0 0 0 5px white;
+}
+#key-dialog output,
+#key-dialog small {
+  display: block;
+  margin: 12px 0;
+}
+#key-dialog output {
+  font-weight: 800;
+}
+#change-keys,
+#test-keys {
+  text-decoration: underline;
+  font-weight: 800;
+}
+#change-keys {
+  font-size: 15px;
+}

@@ -1,4 +1,5 @@
 import { allowed, consent, count } from "./counts.js";
+import { controls } from "./keys.js";
 import { games, modes } from "./catalog.js";
 import {
   newMatch,
@@ -52,6 +53,17 @@ let m,
 const dataKey = portable
   ? "hugh-games-portal-v1:" + new URL(".", import.meta.url).pathname
   : "chcbz-party-v1";
+const keys = controls(L, dataKey + ":keys");
+if ($("#test-keys")) {
+  $("#test-keys").onclick = keys.open;
+  const testKeys = () => {
+    if (location.hash !== "#keys" || panel.open || $("#finder")?.open) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    keys.open();
+  };
+  window.addEventListener("hashchange", testKeys);
+  testKeys();
+}
 let data = { fav: [], recent: [], played: 0, days: [], dailyWins: 0 };
 try {
   Object.assign(data, JSON.parse(localStorage.getItem(dataKey)));
@@ -251,6 +263,7 @@ if (!portable) {
       e.metaKey ||
       e.altKey ||
       panel.open ||
+      $("#key-dialog") ||
       finder.open ||
       e.target.matches("input,textarea,select,[contenteditable]")
     )
@@ -360,14 +373,16 @@ function ready() {
    .slice(0, 2)
    .map(
      (i, j) =>
-       `<b>${player(i)} · ${m.score[i]}<br>${j ? (solo() ? L("Automatic", "自动操作") : "L") : "A"}</b>`,
+       `<b>${player(i)} · ${m.score[i]}<br>${j && solo() ? L("Automatic", "自动操作") : `<span data-key-side="${j}">${keys.name(j)}</span>`}</b>`,
    )
    .join("")}</div>
- <p>${solo() ? L("Tap orange or press A.", "按橙色区域或 A 键。") : L("Orange: A · Purple: L. Tap your own pad on mobile.", "橙方按 A，紫方按 L。手机点击各自色块。")}</p>
+ <p>${solo() ? L("Tap orange or press its key.", "点橙色区域或按对应键。") : L("Tap your pad or press its key.", "点击各自色块或按对应键。")}</p>
+ <button id="change-keys">${L("Test or change keys", "测试或更换按键")}</button>
  ${waiting.length ? `<small>${L("Waiting", "等候中")} · ${waiting.map(player).join(" / ")}</small>` : ""}
  <p>${btn("start", L("Start round", "开始回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}`);
   if (m.mode === "cup") showBracket(m);
+  $("#change-keys").onclick = keys.open;
   $("#start").onclick = play;
 }
 function play() {
@@ -385,7 +400,7 @@ function play() {
     pad.disabled = i === 1 && solo();
 
     pad.querySelector("span").textContent =
-      i && solo() ? "CPU" : player(m.queue[i]) + " / " + (i ? "L" : "A");
+      i && solo() ? "CPU" : player(m.queue[i]) + " / " + keys.name(i);
     pad.onpointerdown = (e) => {
       e.preventDefault();
       input(i, e.timeStamp);
@@ -476,10 +491,12 @@ function view(t, p) {
         L("Pull!", "连点拉绳！") +
           "  " +
           (r.p[0].points - r.p[1].points > 0
-            ? "A"
+            ? keys.name(0)
             : r.p[0].points === r.p[1].points
               ? "="
-              : "L") +
+              : solo()
+                ? "CPU"
+                : keys.name(1)) +
           " +" +
           Math.abs(r.p[0].points - r.p[1].points),
       ];
@@ -576,9 +593,10 @@ function input(i, stamp) {
 }
 document.addEventListener("keydown", (e) => {
   if (!live || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (["KeyA", "KeyL"].includes(e.code)) {
+  const side = keys.side(e.code);
+  if (side !== -1) {
     e.preventDefault();
-    input(e.code === "KeyA" ? 0 : 1, e.timeStamp);
+    input(side, e.timeStamp);
   }
 });
 function pause() {

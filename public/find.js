@@ -17,6 +17,8 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     const link = document.createElement("a");
     link.href = url;
     link.textContent = title;
+    if (link.pathname.endsWith("/same-keyboard-games/"))
+      terms += " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";
     if (link.pathname.endsWith("/offline-games/"))
       terms +=
         " pocket single file html games github download offline game pack 单文件 离线游戏 下载 电脑离线";
