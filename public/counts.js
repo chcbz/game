@@ -36,6 +36,7 @@ const source = () => {
     location.hash.startsWith("#rt5/") ||
     (page === "tug" && location.hash.startsWith("#pull/")) ||
     (page === "cps-test" && /^#battle\/(1|5|10|30|60)$/.test(location.hash)) ||
+    (page === "cps-test" && location.hash.startsWith("#hundred/")) ||
     location.hash.startsWith("#cps/")
   )
     return "invite";

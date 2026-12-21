@@ -59,6 +59,34 @@ export function battleDuration(hash) {
   return match ? Number(match[1]) : null;
 }
 
+export function readHundred(hash) {
+  const m = /^#hundred\/(mouse|right|touch|pen|space)\/([1-9]\d{0,8})$/.exec(
+    hash,
+  );
+  return m ? { input: m[1], ms: Number(m[2]) } : null;
+}
+
+export function hundredRun(input = null) {
+  return { input, start: null, taps: 0, splits: [] };
+}
+
+export function hundredHit(run, input, now) {
+  if (
+    run.taps >= 100 ||
+    (run.input && run.input !== input) ||
+    !Number.isFinite(now) ||
+    (run.start !== null && now < run.start)
+  )
+    return false;
+  run.start ??= now;
+  run.input ??= input;
+  run.taps++;
+  if (run.taps % 25 === 0) run.splits.push(Math.round(now - run.start));
+  return true;
+}
+
+const stamp = (ms) => (ms / 1000).toFixed(3) + " s";
+
 export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
   const names = {
     mouse: L("Left click", "鼠标左键"),
@@ -93,15 +121,46 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
     for (const b of choices)
       b.setAttribute("aria-pressed", String(+b.dataset.seconds === seconds));
   }
+  const sprint = $("#hundred-start");
   function loadGoal() {
     goal = readGoal(location.hash);
     const battle = battleDuration(location.hash);
-    goalText.hidden = !goal && !battle;
+    const hundred = readHundred(location.hash);
+    goalText.hidden = !goal && !battle && !hundred;
+    // Put the invitation above the unrelated timed controls, even on small screens.
+    const duration = $("#cps-duration");
+    if (hundred) duration.before(goalText, sprint);
+    else if (sprint.nextElementSibling === duration) {
+      duration.after(goalText);
+      start.parentElement.after(sprint);
+    }
+    sprint.classList.toggle("dark", !!hundred);
+    sprint.classList.toggle("btn", !!hundred);
     language.href =
       base +
-      (goal || battle || location.hash === "#embed" ? location.hash : "");
+      (goal ||
+      battle ||
+      hundred ||
+      location.hash === "#hundred" ||
+      location.hash === "#embed"
+        ? location.hash
+        : "");
     $("#battle").classList.toggle("dark", !!battle);
-    start.classList.toggle("dark", !battle);
+    start.classList.toggle("dark", !battle && !hundred);
+    if (hundred) {
+      const clear = document.createElement("button");
+      clear.textContent = L("Clear target", "取消挑战");
+      clear.onclick = reset;
+      goalText.replaceChildren(
+        L("100 presses · ", "100 次 · ") +
+          names[hundred.input] +
+          " · " +
+          stamp(hundred.ms) +
+          " · ",
+        clear,
+      );
+      return;
+    }
     if (battle) {
       choose(battle);
       goalText.textContent =
@@ -133,8 +192,9 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
   for (const b of choices)
     b.onclick = () => {
       if (
-        (goal || battleDuration(location.hash)) &&
-        +b.dataset.seconds !== seconds
+        readHundred(location.hash) ||
+        ((goal || battleDuration(location.hash)) &&
+          +b.dataset.seconds !== seconds)
       )
         reset();
       choose(+b.dataset.seconds);
@@ -197,22 +257,30 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
       );
     };
   }
-  start.onclick = play;
+  for (const button of [sprint, $("#hundred-play")]) {
+    button.disabled = false;
+    button.onclick = () => play(true);
+  }
+  start.onclick = () => play();
   start.disabled = false;
 
-  function play() {
-    const target = goal;
-    const run = newRun(seconds, target?.input);
+  function play(hundred = false) {
+    const target = hundred ? readHundred(location.hash) : goal;
+    const run = hundred
+      ? hundredRun(target?.input)
+      : newRun(seconds, target?.input);
     count("setup", "solo", "none");
-    box(`<strong id="cps-clock">${seconds}.0 s</strong>
+    box(`<strong id="cps-clock">${hundred ? "0" : seconds}.0 s</strong>
       <button id="cps-pad"><b>0</b><span>${L("Press to start", "按下开始")}</span></button>
       ${
-        target
-          ? `<div id="cps-race">
+        hundred
+          ? `<progress id="hundred-bar" aria-label="${L("Presses", "次数")}" value="0" max="100"></progress><small>100 · ${target ? L("Beat ", "挑战 ") + stamp(target.ms) : L("First press starts the clock", "第一次按下开始计时")}</small>`
+          : target
+            ? `<div id="cps-race">
         <progress aria-label="${L("Your presses", "实际次数")}" max="${target.taps}" value="0"></progress>
         <progress aria-label="${L("Even pace", "匀速目标")}" max="${target.taps}" value="0"></progress>
         <span>${L("Target: ", "目标：")}${target.taps} · ${rate(target)} CPS</span></div>`
-          : ""
+            : ""
       }
       <p id="cps-help">${target ? L("Use ", "请使用 ") + names[target.input] : L("Left or right click, tap or press Space", "鼠标左键、右键、触屏或按空格")}</p>
       ${target ? btn("cps-practice", L("Switch input · practice only", "换输入方式 · 自由练习"), "") : ""}`);
@@ -252,7 +320,7 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
       box(
         `<h2>${L("Test interrupted", "测试已中断")}</h2><p>${L("Score not saved.", "本次成绩未保存。")}</p>${btn("cps-retry", L("Retry", "重新开始"))}`,
       );
-      $("#cps-retry").onclick = play;
+      $("#cps-retry").onclick = () => play(hundred);
     }
     const hidden = () => {
       if (document.hidden) cancel();
@@ -268,13 +336,23 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
       practice.onclick = () => {
         cleanup();
         reset();
-        play();
+        play(hundred);
       };
     }
     let lastTick = -1;
     function tick() {
       if (!active()) return cleanup();
       if (document.hidden) return cancel();
+      if (hundred) {
+        const tenths = Math.floor(
+          Math.max(0, performance.now() - run.start) / 100,
+        );
+        if (tenths !== lastTick)
+          timer.textContent = (tenths / 10).toFixed(1) + " s";
+        lastTick = tenths;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const left = run.start + run.seconds * 1000 - performance.now();
       if (left <= 0) {
         cleanup();
@@ -295,7 +373,15 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
         help.textContent = L("Use only ", "本次仅计入 ") + names[run.input];
         return;
       }
-      if (!hit(run, input, e.timeStamp)) return;
+      if (!(hundred ? hundredHit : hit)(run, input, e.timeStamp)) return;
+      if (hundred) {
+        $("#hundred-bar").value = run.taps;
+        if (run.taps === 100) {
+          cleanup();
+          finishHundred(run, target);
+          return;
+        }
+      }
       if (run.taps === 1) {
         if (practice) practice.disabled = true;
         count("start", "solo", "none");
@@ -323,6 +409,72 @@ export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
     pad.oncontextmenu = (e) => e.preventDefault();
     pad.focus({ preventScroll: true });
   }
+  function finishHundred(run, target) {
+    count("complete", "solo", "none");
+    const ms = run.splits.at(-1);
+    const name = names[run.input];
+    const title = L("100 clicks challenge", "100 次点击挑战");
+    const valid = ms > 0 && ms < 1e9;
+    const delta = target ? ms - target.ms : 0;
+    const comparison =
+      delta === 0
+        ? L("Draw", "平局")
+        : (delta < 0 ? L("Faster by ", "快了 ") : L("Slower by ", "慢了 ")) +
+          stamp(Math.abs(delta));
+    if (valid) {
+      data.hundred ??= {};
+      data.hundred[run.input] = Math.min(
+        ms,
+        Number(data.hundred[run.input]) || ms,
+      );
+      save();
+    }
+    box(`<small>${title} · ${name}</small>
+      <h2 id="hundred-score">${stamp(ms)}</h2>
+      ${valid && target ? `<strong id="hundred-diff">${stamp(target.ms)} · ${comparison}</strong>` : ""}
+      ${valid ? `<p id="hundred-best">${L("Device best", "本机最佳")} · ${stamp(data.hundred[run.input])}</p>` : `<p>${L("Time out of range. Retry.", "计时超出范围，请重试。")}</p>`}
+      <small>${L("Elapsed time at each checkpoint", "各节点累计用时")}</small>
+      <div id="hundred-splits">${run.splits.map((t, i) => `<span>${(i + 1) * 25}<b>${stamp(t)}</b></span>`).join("")}</div>
+      ${btn("hundred-retry", L("Race again", "再来一次"))}
+      ${valid ? btn("hundred-share", L("Challenge friends", "挑战好友"), "") : ""}
+      <p><output id="hundred-link"></output></p>`);
+    for (const b of document.querySelectorAll(
+      "#hundred-retry,#hundred-share",
+    )) {
+      b.disabled = true;
+      setTimeout(() => {
+        b.disabled = false;
+      }, 500);
+    }
+    $("#hundred-retry").onclick = () => {
+      count("rematch", "solo", "none");
+      play(true);
+    };
+    if (!valid) return;
+    const link =
+      location.origin + location.pathname + "#hundred/" + run.input + "/" + ms;
+    const output = $("#hundred-link");
+    const prompt = L("Can you go faster?", "你能更快吗？");
+    $("#hundred-share").onclick = () =>
+      share(
+        link,
+        title + " · " + name + " · " + stamp(ms) + " · " + prompt,
+        output,
+        true,
+      );
+    import("./score-card.js")
+      .then(({ offerCard }) =>
+        offerCard(output, link, L, {
+          title,
+          score: stamp(ms),
+          detail: name + " × 100",
+          prompt,
+          file: "hundred",
+        }),
+      )
+      .catch(() => {});
+  }
+
   function finish(run, target) {
     count("complete", "solo", "none");
     const key = run.input + run.seconds;

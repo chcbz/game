@@ -19,6 +19,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Blind timer ×3](https://game.chcbz.net/10-second-challenge/#blind3) | [盲计时三连](https://game.chcbz.net/zh/10-second-challenge/#blind3) | Stop at ten seconds three times. Pass the device or share the total error. |
 | [Pause the video at 10 seconds](https://game.chcbz.net/pause-at-10/) | [10 秒视频暂停挑战](https://game.chcbz.net/zh/pause-at-10/) | Take turns pausing at 10.000. The closest frame wins. |
 | [2 player clicker battle](https://game.chcbz.net/cps-test/#battle/5) | [双人同屏手速赛](https://game.chcbz.net/zh/cps-test/#battle/5) | Ready up with A and L or tap opposite sides of a multitouch screen. Race on GO and compare both CPS rates. |
+| [100 clicks challenge](https://game.chcbz.net/cps-test/#hundred) | [100 次点击挑战](https://game.chcbz.net/zh/cps-test/#hundred) | Time 100 presses, check your 25-press splits and share a QR challenge. |
 | [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Measure bursts and endurance from 1 to 60 seconds. |
 | [10 second spacebar counter](https://game.chcbz.net/cps-test/#cps/10/space/60) | [10 秒空格键挑战](https://game.chcbz.net/zh/cps-test/#cps/10/space/60) | Can you beat 60 presses? |
 | [60 second right click test](https://game.chcbz.net/cps-test/#cps/60/right/240) | [60 秒右键测速](https://game.chcbz.net/zh/cps-test/#cps/60/right/240) | Compare your first and last 10 seconds. |
@@ -157,6 +158,8 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 首页的 10 秒挑战提供视频入口和盲计时三连。三连链接 #blind3 打开准备界面，玩家第一次按下才计时。每轮取实际停表时间与 10 秒之差的绝对值，相加得到总误差，越小越好。中断时重试当前轮。仅保存本机已完成三连的最佳总误差，不混入单局纪录。换人挑战以上一位的总误差为目标；分享链接 #blind3/170 只带总误差，不带逐轮成绩，目标可编辑。node check-home.cjs 检查首页首屏、离线三连、接力和分享。
 
 三款单人测试在结算时生成 1080×1350 PNG 成绩卡，二维码内容与「挑战好友」链接一致，不上传成绩、图片或个人历史。跨设备无法使用指定输入时，CPS 玩家可以改为自由练习，不与原目标比较。check-cps.cjs 与 check-reaction.cjs 会下载并检查图片；如已在测试环境安装 pngjs、jsqr，可设置 VERIFY_QR=1 逐张解码核对链接。
+
+百次挑战从第一次按下计至第 100 次，每 25 次记录累计用时。本机按输入方式保存最短用时，独立于限时 CPS。好友链接 `#hundred/space/15400` 仅携带输入方式和目标毫秒数，不带分段成绩。运行 `node check-hundred.cjs` 验证触屏、空格键、鼠标右键、分享卡和离线重赛。
 
 [自定义手速挑战](https://game.chcbz.net/zh/cps-test/#pace) 可在 1、5、10、30、60 秒内选择鼠标左键、右键、触屏、触控笔或空格键。选择时长和次数即可发起目标，不需要已有成绩。橙条表示自己的完成进度，紫条表示匀速目标，并非实时联机。30/60 秒局分六段显示平均 CPS，可展开逐秒次数。运行 node check-pace.cjs 检查自定义分享、输入隔离、分段统计与断网挑战；REAL_TIME=1 时用真实时钟跑 60 秒右键局。
 

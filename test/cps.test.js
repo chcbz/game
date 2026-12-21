@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   newRun,
+  readHundred,
+  hundredRun,
+  hundredHit,
   hit,
   readGoal,
   rate,
@@ -105,4 +108,35 @@ test("battle locks the first input, shares a GO frame and rejects early and late
     "#cps/5",
   ])
     assert.equal(battleDuration(hash), null);
+});
+
+test("100 presses use first and final timestamps, not 100 intervals", () => {
+  for (const input of ["space", "mouse", "right", "touch", "pen"]) {
+    const r = hundredRun(input);
+    assert.equal(hundredHit(r, "other", 0), false);
+    assert.equal(r.start, null);
+    for (let i = 0; i < 100; i++)
+      assert.ok(hundredHit(r, input, 100.5 + i * 125));
+    assert.deepEqual(r.splits, [3000, 6125, 9250, 12375]);
+    assert.equal(hundredHit(r, input, 15000), false);
+    assert.equal(r.taps, 100);
+    assert.deepEqual(readHundred("#hundred/" + input + "/12375"), {
+      input,
+      ms: 12375,
+    });
+  }
+  const r = hundredRun();
+  assert.ok(hundredHit(r, "mouse", 0));
+  assert.equal(hundredHit(r, "space", 40), false);
+  assert.equal(hundredHit(r, "mouse", -1), false);
+  for (const suffix of [
+    "mouse/0",
+    "space/01",
+    "touch/-5",
+    "pen/1.2",
+    "right/1234567890",
+    "other/33",
+    "mouse/2/x",
+  ])
+    assert.equal(readHundred("#hundred/" + suffix), null);
 });

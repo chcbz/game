@@ -203,3 +203,34 @@
     margin: 6px 0;
   }
 }
+#hundred-start:not(.btn) {
+  font-weight: 800;
+  text-decoration: underline;
+  padding: 8px 0;
+}
+#hundred-bar {
+  width: 100%;
+  accent-color: #6744c5;
+}
+#hundred-splits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#hundred-splits span {
+  border-radius: 12px;
+  background: #f2ecff;
+  padding: 8px 0;
+}
+#hundred-splits b {
+  display: block;
+}
+#hundred-link {
+  overflow-wrap: anywhere;
+}
+#hundred-start.dark {
+  margin: 12px 0;
+}
