@@ -37,8 +37,8 @@ export const games = [
     "♫",
     "Beat Drop",
     "节拍碰撞",
-    "Tap each time the two dots meet. Eight beats. Misses cost a point.",
-    "两点相遇时按键，共八拍。每拍计一次，乱按扣一分。",
+    "Tap as the two dots meet in the middle. Eight beats at 100 BPM. A hit earns one point, a mistimed tap costs one, and skipping scores zero.",
+    "两点在中间相遇时按键，100 BPM，共八拍。命中加一分，按早或按晚扣一分，跳过不扣分。",
   ],
   [
     "echo",

@@ -20,6 +20,7 @@ const source = () => {
   if (!document.referrer) return "direct";
   const ref = new URL(document.referrer);
   if (ref.origin === location.origin) return "internal";
+  if (ref.hostname === "github.com") return "github";
   return /(^|\.)(google|bing|duckduckgo|yahoo|baidu)\./.test(ref.hostname)
     ? "search"
     : "other";

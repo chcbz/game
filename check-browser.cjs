@@ -5,6 +5,53 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
   const browser = await chromium.launch();
   try {
     {
+      // Pin frame time so we verify the visible cue and the input handler together.
+      const p = await browser.newPage();
+      await p.goto(base + "/play/beat/");
+      await p.evaluate(() => {
+        let time = 0;
+        performance.now = () => time;
+        window.requestAnimationFrame = (callback) => {
+          window.frame = callback;
+          return 1;
+        };
+        window.move = (t) => {
+          time = 1800 + t;
+          window.frame();
+        };
+        document.querySelector("[data-mode=duel]").click();
+        document.querySelector("#start").click();
+      });
+      for (let i = 0; i < 8; i++) {
+        for (const [offset, key, positions] of [
+          [0, "l", ["0%", "100%"]],
+          [300, "a", ["50%", "50%"]],
+        ]) {
+          const t = i * 600 + offset;
+          await p.evaluate((t) => window.move(t), t);
+          assert.deepEqual(
+            await p
+              .locator(".p0 .meter>*")
+              .evaluateAll((nodes) => nodes.map((e) => e.style.left)),
+            positions,
+          );
+          await p.keyboard.press(key);
+          await p.evaluate((t) => window.move(t), t);
+        }
+      }
+      assert.deepEqual(await p.locator(".pad b").allTextContents(), [
+        "8",
+        "-8",
+      ]);
+      await p.evaluate(() => window.move(4800));
+      assert.match(
+        await p.locator(".room small").innerText(),
+        /8 pts \(8\/8 hits\) : -8 pts \(0\/8 hits\)/,
+      );
+      await p.close();
+      console.log("Eight rhythm cues aligned with scoring");
+    }
+    {
       let ctx = await browser.newContext({
         viewport: { width: 390, height: 844 },
         isMobile: true,

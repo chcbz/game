@@ -11,7 +11,25 @@ import {
   award,
   bot,
   lit,
+  beatAt,
 } from "../public/engine.js";
+
+test("rhythm markers meet on the scoring beat and match the green zone", () => {
+  for (let i = 0; i < 8; i++) {
+    for (const t of [0, 164, 165, 300, 435, 436, 599]) {
+      const time = i * 600 + t;
+      const beat = beatAt(time);
+      assert.equal(beat.left === 50, t === 300);
+      assert.equal(beat.slot, i);
+      assert.equal(beat.hit, beat.left >= 27.5);
+      const r = fixed("beat");
+      press(r, 0, time);
+      press(r, 0, i * 600 + 599);
+      assert.equal(r.p[0].points, t >= 165 && t <= 435 ? 1 : -1);
+      assert.equal(r.p[0].hits, Number(beat.hit));
+    }
+  }
+});
 
 test("device records exclude bots, false starts, missed taps and ties", () => {
   const best = {};
@@ -25,7 +43,10 @@ test("device records exclude bots, false starts, missed taps and ties", () => {
   deviceBest(r, true, best);
   assert.equal(best.reverse, 210);
   r.id = "clock";
-  r.p = [{ tap: null, points: 0 }, { tap: 2320, points: -320 }];
+  r.p = [
+    { tap: null, points: 0 },
+    { tap: 2320, points: -320 },
+  ];
   deviceBest(r, false, best);
   assert.equal(best.clock, 320);
   r.p[0] = { tap: 2000, points: 0 };

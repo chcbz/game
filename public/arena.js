@@ -12,6 +12,7 @@ import {
   award,
   lit,
   dot,
+  beatAt,
 } from "./engine.js";
 const $ = (s) => document.querySelector(s),
   panel = $("#panel");
@@ -283,7 +284,7 @@ function play() {
           r.id === "stop"
             ? dot(p.tap ?? t)
             : r.id === "beat"
-              ? Math.abs((t % 600) - 300) / 6
+              ? beatAt(t).left
               : r.id === "dash"
                 ? 5 * p.points
                 : 50 +
@@ -363,8 +364,18 @@ function view(t, p) {
         p.tap == null ? L("Stop on the ring", "停在目标圈") : "✓",
       ];
     }
-    case "beat":
-      return [p.points + " / 8", L("Tap at the center", "两点相遇时按下")];
+    case "beat": {
+      const beat = beatAt(t);
+      const label =
+        p.slot !== beat.slot
+          ? L("Tap at the center", "两点相遇时按下")
+          : p.lastBeat.hit
+            ? L("Hit +1", "命中 +1")
+            : p.lastBeat.offset < 0
+              ? L("Early −1", "偏早 −1")
+              : L("Late −1", "偏晚 −1");
+      return [p.points, beat.slot + 1 + "/8 · " + label];
+    }
     case "match":
       return [
         ["◆", "●", "▲", "■"][v % 4] +
@@ -458,7 +469,17 @@ function finish() {
       )
     : r.id === "clock"
       ? r.p.map((p) => (p.tap == null ? "—" : Math.abs(p.points) + " ms"))
-      : r.p.map((p) => p.points);
+      : r.id === "beat"
+        ? r.p.map(
+            (p) =>
+              p.points +
+              L(" pts", " 分") +
+              " (" +
+              (p.hits || 0) +
+              L("/8 hits", "/8 命中") +
+              ")",
+          )
+        : r.p.map((p) => p.points);
   const record = deviceBest(r, solo(), data.best);
   award(m, side);
   data.recent = [r.id, ...data.recent.filter((x) => x !== r.id)].slice(0, 6);

@@ -183,10 +183,10 @@ export const tips = {
     "提前锁定的小分也能赢过爆掉的零分。双方共享同一个截止时刻，两人都错过就平局。",
   ],
   beat: [
-    "Two-player rhythm game",
-    "双人节奏挑战",
-    "Each beat lasts 600 milliseconds. Aim within 135 ms of the midpoint. Only your first press counts per beat, so skip a missed beat instead of chasing it.",
-    "每拍 600 毫秒，中心时刻前后 135 毫秒内算命中。每拍只算第一次按键，错过了就等下一拍。",
+    "100 BPM two-player rhythm game",
+    "100 BPM 双人节奏挑战",
+    "At 100 beats per minute each beat lasts 600 ms. The dots meet 300 ms into each beat. Press when both are in the green zone, within 135 ms of that moment. Only your first press per beat counts. Try four steady beats against the CPU before aiming for eight with a friend.",
+    "100 BPM 就是每分钟 100 拍，每拍 600 毫秒。两点在每拍第 300 毫秒相遇，前后 135 毫秒内都算命中。看两点同时进入绿色区域再按，每拍只记第一次。先和电脑练习连续命中四拍，再和朋友挑战八拍全中。",
   ],
   echo: [
     "Flash counting game",

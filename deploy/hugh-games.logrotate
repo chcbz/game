@@ -1,4 +1,4 @@
-/var/log/hugh-games/counts.log {
+/var/log/hugh-games/counts.log /var/log/hugh-games/crawl.log {
  daily
  rotate 28
  maxage 28

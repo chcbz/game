@@ -87,6 +87,16 @@ export function round(m, fixed, ids = games.map((g) => g[0])) {
   };
 }
 export const dot = (t) => 100 - Math.abs(((t / 10) % 200) - 100);
+// One beat at 100 BPM. Both markers meet at 300 ms, not at the slot boundary.
+export function beatAt(t) {
+  const offset = (t % 600) - 300;
+  return {
+    slot: Math.floor(t / 600),
+    offset,
+    hit: Math.abs(offset) <= 135,
+    left: 50 - Math.abs(offset) / 6,
+  };
+}
 export const lit = (r, i) => r.values[i] % 2 === 1;
 export function advance(r, t) {
   if (r.id === "guard")
@@ -127,10 +137,12 @@ export function press(r, side, t) {
       }
       break;
     case "beat": {
-      const i = Math.floor(t / 600);
-      if (p.slot !== i) {
-        p.slot = i;
-        p.points += Math.abs((t % 600) - 300) <= 135 ? 1 : -1;
+      const beat = beatAt(t);
+      if (p.slot !== beat.slot) {
+        p.slot = beat.slot;
+        p.points += beat.hit ? 1 : -1;
+        p.lastBeat = beat;
+        p.hits = (p.hits || 0) + Number(beat.hit);
       }
       break;
     }

@@ -1,6 +1,19 @@
 # Hugh Games · Party Arena
 
-[English](https://game.chcbz.net/) · [中文](https://game.chcbz.net/zh/) · [经典街机](https://game.chcbz.net/classic/)
+**[Play free in your browser](https://game.chcbz.net/) · [中文直接开玩](https://game.chcbz.net/zh/)** · [经典街机](https://game.chcbz.net/classic/)
+
+Share one phone or keyboard. Tap your half or use **A** and **L**. No account, download or second device. Play against a friend or the CPU, or pass the device around for a 3–8 player tournament.
+
+| Pick a challenge | 中文试玩 | Goal |
+| --- | --- | --- |
+| [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
+| [Beat Drop](https://game.chcbz.net/play/beat/) | [100 BPM 节奏挑战](https://game.chcbz.net/zh/play/beat/) | Hit all eight beats when the dots meet. |
+| [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
+| [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Set up a knockout cup or stay at the table. |
+
+Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
+
+## 项目说明
 
 静态聚会游戏，Node 22 构建，无业务服务器、数据库、账号、广告或第三方统计。浏览器直接运行 ES 模块。每人用一个键（A/L）或一个触屏区域。双人、单人、每日挑战先得两分，守擂累计赢 max(3, 人数 − 1) 场，锦标赛首轮轮空后单败淘汰。平局加赛。局中可暂停并重开当前局。三至八人模式使用玩家编号，轮流使用同一设备。
 
@@ -21,6 +34,12 @@
 玩家须主动开启，DNT/GPC 优先，默认关闭。仅在正式域名使用同源 POST，Nginx 只记录日期和白名单分类路径，不记录 IP、请求参数、来源网址、挑战种子或浏览器标识。无第三方账户。须在服务器上配套安装 deploy/game.chcbz.net.conf 和 deploy/hugh-games.logrotate，/var/log/hugh-games 应在网站根目录外，按日轮转 28 份。用 node counts-report.js /var/log/hugh-games [YYYY-MM-DD] 输出按日、语言、页面及来源分组的 CSV。
 
 view 是授权后页面展示，setup 是选定比赛，start 是首次有效操作，complete 是有操作的比赛结束，rematch 是点击再来一场，share 是分享面板返回成功或复制链接。invite 和 share 区分挑战链接及普通分享；direct 包含缺失来源的访问。不能推算唯一人数、留存或确定对方已接收分享。不要用自动测试流量推算自然增长。
+
+## 搜索抓取检查
+
+运行 `npm run build` 后用 `node crawl-report.js /var/log/hugh-games [YYYY-MM-DD]` 查看各爬虫声明的 robots、sitemap、成功请求的页面数（2xx 或 304）、未观察到成功请求的页面及最多 20 个错误样例。GitHub 引荐在玩家主动开启的匿名计数中单列为 github，邀请链接仍优先归类为 invite。
+
+独立的 crawl.log 仅记录声明为 Googlebot、bingbot、Baiduspider、DuckDuckBot、YandexBot 的 GET 请求，限公开页面、robots 和 sitemap。只保存日期、类别、状态码和白名单路径，按日轮转 28 份，不写入原始 UA、IP、参数或来源。声明可以伪造，不代表已收录、排名或自然流量。新增页面时同步更新 Nginx 白名单；执行 `bash deploy/check-crawl.sh` 在本地回环地址验证，勿向正式站发送模拟爬虫访问。
 
 ## 测试和预览
 
