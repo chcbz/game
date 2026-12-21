@@ -1,14 +1,11 @@
-import { boards, pictures } from "./picture-rules.js";
+import { bonusBoard, pictures } from "./picture-rules.js";
 import { paintPicture } from "./picture-card.js";
 import { drawCode } from "./qr-code.js";
 import { clipType, record } from "./clip.js";
 
 export const lengthMs = 13000;
 export function scene(seed, zh, path) {
-  const [{ cells, asks }] = boards(seed);
-  // Never reveal a square that the player will be asked to find on scan.
-  const other = pictures.map((_, id) => id).filter((id) => !asks.includes(id));
-  const icon = other[seed % other.length];
+  const { cells, icon } = bonusBoard(seed);
   const code = document.createElement("canvas");
   code.width = code.height = 460;
   drawCode(code, path + "#card/" + seed);

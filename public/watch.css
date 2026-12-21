@@ -113,3 +113,84 @@ summary {
     font-size: 13px;
   }
 }
+#rebuild:not([hidden]) {
+  background: #b9a6ff;
+  grid-template-columns: min(50%, 420px) 1fr;
+}
+#rebuild .btn,
+#skip {
+  margin-top: 8px;
+}
+#slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: min(420px, 49svh);
+}
+#slots button {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 16%;
+  border: var(--line);
+  color: var(--ink);
+  background: white;
+  font-size: clamp(22px, 5vw, 42px);
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+#slots button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#slots button.given {
+  background: var(--sun);
+}
+#slots button.right {
+  background: #a1e0c3;
+}
+#slots button.wrong {
+  background: #ffae91;
+}
+#slots svg {
+  width: 72%;
+}
+#slots small {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--ink);
+  color: white;
+  font-size: 13px;
+  padding: 0 5px;
+  border-radius: 7px;
+}
+#object svg {
+  display: block;
+  width: 76px;
+}
+#question {
+  font-size: clamp(22px, 3.4vw, 34px);
+}
+#goal {
+  font-weight: 800;
+}
+#still svg {
+  width: 100%;
+  display: block;
+}
+@media (max-width: 700px) {
+  #object svg {
+    width: 48px;
+    margin: auto;
+  }
+  #still {
+    max-width: min(80vw, 45svh);
+  }
+  #rebuild .btn {
+    margin: 3px;
+  }
+  #rebuild h2 {
+    margin: 0;
+  }
+}

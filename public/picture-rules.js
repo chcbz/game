@@ -110,3 +110,11 @@ export function iconArt(id) {
 export function boardArt(cells) {
   return `<svg viewBox="0 0 324 324" aria-hidden="true">${cells.map((id, i) => `<g transform="translate(${6 + (i % 3) * 106},${6 + Math.floor(i / 3) * 106})"><rect x="1" y="4" width="98" height="98" rx="18" fill="#211e2c"/><rect width="98" height="98" rx="18" stroke="#211e2c" stroke-width="4" fill="#fffaf1"/><g transform="translate(9 9)">${iconArt(id)}</g></g>`).join("")}</svg>`;
 }
+
+export function bonusBoard(seed) {
+  const [{ cells, asks }] = boards(seed);
+  // Never reveal a square that the player will be asked to find on scan.
+  const other = pictures.map((_, id) => id).filter((id) => !asks.includes(id));
+  const icon = other[seed % other.length];
+  return {cells, icon};
+}

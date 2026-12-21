@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 30);
+    assert.equal(await p.locator("#find-list a").count(), 31);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -82,6 +82,18 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       );
     }
     for (const query of [
+      "rebuild the grid",
+      "复原九宫格",
+      "memory video challenge",
+      "看图记忆视频挑战",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p.locator("#find-list a").first().getAttribute("href"),
+        "/zh/5-second-memory-challenge/",
+      );
+    }
+    for (const query of [
       "visual memory test",
       "picture memory game",
       "memory game for two players",
@@ -91,7 +103,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     ]) {
       await p.fill("#query", query);
       assert.equal(
-        await p.locator("#find-list a").getAttribute("href"),
+        await p.locator("#find-list a").first().getAttribute("href"),
         "/zh/visual-memory-test/",
       );
     }
@@ -219,7 +231,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 30 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 31 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

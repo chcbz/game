@@ -1,5 +1,19 @@
 import { toolPage } from "./tool-page.js";
 import { boards, boardArt } from "./public/picture-rules.js";
+export function memoryVideo({origin,lang,L}) {
+  const videoPath = "/memory/" + lang.slice(0,2);
+  return {
+    "@type": "VideoObject",
+    name: L("Five-second picture memory video challenge","五秒看图记忆视频挑战"),
+    description: L("Remember nine positions in five seconds. Guess one square before the reveal, then find two more without seeing the board again.", "五秒记住九个位置。揭晓前猜出一格，再凭记忆找两个新图案，不重看原图。"),
+    thumbnailUrl: origin + videoPath + ".jpg",
+    contentUrl: origin + videoPath + ".mp4",
+    uploadDate: "2026-12-21T21:26:00Z",
+    duration: "PT13S",
+    inLanguage: lang,
+    isAccessibleForFree: true,
+  };
+}
 export function picturesPage({ origin, base, lang, L }) {
   const name = L("Visual Memory Test", "视觉记忆力测试");
   const illustration = {
@@ -14,17 +28,7 @@ export function picturesPage({ origin, base, lang, L }) {
     name: L("Printable visual memory worksheet with answer key", "看图记忆游戏打印题包（附答案）"),
   };
   const videoPath = "/memory/" + lang.slice(0,2);
-  const video = {
-    "@type": "VideoObject",
-    name: L("Five-second picture memory video challenge","五秒看图记忆视频挑战"),
-    description: L("Remember nine positions in five seconds. Guess one square before the reveal, then find two more without seeing the board again.", "五秒记住九个位置。揭晓前猜出一格，再凭记忆找两个新图案，不重看原图。"),
-    thumbnailUrl: origin + videoPath + ".jpg",
-    contentUrl: origin + videoPath + ".mp4",
-    uploadDate: "2026-12-21T21:26:00Z",
-    duration: "PT13S",
-    inLanguage: lang,
-    isAccessibleForFree: true,
-  };
+  const video = memoryVideo({origin,lang,L});
   return toolPage({
     video,
     worksheet,
@@ -64,6 +68,7 @@ export function picturesPage({ origin, base, lang, L }) {
 <section class="info" id="video"><video id="memory-video" controls muted playsinline preload="none" width="720" height="1280" poster="${videoPath}.jpg" src="${videoPath}.mp4" aria-label="${video.name}"></video>
 <div><h2>${video.name}</h2><p>${video.description}</p>
 <button class="btn dark" id="video-answer" hidden>${L("Answer two more · #914","继续找两个 · #914")}</button>
+<p><a href="${base}5-second-memory-challenge/">${L("Hard mode: rebuild the other eight squares","进阶挑战：复原其余八格")} ↗</a></p>
 <p><a href="${videoPath}.mp4" download>${L("Download 13s vertical video · MP4", "下载 13 秒竖屏视频 · MP4")} ↓</a></p>
 <p>${L("On another device, scan the last frame or search #914 on Hugh Games. To make your own video, select New puzzle in solo mode, then Make 13s video in a supported browser. Only the puzzle is recorded, not your screen, voice or score.","用另一台设备扫片尾二维码，或在 Hugh Games 首页搜 #914。想自己出题？单人模式下点「换一组」，支持的浏览器可选「生成 13 秒竖屏视频」。只录制题目，不录屏、不采集声音，也不含成绩。")}</p></div></section>
 <section class="info" id="worksheet"><h2>${worksheet.name}</h2>

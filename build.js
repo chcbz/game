@@ -1,6 +1,6 @@
 import {badges} from "./public/badges.js";
 import {badgeArt} from "./badge-art.js";
-import {picturesPage} from "./pictures.js";
+import {picturesPage,memoryVideo} from "./pictures.js";
 import {choice} from "./choice.js";
 import {picker} from "./picker.js";
 import {warmup} from "./quiz-kit.js";
@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
 import { cardHints, collections, tips } from "./content.js";
-import { watchPage, videoMap } from "./watch.js";
+import { watchPage, rebuildPage, videoMap } from "./watch.js";
 import { groupKit, release as labRelease } from "./lab/section.js";
 import { embedKit, widget } from "./widget.js";
 const origin = "https://game.chcbz.net",
@@ -116,6 +116,10 @@ for (const zh of [false, true]) {
       })),
     }),
   );
+  const rebuild = rebuildPage({origin,base,lang,L,clip:memoryVideo({origin,lang,L})});
+  videos.push(rebuild.video);
+  mkdirSync(out+rebuild.path,{recursive:true});
+  put(rebuild.path+"index.html",rebuild.html);
   for(const tool of [publisher,picker,choice,picturesPage]){
   const builder=tool({origin,base,lang,L});
   mkdirSync(out+builder.path,{recursive:true});
@@ -584,6 +588,7 @@ for (const zh of [false, true]) {
  <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}
  ${league || group?.slug==="family-games" ? `<section class="info"><a href="${base}visual-memory-test/#worksheet">${L("Printable visual memory game · 3 boards, worksheet and answer key", "看图记忆游戏打印版 · 3 张图板、答题纸和答案")} ↗</a></section>` : ""}
  ${["same-phone-games","family-games"].includes(group?.slug) || item?.[0]==="echo" ? `<section class="info"><a href="${base}visual-memory-test/#pair">${L("Two-player memory game · Pass one phone and compare all nine answers","双人看图记忆游戏 · 一部手机轮流答，看看谁能拿满 9 分")} ↗</a></section>` : ""}
+ ${home || item?.[0]==="echo" ? `<section class="info"><a href="${base}5-second-memory-challenge/">${L("5 second memory video challenge · Rebuild the 3×3 grid","五秒记忆视频挑战 · 复原九宫格")} ↗</a></section>` : ""}
  ${home || item?.[0]==="match" ? `<section class="info"><a href="${base}visual-memory-test/">${L("Visual memory test · Remember nine pictures in five seconds","看图记忆挑战 · 给你 5 秒，能记住九张图的位置吗？")} ↗</a></section>` : ""}
  ${home || reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
  ${reaction ? groupKit(L) : ""}
