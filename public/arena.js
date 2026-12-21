@@ -227,6 +227,10 @@ if ($("#measure"))
     installTest({ $, box, btn, L, count, share, data, save });
     $("#measure").disabled = false;
   });
+if ($("#ten"))
+  import("./ten.js").then(({ installTen }) =>
+    installTen({ $, box, btn, L, count, share, data, save }),
+  );
 if ($("#cps"))
   import("./cps.js").then(({ installCps }) =>
     installCps({ $, box, btn, L, count, share, data, save }),

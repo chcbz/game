@@ -65,6 +65,17 @@ const fs = require("node:fs");
           events.at(-1)[0],
           "/_counts/en/beat/github/view/none/none",
         );
+      await page.goto(
+        "https://game.chcbz.net/zh/10-second-challenge/#ten/blind/9950",
+      );
+      await page.waitForTimeout(200);
+      if (!dnt) {
+        assert.equal(
+          events.at(-1)[0],
+          "/_counts/zh/10-second-challenge/invite/view/none/none",
+        );
+        assert.equal(events.at(-1)[3], "https://game.chcbz.net/");
+      }
       await page.goto("https://game.chcbz.net/reaction-time-test/#widget");
       await page.waitForTimeout(200);
       if (!dnt) {
@@ -76,7 +87,7 @@ const fs = require("node:fs");
         await page.click("#consent");
       }
       await page.reload();
-      assert.equal(events.length, dnt ? 0 : 4);
+      assert.equal(events.length, dnt ? 0 : 5);
       await page.close();
     }
     console.log("Default off, opt-in, origin, opt-out and DNT passed");

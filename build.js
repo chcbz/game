@@ -55,30 +55,36 @@ for (const zh of [false, true]) {
       path = base + slug;
     const reaction = group?.slug === "reaction-time-test";
     const cps = group?.slug === "cps-test";
-    const test = reaction || cps;
+    const ten = group?.slug === "10-second-challenge";
+    const test = reaction || cps || ten;
     const heading = group
       ? L(...group.title)
       : item
         ? L(item[2], item[3])
         : L("Party Arena", "聚会擂台");
-    const title = cps
+    const title = ten
       ? L(
-          "Click Speed Test (CPS) – 1, 5 & 10 Seconds",
-          "CPS 手速测试 · 鼠标连点、手机与空格键测速",
+          "10 Second Stopwatch Challenge – Stop at 10.000",
+          "10秒挑战 · 在线秒表游戏与盲计时诀窍",
         )
-      : reaction
+      : cps
         ? L(
-            "Reaction Time Test – 5 Attempts in Milliseconds",
-            "反应速度测试 · 5 次测量平均值与中位数",
+            "Click Speed Test (CPS) – 1, 5 & 10 Seconds",
+            "CPS 手速测试 · 鼠标连点、手机与空格键测速",
           )
-        : group
-          ? heading
-          : item
-            ? heading + " – " + L(...tips[item[0]])
-            : L(
-                "Party Arena – Two player games on one device",
-                "聚会擂台 · 双人同屏小游戏",
-              );
+        : reaction
+          ? L(
+              "Reaction Time Test – 5 Attempts in Milliseconds",
+              "反应速度测试 · 5 次测量平均值与中位数",
+            )
+          : group
+            ? heading
+            : item
+              ? heading + " – " + L(...tips[item[0]])
+              : L(
+                  "Party Arena – Two player games on one device",
+                  "聚会擂台 · 双人同屏小游戏",
+                );
     const desc = group
       ? L(...group.intro)
       : item
@@ -139,7 +145,7 @@ for (const zh of [false, true]) {
             }),
     };
     const dependencies = ["counts", "engine", "catalog"];
-    if (test) dependencies.push(cps ? "cps" : "reaction");
+    if (test) dependencies.push(ten ? "ten" : cps ? "cps" : "reaction");
     const presets = collections
       .filter((c) => c !== group)
       .map(
@@ -175,20 +181,21 @@ for (const zh of [false, true]) {
  <h1>${heading}</h1>
  <p>${item || group ? desc : L("One phone. Two rivals. Who’s staying on top?", "手机往桌上一放，面对面开战。谁能守住擂台？")}</p>
  ${group?.slug === "offline-games" ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button></div>` : ""}
+ ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
- <div class="actions">${cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}</div>
- <div class="hint">${cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
+ <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}</div>
+ <div class="hint">${ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${
    group
-     ? `<section class="info"><h2>${cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${test ? `<h2>${cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
+     ? `<section class="info"><h2>${ten ? L("How to play the 10 second game", "10 秒挑战怎么玩？") : cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${test ? `<h2>${ten ? L("How to get closer to 10.000", "10 秒挑战有什么诀窍？") : cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${ten ? L("Who wins if one player stops early?", "提前和超时怎么比？") : cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
      : item
-       ? `<div class="info">${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("Player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p><a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
+       ? `<div class="info">${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("Player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p><a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
        : `<section class="modes">${["relay", "cup", "daily"].map((m, i) => `<button data-mode="${m}"><span aria-hidden="true">${["↻", "♛", "☀"][i]}</span><div><strong>${L(...modes[m].slice(0, 2))}</strong><small>${L(...modes[m].slice(2))}</small></div><b>↗</b></button>`).join("")}</section>`
  }
  ${reaction ? embedKit(origin, zh) : ""}
  ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
- <div class="title" id="games"><h2>${cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>
+ <div class="title" id="games"><h2>${ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}
  <div class="tools"><button id="send">${L("Share this page", "分享此页")} ↗</button><output id="copied"></output><button id="audio" aria-pressed="false">${L("Sound: off", "音效：关")}</button><button id="privacy">${L("Anonymous counts", "匿名统计")}</button></div>
  </main><footer><a href="/classic/">经典街机 ↗</a><span>${L("Progress stays on this device", "记录仅保存在本机")}</span><a href="https://github.com/chcbz/game">GitHub ↗</a></footer>

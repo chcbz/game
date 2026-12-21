@@ -1,0 +1,194 @@
+export const errorMs = (ms) => Math.abs(ms - 10000);
+export function readTarget(hash) {
+  const m = /^#ten\/(visible|blind)\/(0|[1-9]\d{0,4})$/.exec(hash);
+  return m && +m[2] <= 30000 ? { mode: m[1], ms: +m[2] } : null;
+}
+const seconds = (ms) => (ms / 1000).toFixed(3);
+
+export function installTen({ $, box, btn, L, count, share, data, save }) {
+  const lang = $("#language"),
+    base = lang.href,
+    goal = $("#ten-goal");
+  const names = { visible: L("Visible", "看表"), blind: L("Blind", "盲计时") };
+  const metric = (event) => count(event, "solo", "none");
+  const choices = document.querySelectorAll("[data-ten]");
+  let mode = "visible",
+    target;
+  function choose(next) {
+    mode = next;
+    for (const b of choices)
+      b.setAttribute("aria-pressed", String(b.dataset.ten === mode));
+    const best = data.ten?.[mode];
+    $("#ten-best").textContent = Number.isFinite(best)
+      ? L("Best miss here: ", "本机最小误差：") + best + " ms"
+      : "";
+  }
+  function load() {
+    target = readTarget(location.hash);
+    lang.href = base + (target ? location.hash : "");
+    goal.hidden = !target;
+    choose(target?.mode ?? mode);
+    if (!target) return;
+    const clear = document.createElement("button");
+    clear.textContent = L("Clear target", "取消挑战");
+    clear.onclick = reset;
+    goal.replaceChildren(
+      L("Target: ", "挑战目标：") +
+        seconds(target.ms) +
+        " s · ±" +
+        errorMs(target.ms) +
+        " ms · ",
+      clear,
+    );
+  }
+  function reset() {
+    history.replaceState(null, "", location.pathname + location.search);
+    load();
+  }
+  for (const b of choices)
+    b.onclick = () => {
+      if (target && mode !== b.dataset.ten) reset();
+      choose(b.dataset.ten);
+    };
+  load();
+  window.addEventListener("hashchange", load);
+  $("#ten").onclick = play;
+  $("#ten").disabled = false;
+
+  function play() {
+    const kind = mode,
+      rival = target;
+    metric("setup");
+    box(`<strong>${names[kind]} · 10.000 s</strong>
+    <button id="ten-pad"><b aria-hidden="true">0.000</b><span>${L("Start", "开始")}</span></button>
+    <p>${L("Tap the pad or press Space to start and stop.", "点按上方区域或按空格键开始和停表。")}</p>`);
+    const pad = $("#ten-pad"),
+      digits = pad.querySelector("b"),
+      label = pad.querySelector("span");
+    let start = null,
+      frame;
+    const active = () => pad.isConnected && $("#panel").open;
+    const observer = new MutationObserver(() => {
+      if (!active()) cleanup();
+    });
+    observer.observe($("#panel"), { childList: true });
+    function cleanup() {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("blur", interrupt);
+      document.removeEventListener("visibilitychange", visibility);
+      observer.disconnect();
+    }
+    function interrupt() {
+      cleanup();
+      if (!active()) return;
+      box(
+        `<h2>${L("Attempt interrupted", "本局已中断")}</h2><p>${L("Stay on this screen and stop within 30 seconds.", "请留在此页面并在 30 秒内停表。")}</p>${btn("ten-retry", L("Retry", "重新开始"))}`,
+      );
+      $("#ten-retry").onclick = play;
+    }
+    function visibility() {
+      if (document.hidden) interrupt();
+    }
+    window.addEventListener("blur", interrupt);
+    document.addEventListener("visibilitychange", visibility);
+    function tick() {
+      if (!active()) return cleanup();
+      const elapsed = performance.now() - start;
+      if (document.hidden || elapsed > 30000) return interrupt();
+      if (kind === "visible")
+        digits.textContent = seconds(Math.floor(Math.max(0, elapsed)));
+      frame = requestAnimationFrame(tick);
+    }
+    function press(e) {
+      if (!active()) return;
+      if (document.hidden) return interrupt();
+      if (start === null) {
+        start = e.timeStamp;
+        metric("start");
+        pad.classList.add("running");
+        label.textContent = L("Stop", "停表");
+        if (kind === "blind") digits.textContent = "?.???";
+        tick();
+        return;
+      }
+      // Use the actual input timestamps, never the last painted frame.
+      const elapsed = e.timeStamp - start;
+      if (elapsed < 0 || elapsed > 30000) return interrupt();
+      cleanup();
+      finish(Math.round(elapsed), kind, rival);
+    }
+    pad.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.preventDefault();
+      pad.focus({ preventScroll: true });
+      press(e);
+    };
+    pad.onkeydown = (e) => {
+      if (!["Space", "Enter"].includes(e.code)) return;
+      e.preventDefault();
+      if (!e.repeat) press(e);
+    };
+    pad.onclick = (e) => {
+      if (e.detail === 0) press(e);
+    };
+    pad.oncontextmenu = (e) => e.preventDefault();
+    pad.focus({ preventScroll: true });
+  }
+  function finish(ms, kind, rival) {
+    metric("complete");
+    const miss = errorMs(ms);
+    data.ten ??= {};
+    data.ten[kind] = Math.min(data.ten[kind] ?? Infinity, miss);
+    save();
+    choose(mode);
+    const delta = rival ? errorMs(rival.ms) - miss : 0;
+    const diff =
+      delta === 0
+        ? L("Draw", "平局")
+        : (delta > 0 ? L("Closer by ", "领先 ") : L("Behind by ", "落后 ")) +
+          Math.abs(delta) +
+          " ms";
+    const result =
+      ms === 10000
+        ? L("Exactly on target!", "正中目标！")
+        : (ms < 10000 ? L("Early by ", "提前 ") : L("Late by ", "晚了 ")) +
+          miss +
+          " ms";
+    const link =
+      location.origin + location.pathname + "#ten/" + kind + "/" + ms;
+    box(`<small>${names[kind]} · 10.000 s</small><h2 id="ten-result">${seconds(ms)} s</h2>
+      <strong id="ten-error">${result}</strong>
+      ${rival ? `<p id="ten-compare">${diff}</p>` : ""}
+      <p>${L("Best error here", "本机最小误差")} · ${data.ten[kind]} ms</p>
+      ${btn("ten-retry", L("Play again", "再来一次"))}
+      ${btn("ten-share", L("Challenge friends", "挑战好友"), "")}
+      <p><output id="ten-link"></output></p>`);
+    const out = $("#ten-link");
+    $("#ten-retry").onclick = () => {
+      metric("rematch");
+      play();
+    };
+    $("#ten-share").onclick = () =>
+      share(
+        link,
+        names[kind] +
+          " · " +
+          seconds(ms) +
+          " s · " +
+          L("Can you get closer to 10 seconds?", "你能更接近 10 秒吗？"),
+        out,
+        true,
+      );
+    import("./score-card.js")
+      .then(({ offerCard }) =>
+        offerCard(out, link, L, {
+          title: L("10 second challenge", "10 秒挑战"),
+          score: seconds(ms) + " s",
+          detail: names[kind] + " / " + result,
+          prompt: L("Aim for 10.000 s", "目标 10.000 秒"),
+          file: "ten",
+        }),
+      )
+      .catch(() => {});
+  }
+}

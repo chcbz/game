@@ -17,6 +17,7 @@ const source = () => {
   if (location.hash === "#widget") return "widget";
   if (
     location.hash.startsWith("#v1/") ||
+    location.hash.startsWith("#ten/") ||
     location.hash.startsWith("#rt5/") ||
     location.hash.startsWith("#cps/")
   )

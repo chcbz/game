@@ -817,28 +817,34 @@ dialog.playing {
   opacity: 0.6;
   cursor: default;
 }
+#ten-mode,
 #cps-duration {
   display: flex;
   gap: 8px;
   margin-top: 16px;
 }
+#ten-mode button,
 #cps-duration button {
   padding: 7px 14px;
   border: var(--line);
   border-radius: 14px;
   background: white;
 }
+#ten-mode [aria-pressed="true"],
 #cps-duration [aria-pressed="true"] {
   background: var(--sun);
   box-shadow: 2px 2px var(--ink);
 }
+#ten-goal,
 #cps-goal {
   margin-top: 14px;
   font-size: 16px;
 }
+#ten-goal button,
 #cps-goal button {
   text-decoration: underline;
 }
+#ten-pad,
 #cps-pad {
   width: 100%;
   display: grid;
@@ -977,4 +983,17 @@ dialog.playing {
   .find-box {
     padding: 16px;
   }
+}
+#ten-pad b {
+  font: 900 clamp(37px, 11vw, 78px) monospace;
+}
+#ten-pad span {
+  font-size: 22px;
+}
+#ten-pad.running {
+  background: #a1e0c3;
+}
+#ten-best:not(:empty) {
+  display: block;
+  margin-top: 12px;
 }

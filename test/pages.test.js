@@ -34,7 +34,7 @@ test("embed is standalone, unindexed, and linked from both language editions", (
 });
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
   const pages = JSON.parse(read("/offline.json"));
-  assert.equal(Object.keys(pages).length, 45);
+  assert.equal(Object.keys(pages).length, 47);
   for (const [path, html] of Object.entries(pages)) {
     assert.equal(html, read(path + "index.html"));
     if (path !== "/classic/")
@@ -64,7 +64,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
   const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
     (x) => new URL(x[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 44);
+  assert.equal(new Set(paths).size, 46);
   const titles = new Set(),
     covers = new Set();
   for (const p of paths) {
@@ -111,8 +111,8 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         ),
       );
   }
-  assert.equal(titles.size, 44);
-  assert.equal(covers.size, 44);
+  assert.equal(titles.size, 46);
+  assert.equal(covers.size, 46);
 });
 test("each preset is reproducible, playable and has a distinct game set", () => {
   const ids = games.map(([id]) => id);
@@ -139,6 +139,7 @@ test("hero priority and module hints match the active tool only", () => {
     ].map((m) => m[1]);
     const expected = ["counts", "engine", "catalog"];
     if (path.endsWith("/reaction-time-test/")) expected.push("reaction");
+    if (path.endsWith("/10-second-challenge/")) expected.push("ten");
     if (path.endsWith("/cps-test/")) expected.push("cps");
     assert.deepEqual(preloads, expected, path);
   }

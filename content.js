@@ -1,6 +1,29 @@
 // A collection is a playable preset. Keep its ID and game order stable for shared links.
 export const collections = [
   {
+    slug: "10-second-challenge",
+    ids: "clock beat",
+    modes: ["duel"],
+    name: ["Visible or blind timer", "看表或盲计时"],
+    title: ["10 Second Stopwatch Challenge", "10 秒挑战 · 停表游戏"],
+    intro: [
+      "Can you stop the timer at exactly 10 seconds? Play with the stopwatch visible or hide it and count in your head. See how many milliseconds early or late you were.",
+      "能把秒表停在 10.000 秒吗？看着数字按停，或隐藏秒表，靠心里默数。每局都能看到提前或晚了多少毫秒。",
+    ],
+    how: [
+      "Choose visible or blind, then open the stopwatch. Tap Start and tap the same pad again to stop, or press and release Space twice. The clock starts from your first press, not when the page loads. Switching tabs interrupts the attempt.",
+      "选择看表或盲计时，打开秒表。点一次开始，再点同一区域停表；也可以按两次空格键，每次按完松开。从第一次按下开始计时，切换标签页会中断本局。",
+    ],
+    tip: [
+      "Try three visible runs before hiding the digits. If you keep stopping at 10.140, try pressing when the screen shows 9.860. In blind mode, count ten even beats instead. Display refresh and input delays vary, so compare attempts on the same device.",
+      "先看表试三局。如果每次都停在 10.140 秒左右，下一次可以在显示 9.860 秒时就按下。盲计时则试着默数十个等长的拍子。屏幕刷新与输入都有延迟，用同一设备对比更有参考价值。",
+    ],
+    challenge: [
+      "9.970 and 10.030 both miss by 30 ms. Share a link or score card to challenge a friend in the same mode. The smaller absolute error wins. Targets are editable, not verified records. For a shared screen, try Blind Timer and Beat Drop below.",
+      "9.970 秒和 10.030 秒都差 30 毫秒，算平局。发送挑战链接或成绩卡，好友用相同模式比拼，绝对误差小的赢。目标可以编辑，不是认证纪录。想同屏比试？下方还有盲计时和节奏对决。",
+    ],
+  },
+  {
     slug: "cps-test",
     ids: "tug dash",
     modes: ["duel"],

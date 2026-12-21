@@ -7,7 +7,11 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
   });
   const empty = finder.querySelector("#no-match");
   const normalize = (s) =>
-    s.normalize("NFKC").toLowerCase().replace(/[–-]/g, " ");
+    s
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[–-]/g, " ")
+      .replace(/(\d)\s+秒/g, "$1秒");
   const entries = [];
   const add = (url, title, terms, icon, id) => {
     const link = document.createElement("a");
