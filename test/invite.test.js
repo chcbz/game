@@ -83,3 +83,26 @@ test("Portable daily cards and bounded five-second pace links work in either lan
       assert.equal(parseInvite(prefix + path, routes, false), null);
   }
 });
+
+test("scored daily links only allow calendar dates, daily routes and final scores", () => {
+  const page = site + "daily-challenge/";
+  const path = "#v1/daily/2/20240229/";
+  for (const result of ["2-0", "2-1", "1-2", "0-2"]) {
+    const item = parseInvite(page + path + result, routes, false);
+    assert.equal(item.seed, 20240229);
+    assert.deepEqual(item.target, result.split("-").map(Number));
+    assert.equal(item.deck.length, 12);
+  }
+  for (const value of [
+    site + path + "2-1",
+    page + path + "1-1",
+    page + path + "2-2",
+    page + path + "3-2",
+    page + path + "2-1/0",
+    page + path + "2-1?more",
+    page + "#v1/daily/2/20250229/2-1",
+    page + "#v1/daily/2/20241301/2-1",
+    page + "#v1/duel/2/20240229/2-1",
+  ])
+    assert.equal(parseInvite(value, routes, true), null, value);
+});

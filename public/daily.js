@@ -1,4 +1,4 @@
-import { dailyStreak, round } from "./engine.js";
+import { dailyStreak, readDailyTarget, round } from "./engine.js";
 
 import { games } from "./catalog.js";
 
@@ -32,7 +32,7 @@ export function week(today) {
   });
 }
 
-export function mountWeek({ $, data, L, day, title, start }) {
+export function mountWeek({ $, data, L, day, title, start, share, dailyPage }) {
   let timer;
   const host = $("#week");
   const copy = $("#copy-rss");
@@ -104,6 +104,35 @@ export function mountWeek({ $, data, L, day, title, start }) {
         " days · Best score by date (you : CPU)",
         " 天 · 单日最佳比分（你 : 电脑）",
       );
+    const best = data.dailyScores?.[today];
+    const send = $("#send-best");
+    const hash =
+      "#v1/daily/2/" +
+      dates[0].seed +
+      "/" +
+      (Array.isArray(best) ? best.join("-") : "");
+    const result = readDailyTarget(hash);
+    if (send.dataset.hash !== hash) $("#best-link").textContent = "";
+    send.dataset.hash = hash;
+    send.hidden = !result;
+    if (result) {
+      const score = result.target.join(":");
+      send.textContent =
+        L("Challenge a friend · Today’s best ", "用今日最佳比分挑战好友 · ") +
+        score;
+      send.onclick = () => {
+        if (today !== day()) return render();
+        share(
+          dailyPage + hash,
+          L("My best vs CPU ", "我对电脑的最佳比分 ") +
+            score +
+            " · Hugh Games · " +
+            today,
+          $("#best-link"),
+          true,
+        );
+      };
+    }
     host.replaceChildren(
       ...dates.map(({ iso, seed, opening }, index) => {
         const button = document.createElement("button");

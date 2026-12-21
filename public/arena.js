@@ -16,6 +16,8 @@ import {
   beatAt,
   signalTime,
   recordDaily,
+  readDailyTarget,
+  compareDaily,
   dailyStreak,
 } from "./engine.js";
 const $ = (s) => document.querySelector(s),
@@ -187,7 +189,16 @@ if ($("#invite-today"))
 let refreshWeek;
 if ($("#week"))
   import("./daily.js").then(({ mountWeek }) => {
-    refreshWeek = mountWeek({ $, data, L, day, title, start });
+    refreshWeek = mountWeek({
+      $,
+      data,
+      L,
+      day,
+      title,
+      start,
+      share,
+      dailyPage,
+    });
   });
 $("#stats").onclick = () => {
   const streak = dailyStreak(data.days, day());
@@ -392,11 +403,36 @@ const currentRound = () =>
 function startPull(bins) {
   start("solo", 2, 0, { fixed: "tug", pull: bins });
 }
+function targetLabel(target) {
+  return L("Friend vs CPU · ", "好友对电脑 · ") + target.join(":");
+}
+function dailyComparison(match) {
+  if (match.mode !== "daily" || match.champ == null || !match.started)
+    return "";
+  const target = match.preset?.target;
+  const streak = match.seed === dailySeed() ? dailyStreak(data.days, day()) : 0;
+  const summary = streak
+    ? `<p>${L("Daily streak: ", "连续挑战：")}${streak}${L(streak === 1 ? " day" : " days", " 天")}</p>`
+    : "";
+  if (!target) return summary;
+  const diff = compareDaily(match.score, target);
+  const verdict =
+    diff === 0
+      ? L("Same score!", "与好友打平！")
+      : diff > 0
+        ? L("You beat the target!", "超过好友！")
+        : L("Friend leads", "好友领先");
+  return (
+    `<div id="daily-comparison"><strong>${verdict}</strong><br>${targetLabel(target)}<br>${L("You vs CPU · ", "你对电脑 · ")}${match.score.join(":")}</div>` +
+    summary
+  );
+}
 function ready() {
   r = currentRound();
   const g = games.find((g) => g[0] === r.id);
   const waiting = m.queue.slice(2).concat(m.waiting);
   box(`<small>${modeName(m.mode)}${m.mode === "daily" ? " · #" + m.seed + (m.seed !== dailySeed() ? L(" · Practice", " · 练习") : "") : ""} / ${L("Round", "回合")} ${m.turn + 1}</small>
+ ${m.preset?.target ? `<p>${targetLabel(m.preset.target)}</p>` : ""}
  <h2>${g[1]} ${title(r.id)}</h2><p>${g[zh ? 5 : 4]}</p>
  ${m.mode === "relay" ? "<strong>" + L("Wins needed: ", "夺冠所需胜场：") + Math.max(3, m.score.length - 1) + "</strong>" : ""}
  <div class="pair">${m.queue
@@ -753,6 +789,7 @@ function finish() {
   box(`<small>${title(r.id)} · ${r.id === "clock" ? L("Timing error", "时间误差") : L("Round", "本局")} ${reaction ? m.turn : detail.join(" : ")} ${r.id === "echo" ? " / " + r.count : ""}</small>
  <h2>${heading}</h2>
  ${reaction ? `<div class="pair reaction-times">${times.map((t) => `<b>${t}</b>`).join("")}</div><strong id="reaction-gap">${gap}</strong>` : ""}
+ ${dailyComparison(m)}
  ${over && !m.started ? `<p>${L("No player input — match not counted in stats.", "没有玩家操作，本场不计入战绩。")}</p>` : ""}
  ${record ? `<strong>★ ${L("New device best", "刷新本机纪录")} · ${bestLabel(r.id)}</strong>` : ""}
  <div class="stand">${m.score.map((s, i) => `<span>${player(i)} · <b>${s}</b></span>`).join("")}</div>
@@ -795,7 +832,14 @@ function finish() {
     }
   }
   const isDaily = m.mode === "daily";
-  const link =
+  if (isDaily && m.seed !== dailySeed()) {
+    $("#next").insertAdjacentHTML(
+      "afterend",
+      btn("return-today", L("Play today", "挑战今天"), ""),
+    );
+    $("#return-today").onclick = () => setup("daily");
+  }
+  const plainLink =
     (m.preset?.page ?? (isDaily ? dailyPage : publicPage)) +
     "#v1/" +
     m.mode +
@@ -803,6 +847,7 @@ function finish() {
     m.score.length +
     "/" +
     m.seed;
+  let link = plainLink;
   const name = isDaily
     ? modeName("daily") + " #" + m.seed
     : (m.preset?.name ?? (fixed ? title(fixed) : $("h1").textContent));
@@ -825,6 +870,30 @@ function finish() {
   const prompt = L("Scan to replay this match", "扫码挑战同一场");
   code.setAttribute("aria-label", prompt);
   const output = $("#share-result");
+  const scoreLink = plainLink + "/" + m.score.join("-");
+  let draw;
+  if (
+    isDaily &&
+    m.started &&
+    plainLink.includes("/daily-challenge/#v1/") &&
+    readDailyTarget(new URL(scoreLink).hash)
+  ) {
+    const label = document.createElement("label");
+    label.id = "daily-include";
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    label.append(
+      toggle,
+      L("Include my score in link & QR · ", "链接和二维码带上我的比分 · ") +
+        m.score.join(":"),
+    );
+    $("#share").before(label);
+    toggle.onchange = () => {
+      link = toggle.checked ? scoreLink : plainLink;
+      output.textContent = "";
+      draw?.(code, link);
+    };
+  }
   const poster = $("#poster");
   poster.disabled = true;
   const replay =
@@ -840,6 +909,7 @@ function finish() {
       : null;
   import("./qr-code.js")
     .then(({ drawCode }) => {
+      draw = drawCode;
       drawCode(code, link);
       output.after(code, prompt);
       if (replay)
@@ -925,24 +995,36 @@ if (!portable && fixed === "tug") {
   window.addEventListener("hashchange", openPull);
   openPull();
 }
-const invite = location.hash.match(
-  /^#v1\/(duel|solo|daily|relay|cup)\/([2-8])\/(\d{1,10})$/,
-);
-if (invite) {
-  const [, mode, n, seed] = invite;
-  if (
-    (["cup", "relay"].includes(mode) ? +n >= 3 : +n === 2) &&
-    +seed <= 4294967295 &&
-    document.querySelector(`[data-mode="${mode}"]`)
-  ) {
-    $("#language").href += location.hash;
-    const practice = mode === "daily" && +seed !== dailySeed();
-    box(
-      `<h2>${mode === "daily" ? (practice ? L("Daily practice", "每日挑战练习") : L("Today’s challenge", "今日挑战")) : L("Challenge", "好友挑战")}</h2><p>${modeName(mode)} · ${fixed ? title(fixed) : "#" + seed}</p>${practice ? "<p>" + L("Practice only. This won’t change your streak.", "本场仅供练习，不影响连续挑战记录。") + "</p>" : ""}${btn("join", L("Play this match", "挑战同一场"))}`,
-    );
-    $("#join").onclick = () => start(mode, +n, +seed);
+function openMatchInvite() {
+  if (panel.open) return;
+  const dailyTarget = $("#week") && readDailyTarget(location.hash);
+  const invite = location.hash.match(
+    /^#v1\/(duel|solo|daily|relay|cup)\/([2-8])\/(\d{1,10})$/,
+  );
+  if (invite || dailyTarget) {
+    const [, mode, n, seed] = invite || [
+      location.hash,
+      "daily",
+      "2",
+      dailyTarget.seed,
+    ];
+    if (
+      (["cup", "relay"].includes(mode) ? +n >= 3 : +n === 2) &&
+      +seed <= 4294967295 &&
+      document.querySelector(`[data-mode="${mode}"]`)
+    ) {
+      $("#language").hash = location.hash;
+      const practice = mode === "daily" && +seed !== dailySeed();
+      box(
+        `<h2>${mode === "daily" ? (practice ? L("Daily practice", "每日挑战练习") : L("Today’s challenge", "今日挑战")) : L("Challenge", "好友挑战")}</h2><p>${modeName(mode)} · ${fixed ? title(fixed) : "#" + seed}</p>${dailyTarget ? `<div id="daily-target"><strong>${targetLabel(dailyTarget.target)}</strong><p>${L("Play the same CPU. The higher point difference wins, even if you both lose. Unverified score.", "挑战相同的电脑对手，按净胜局比较。双方都输时，少输者胜。比分未经验证。")}</p></div>` : ""}${practice ? "<p>" + L("Practice only. This won’t change your streak.", "本场仅供练习，不影响连续挑战记录。") + "</p>" : ""}${btn("join", L("Play this match", "挑战同一场"))}`,
+      );
+      $("#join").onclick = () =>
+        start(mode, +n, +seed, dailyTarget || undefined);
+    }
   }
 }
+openMatchInvite();
+if ($("#week")) window.addEventListener("hashchange", openMatchInvite);
 if (!portable && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 if ($("#saved")) {

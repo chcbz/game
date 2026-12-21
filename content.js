@@ -7,8 +7,8 @@ export const collections = [
     name: ["Daily challenge / Solo vs CPU", "每日挑战 / 人机对战"],
     title: ["Daily Mini Games", "每日挑战小游戏"],
     intro: [
-      "Play today’s free mini-game challenge against the CPU. Win two rounds first. Everyone gets the same starting lineup, with six past days to replay.",
-      "每天一组小游戏，和电脑比拼，先赢两局获胜。所有人开局顺序相同，还能重玩前六天的挑战。",
+      "Play free daily mini games against the CPU. Win two rounds, send a score challenge to a friend on another phone or replay the last six days.",
+      "每天一组免费小游戏，和电脑比拼，先赢两局获胜。把比分发给好友，用不同手机挑战同一组游戏，还能重玩前六天的挑战。",
     ],
     how: [
       "Tap the orange side or press its key (A by default). The CPU plays purple. The first three games above are the opening order, not a checklist: a 2–0 win ends the match early, and ties can take you beyond three rounds.",
@@ -17,6 +17,10 @@ export const collections = [
     tip: [
       "A new challenge starts at midnight UTC. Finish today’s match before the reset with at least one valid input to keep your streak, even if you lose. A win counts once per day. Replays are for practice and cannot fill missed days. Records stay in this browser.",
       "每天 UTC 零点（北京时间早上 8 点）更新。更新前完成当天比赛且有有效操作，输赢都算连续挑战；每日获胜天数最多加一。历史回放只供练习，不能补签。记录只保存在当前浏览器。",
+    ],
+    challenge: [
+      "Want to play daily games with friends on different phones? Finish a match and check “Include my score” before sharing the link or QR code. Your friend plays the same games against the same CPU, not live against you. Compare player vs CPU scores: 2:0 beats 2:1, then 1:2, then 0:2. Ties stay tied. Scores in links are editable, not verified.",
+      "两个人用不同手机，怎么玩同一场每日挑战？完赛后勾选「链接和二维码带上我的比分」，再发给好友。双方分别挑战相同的电脑对手，不用同时在线。按玩家对电脑的净胜局比较，2:0 优于 2:1，其次是 1:2、0:2，同分算平手。链接中的比分可修改，不是认证战绩。",
     ],
   },
   {

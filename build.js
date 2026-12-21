@@ -512,7 +512,7 @@ for (const zh of [false, true]) {
  }
  ${
    daily
-     ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div><div class="rss"><a id="feed" href="${origin + path}daily.rss">${L("Daily challenge RSS", "每日挑战 RSS 订阅")}</a><button hidden id="copy-rss">${L("Copy feed URL", "复制订阅地址")}</button><output id="rss-status"></output></div></section>
+     ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><button class="btn" hidden id="send-best"></button><output id="best-link"></output><div id="week"></div><div class="rss"><a id="feed" href="${origin + path}daily.rss">${L("Daily challenge RSS", "每日挑战 RSS 订阅")}</a><button hidden id="copy-rss">${L("Copy feed URL", "复制订阅地址")}</button><output id="rss-status"></output></div></section>
  <section class="info"><h2>${L("Warm up for today’s opening games", "今日开局热身")}</h2><ol id="warmup"></ol></section>
  ${cardKit(origin + path, L)}`
      : ""

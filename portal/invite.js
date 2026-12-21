@@ -1,3 +1,4 @@
+import { readDailyTarget } from "../public/engine.js";
 import { readPull, total } from "../public/pull.js";
 // Project only the public game presets into the offline file. Never navigate
 // to the pasted text, load a remote page or evaluate a player-supplied route.
@@ -41,9 +42,17 @@ export function parseInvite(text, routes, zh) {
       name: route.titles[zh ? 1 : 0],
       page: "https://game.chcbz.net/" + lang + path,
     };
+    const daily = readDailyTarget(hash);
     if (path === "play/tug/") {
       const pull = readPull(hash);
       if (pull) return { ...common, mode: "solo", seed: 0, fixed: "tug", pull };
+    } else if (daily) {
+      return {
+        ...common,
+        mode: "daily",
+        deck: route.deck,
+        ...daily,
+      };
     } else if (hash === "#today") {
       // Re-evaluate on confirmation, even if the paste happened before midnight.
       const seed = Number(
@@ -111,6 +120,9 @@ export function installImport(routes, zh, modes, start) {
               ? [item.n + L(" players", " 人")]
               : []),
             "#" + item.seed,
+            ...(item.target
+              ? [L("Friend vs CPU ", "好友对电脑 ") + item.target.join(":")]
+              : []),
           ].join(" · ")
         : input.value.trim()
           ? L(

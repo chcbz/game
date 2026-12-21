@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { week } from "../public/daily.js";
-import { dailyStreak, recordDaily, round } from "../public/engine.js";
+import {
+  compareDaily,
+  dailyStreak,
+  recordDaily,
+  round,
+} from "../public/engine.js";
 import { games } from "../public/catalog.js";
 import { collections } from "../content.js";
 
@@ -54,4 +59,16 @@ test("practice, idle or unfinished games cannot backfill a day; wins counted onc
   assert.deepEqual(state.dailyScores[today], [2, 0]);
   assert.equal(dailyStreak(["2026-12-31", today], "2027-01-02"), 2);
   assert.equal(dailyStreak(state.days, "2027-01-03"), 0);
+});
+
+test("daily comparison ranks narrow losses ahead of shutouts and keeps ties", () => {
+  const scores = [
+    [0, 2],
+    [1, 2],
+    [2, 1],
+    [2, 0],
+  ];
+  for (const [i, score] of scores.entries())
+    for (const [j, target] of scores.entries())
+      assert.equal(compareDaily(score, target), Math.sign(i - j));
 });

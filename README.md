@@ -42,6 +42,10 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
+**[Try a 2:1 daily target](https://game.chcbz.net/daily-challenge/#v1/daily/2/20240229/2-1) · [挑战 2:1](https://game.chcbz.net/zh/daily-challenge/#v1/daily/2/20240229/2-1)** — Replay the same leap-day lineup against the CPU and compare scores. Practice only; no account needed.
+
+每日挑战完赛后可勾选「链接和二维码带上我的比分」，或在近 7 天区域分享今日最佳。只有主动选择时，挑战地址才附加最终比分，例如 `/2-1`。链接可编辑，不作为认证战绩，也不会替好友写入成绩。已发布的 Pocket v3 请去掉末尾的比分再导入原始比赛。
+
 ### Random game picker · 双人游戏转盘
 
 [Try the same draw](https://game.chcbz.net/random-game-picker/#spin/4095/513/1) · [重玩同一轮抽签](https://game.chcbz.net/zh/random-game-picker/#spin/4095/513/1)
@@ -183,7 +187,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 静态聚会游戏，Node 22 构建，无业务服务器、数据库、账号、广告或第三方统计。浏览器直接运行 ES 模块。每人用一个键（A/L）或一个触屏区域。双人、单人、每日挑战先得两分，守擂累计赢 max(3, 人数 − 1) 场，锦标赛首轮轮空后单败淘汰。平局加赛。局中可暂停并重开当前局。三至八人模式使用玩家编号，轮流使用同一设备。
 
 - public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
-- 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
+- 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，默认链接不含玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
 - HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
 - build.js 生成 48 个游戏页面、2 个转盘页、2 个嵌入工具页和 2 个独立视频播放页（见 [视频站点地图](https://game.chcbz.net/video-sitemap.xml)）、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
 - 站点预览图来自已有站点插画和标题。更改标题时先 npm run build，再用配置了 PLAYWRIGHT_PATH 的 node covers.cjs 重新截图并提交 public/covers，最后重新构建。预览图不预加载到离线缓存。

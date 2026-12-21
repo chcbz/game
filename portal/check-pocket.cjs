@@ -94,6 +94,15 @@ const name = path.join(tmp, "离线游戏 #1.html");
     );
     await page.click(".exit");
     await page.click("#import-match summary");
+    await page.fill(
+      "#invite-text",
+      "https://game.chcbz.net/zh/daily-challenge/#v1/daily/2/20240229/2-1",
+    );
+    assert.match(await page.innerText("#invite-preview"), /Friend vs CPU 2:1/);
+    await page.click("#import-play");
+    assert.match(await page.innerText(".room"), /Friend vs CPU · 2:1/);
+    await page.click(".exit");
+    await page.click("#import-match summary");
     const cup = "https://game.chcbz.net/zh/party-games/#v1/cup/5/513";
     await page.fill("#invite-text", "Hugh Games · 挑战好友\n" + cup);
     assert.match(await page.innerText("#invite-preview"), /5 players.*513/);

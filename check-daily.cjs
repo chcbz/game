@@ -71,10 +71,12 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       }
       throw Error("Unfinished match");
     };
+    assert.equal(await p.isVisible("#send-best"), false);
     await p.click('[data-date="2028-02-29"]');
     assert.match(await p.locator(".room small").innerText(), /20280229.*练习/);
     await match();
     assert.deepEqual((await read()).days, []);
+    assert.ok(await p.isVisible("#return-today"));
     await p.click("#next");
     assert.match(await p.locator(".room small").innerText(), /20280229/);
     await p.click(".exit");
@@ -91,7 +93,29 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "https://game.chcbz.net" + path + "#v1/daily/2/20280301",
     );
     assert.ok(shared.text.includes(score.join(":")));
+    assert.match(await p.innerText(".room"), /连续挑战：1 天/);
+    const checkbox = p.locator("#daily-include input");
+    assert.equal(await checkbox.isChecked(), false);
+    const scored = shared.url + "/" + score.join("-");
+    const checkQR = async (url) => {
+      if (!process.env.VERIFY_QR) return;
+      const bytes = await p
+        .locator("#challenge-code")
+        .evaluate((c) => c.toDataURL().split(",")[1]);
+      const png = require("pngjs").PNG.sync.read(Buffer.from(bytes, "base64"));
+      assert.equal(require("jsqr")(png.data, png.width, png.height).data, url);
+    };
+    await checkQR(shared.url);
+    await checkbox.check();
+    await checkQR(scored);
+    await p.click("#share");
+    assert.equal(await p.evaluate(() => window.shared.url), scored);
+    await checkbox.uncheck();
+    await checkQR(shared.url);
     await p.click(".exit");
+    await p.evaluate(() => (window.shared = null));
+    await p.click("#send-best");
+    assert.equal(await p.evaluate(() => window.shared.url), scored);
     assert.match(await p.locator("#daily-progress").innerText(), /1 天/);
     assert.equal(
       await p.locator("#week b").first().innerText(),
@@ -107,6 +131,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.locator("#warmup a").first().textContent(),
       await p.locator("#week span").first().textContent(),
     );
+    assert.equal(await p.isVisible("#send-best"), false);
     await ctx.setOffline(true);
     await p.goto(base + "/daily-challenge/#v1/daily/2/20280301");
     assert.match(await p.innerText(".room"), /Practice only/);
@@ -121,9 +146,47 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.locator("#week b").nth(1).innerText(),
       score.join(" : "),
     );
+    await p.goto(base + "/zh/");
+    const fragment = new URL(scored).hash;
+    await p.goto(base + path + fragment);
+    await p.waitForSelector("#daily-target");
+    assert.ok((await p.innerText("#daily-target")).includes(score.join(":")));
+    assert.equal(
+      await p.locator("#language").getAttribute("href"),
+      base + "/daily-challenge/" + fragment,
+    );
+    await p.click(".exit");
+    await p.click("#language");
+    await p.waitForSelector("#daily-target");
+    assert.match(await p.innerText(".room"), /Practice only/);
+    await p.click("#join");
+    assert.ok((await p.innerText(".room")).includes(score.join(":")));
+    await match();
+    const text = await p.innerText("#daily-comparison");
+    assert.ok(text.includes("Friend vs CPU · " + score.join(":")), text);
+    assert.ok(text.includes("You vs CPU"), text);
+    assert.ok(
+      await p.evaluate(
+        () =>
+          document.querySelector("#panel").scrollWidth <=
+          document.querySelector("#panel").clientWidth,
+      ),
+    );
+    await p.click("#next");
+    assert.ok((await p.innerText(".room")).includes(score.join(":")));
+    assert.deepEqual((await read()).days, ["2028-03-01"]);
+    await p.goto(base + "/");
+    await p.goto(base + path + "#v1/daily/2/20280301/2-2");
+    assert.equal(await p.isVisible("#join"), false);
+    await p.goto(base + path + "#v1/daily/2/20280301/2-1");
+    await p.click("#join");
+    await match();
+    await p.click("#return-today");
+    assert.match(await p.innerText(".room small"), /20280302/);
+    assert.ok(!(await p.innerText(".room")).includes("好友对电脑"));
     assert.deepEqual(errors, []);
     console.log(
-      "Daily calendar: same opening, leap-day replay, no backfill, scoring, sharing, UTC rollover, 320px and offline handoff passed",
+      "Daily calendar: same opening, leap-day replay, no backfill, scoring, QR opt-in, best score, friend comparison, UTC rollover, 320px and offline handoff passed",
     );
   } finally {
     await b.close();

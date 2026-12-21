@@ -291,3 +291,23 @@ export function recordDaily(data, match, today) {
   for (const old of Object.keys(results).sort().slice(0, -7))
     delete results[old];
 }
+
+// Optional score suffix for the fixed UTC daily deck. Only terminal scores
+// are meaningful. This is a friendly target, never a verified result.
+export function readDailyTarget(hash) {
+  const parts = /^#v1\/daily\/2\/(20\d{6})\/(2-[01]|[01]-2)$/.exec(hash);
+  if (!parts) return null;
+  const [, date, score] = parts;
+  const iso = date.slice(0, 4) + "-" + date.slice(4, 6) + "-" + date.slice(6);
+  const time = Date.parse(iso);
+  if (
+    !Number.isFinite(time) ||
+    new Date(time).toISOString().slice(0, 10) !== iso
+  )
+    return null;
+  return { seed: +date, target: score.split("-").map(Number) };
+}
+
+export function compareDaily(score, target) {
+  return Math.sign(score[0] - score[1] - (target[0] - target[1]));
+}

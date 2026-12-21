@@ -41,10 +41,7 @@ files.set("portal.css", readFileSync("portal/portal.css"));
 // because game modules and the invite parser are siblings in the ZIP.
 files.set(
   "invite.js",
-  readFileSync("portal/invite.js", "utf8").replace(
-    '"../public/pull.js"',
-    '"./pull.js"',
-  ),
+  readFileSync("portal/invite.js", "utf8").replaceAll('"../public/', '"./'),
 );
 files.set(
   "welcome.js",
