@@ -33,3 +33,11 @@ https://game.chcbz.net/zh/visual-memory-test/#card/628
 Try a different trick: turn each row of pictures into a tiny story. Give yourself five seconds, hide the image and search #628 on Hugh Games. Did you remember one more position this time?
 
 https://game.chcbz.net/visual-memory-test/#card/628
+
+## Video · #914
+
+[中文视频](https://game.chcbz.net/memory/zh.mp4) · [English video](https://game.chcbz.net/memory/en.mp4)
+
+不暂停，看五秒，记九格。第一题猜对了吗？不回放，再试试找另外两个图案。在 Hugh Games 首页搜 #914，或看完后打开 https://game.chcbz.net/zh/visual-memory-test/#card/914
+
+Five seconds, nine pictures, no pausing. Did you get the first one? Without rewinding, find two more. Search #914 on Hugh Games or open https://game.chcbz.net/visual-memory-test/#card/914 after watching.

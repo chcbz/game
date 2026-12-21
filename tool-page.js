@@ -11,6 +11,7 @@ export function toolPage({
   asset,
   preload,
   worksheet,
+  video,
   illustration,
   body,
 }) {
@@ -40,6 +41,7 @@ export function toolPage({
   const meta = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    ...(video && {video}),
     name,
     description,
     url,

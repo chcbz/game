@@ -41,6 +41,8 @@ $("solo-mode").onclick = () => {
 function show(next, task, action) {
   clearInterval(interval);
   stage = next;
+  $("memory-video").pause();
+  $("video").hidden = !["ready", "done"].includes(next);
   $("print-set").hidden = !["ready", "done"].includes(next);
   $("print-set").textContent = L("Print set #", "打印当前题组 #") + seed;
   $("sheet-note").textContent = "";
@@ -79,6 +81,18 @@ function show(next, task, action) {
   $("sharing").hidden = $("fresh").hidden = !["done", "ready"].includes(next);
   $("fresh").disabled = false;
   $("poster").hidden = pair;
+  $("clip-actions")?.remove();
+  if (!pair && !$("sharing").hidden) {
+    const host = document.createElement("span");
+    host.id = "clip-actions";
+    host.setAttribute("aria-live", "polite");
+    $("poster").after(host);
+    import("./memory-clip.js")
+      .then(({ offerMemoryClip }) =>
+        offerMemoryClip({ seed, zh, path, L, host }),
+      )
+      .catch(() => host.remove());
+  }
   $("again-pair").hidden = pair || next !== "done";
   $("send").textContent = pair
     ? L("Share 2P set", "分享双人题组")
@@ -97,7 +111,9 @@ function load() {
   $("solo-mode").setAttribute("aria-pressed", String(!pair));
   $("language").href =
     language +
-    (invite || pair || location.hash === "#worksheet" ? location.hash : "");
+    (invite || pair || ["#worksheet", "#video"].includes(location.hash)
+      ? location.hash
+      : "");
   if (invite?.scan) {
     answer();
     $("progress").textContent = L("From card #", "挑战卡 #") + seed;
@@ -371,6 +387,12 @@ window.addEventListener("keydown", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && stage === "study") answer();
 });
+$("video-answer").hidden = false;
+$("video-answer").onclick = () => {
+  $("memory-video").pause();
+  if (location.hash === "#card/914") load();
+  else location.hash = "#card/914";
+};
 $("sample-play").onclick = () => {
   if (location.hash === "#card/513") load();
   else location.hash = "#card/513";

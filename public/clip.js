@@ -73,7 +73,13 @@ function draw(c, elapsed, { L, code, scores, cue, name, gap }) {
   text("game.chcbz.net", 1154, 37);
 }
 
-async function record(info, button, mimeType) {
+export async function record(
+  info,
+  button,
+  mimeType,
+  paintFrame = draw,
+  duration = 6000,
+) {
   const canvas = document.createElement("canvas");
   canvas.width = 720;
   canvas.height = 1280;
@@ -101,13 +107,16 @@ async function record(info, button, mimeType) {
       const hidden = () => {
         if (document.hidden) finish(new Error("Backgrounded"));
       };
-      const limit = setTimeout(() => finish(new Error("Timeout")), 12000);
+      const limit = setTimeout(
+        () => finish(new Error("Timeout")),
+        duration + 6000,
+      );
       const paint = () => {
         try {
           if (!button.isConnected) throw new Error("Closed");
           const t = performance.now() - started;
-          draw(c, t, info);
-          if (t >= 6000) finish();
+          paintFrame(c, t, info);
+          if (t >= duration) finish();
           else frame = requestAnimationFrame(paint);
         } catch (e) {
           finish(e);
@@ -133,17 +142,21 @@ async function record(info, button, mimeType) {
   }
 }
 
-export function offerClip(info, poster) {
-  const { L } = info;
+export function clipType() {
   if (
     !window.MediaRecorder?.isTypeSupported ||
-    !info.code.captureStream ||
+    !HTMLCanvasElement.prototype.captureStream ||
     !CanvasRenderingContext2D.prototype.roundRect
   )
     return;
-  const type = ["video/mp4;codecs=avc1.42001f", "video/webm;codecs=vp8"].find(
-    (t) => MediaRecorder.isTypeSupported(t),
+  return ["video/mp4;codecs=avc1.42001f", "video/webm;codecs=vp8"].find((t) =>
+    MediaRecorder.isTypeSupported(t),
   );
+}
+
+export function offerClip(info, poster) {
+  const { L } = info;
+  const type = clipType();
   if (!type) return;
   const button = document.createElement("button");
   button.className = "btn";

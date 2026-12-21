@@ -13,7 +13,20 @@ export function picturesPage({ origin, base, lang, L }) {
     path: "/print/memory-" + lang.slice(0, 2) + ".pdf",
     name: L("Printable visual memory worksheet with answer key", "看图记忆游戏打印题包（附答案）"),
   };
+  const videoPath = "/memory/" + lang.slice(0,2);
+  const video = {
+    "@type": "VideoObject",
+    name: L("Five-second picture memory video challenge","五秒看图记忆视频挑战"),
+    description: L("Remember nine positions in five seconds. Guess one square before the reveal, then find two more without seeing the board again.", "五秒记住九个位置。揭晓前猜出一格，再凭记忆找两个新图案，不重看原图。"),
+    thumbnailUrl: origin + videoPath + ".jpg",
+    contentUrl: origin + videoPath + ".mp4",
+    uploadDate: "2026-12-21T21:26:00Z",
+    duration: "PT13S",
+    inLanguage: lang,
+    isAccessibleForFree: true,
+  };
   return toolPage({
+    video,
     worksheet,
     illustration,
     origin,
@@ -48,6 +61,11 @@ export function picturesPage({ origin, base, lang, L }) {
 </div></section>
 <details id="score-kit" class="info" hidden><summary>${L("Share your score card and QR","分享成绩卡与二维码")}</summary><div id="card-body"></div></details>
 <noscript>${L("Cover the example above. Which picture was in the middle? Enable JavaScript to play three rounds.", "遮住上面的示例图，中间是什么？开启 JavaScript 可以玩完整三轮。")}</noscript>
+<section class="info" id="video"><video id="memory-video" controls muted playsinline preload="none" width="720" height="1280" poster="${videoPath}.jpg" src="${videoPath}.mp4" aria-label="${video.name}"></video>
+<div><h2>${video.name}</h2><p>${video.description}</p>
+<button class="btn dark" id="video-answer" hidden>${L("Answer two more · #914","继续找两个 · #914")}</button>
+<p><a href="${videoPath}.mp4" download>${L("Download 13s vertical video · MP4", "下载 13 秒竖屏视频 · MP4")} ↓</a></p>
+<p>${L("On another device, scan the last frame or search #914 on Hugh Games. To make your own video, select New puzzle in solo mode, then Make 13s video in a supported browser. Only the puzzle is recorded, not your screen, voice or score.","用另一台设备扫片尾二维码，或在 Hugh Games 首页搜 #914。想自己出题？单人模式下点「换一组」，支持的浏览器可选「生成 13 秒竖屏视频」。只录制题目，不录屏、不采集声音，也不含成绩。")}</p></div></section>
 <section class="info" id="worksheet"><h2>${worksheet.name}</h2>
 <p>${L("Play on paper with a class or family. Print single-sided: show each board on pages 1–3 for five seconds, give each player page 4 and keep page 5 as the answer key. Hide the questions until the board is covered. Score one point per correct position.", "课间和家庭聚会都能玩，不用手机。请单面打印：第 1–3 页图板每张展示 5 秒，第 4 页答题纸每人一份，第 5 页答案由主持人保管。先收起图板，再露出当轮问题，每答对一个位置得 1 分。")}</p>
 <a id="memory-pdf" class="btn" href="${worksheet.path}" download>${L("A4 PDF · Set #513","下载 A4 题包 · #513")} ↓</a>

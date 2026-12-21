@@ -4,6 +4,16 @@ Show **one** card for five seconds. Click it or scan to answer without seeing th
 
 任选一张图，看 5 秒后点图或扫码答题。只有一部手机时，在 [Hugh Games 首页](https://game.chcbz.net/zh/)搜索井号加编号（如 **#513**）。第一轮直接答题，后两轮自动计时看新图，三轮共 9 分。
 
+## 13-second memory video · 竖屏记忆挑战
+
+[Try the video](https://game.chcbz.net/visual-memory-test/#video) · [中文试玩](https://game.chcbz.net/zh/visual-memory-test/#video) · [English MP4](https://game.chcbz.net/memory/en.mp4) · [中文 MP4](https://game.chcbz.net/memory/zh.mp4)
+
+Watch for five seconds, then pick a square in three seconds. After the reveal, scan or search #914 on Hugh Games to locate two other objects. The bonus question is not part of the nine-point score. To make a new clip, select New puzzle in solo mode, then Make 13s video. Keep the tab visible. Save the MP4 or WebM when ready. The browser records only a generated canvas, never the screen, camera or microphone. No automatic publishing.
+
+先看五秒，三秒内猜一格。揭晓后扫码或在 Hugh Games 搜 #914，继续找另外两个图案。视频题不计入网页的九分。单人模式点「换一组」，在支持录制的浏览器中点「生成 13 秒竖屏视频」，保持页面在前台，完成后保存。仅在允许分享二维码和链接的平台使用，发布前请检查平台转码后的二维码。
+
+Production: serve the build on 127.0.0.1:18817, set CLIP_DIR to a writable external directory, and provide Playwright Chromium via PLAYWRIGHT_PATH and FFmpeg via FFMPEG. Run `node media/memory-clip.cjs` to preview, then append `--render`. Use frames -1 as 540×960 JPEG posters, and copy the MP4s to public/memory/{en,zh}.mp4. Rebuild and run `VERIFY_QR=1 node check-memory-clip.cjs` with pngjs and jsqr available. These are silent original animations; no player footage or published scores.
+
 ## Printable classroom game · 课堂打印版
 
 [Free A4 worksheet](https://game.chcbz.net/print/memory-en.pdf) · [中文 A4 打印包](https://game.chcbz.net/print/memory-zh.pdf) · [Make a new set](https://game.chcbz.net/visual-memory-test/#worksheet) · [生成新题](https://game.chcbz.net/zh/visual-memory-test/#worksheet)

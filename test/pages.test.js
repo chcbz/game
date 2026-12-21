@@ -461,3 +461,30 @@ test("homepage shortcuts preserve game links and ItemList order", () => {
     assert.equal(page.split('id="games"').length, 2);
   }
 });
+
+test("memory video previews are opt-in, downloadable and match localized VideoObject metadata", () => {
+  for (const [base, lang] of [
+    ["/", "en"],
+    ["/zh/", "zh"],
+  ]) {
+    const html = read(base + "visual-memory-test/index.html");
+    const { video } = JSON.parse(
+      html.match(/application\/ld\+json">([^<]+)/)[1],
+    );
+    const src = "/memory/" + lang;
+    assert.equal(video.contentUrl, "https://game.chcbz.net" + src + ".mp4");
+    assert.equal(video.thumbnailUrl, "https://game.chcbz.net" + src + ".jpg");
+    assert.equal(video.duration, "PT13S");
+    assert.ok(html.includes('href="' + src + '.mp4" download'));
+    assert.ok(html.includes('poster="' + src + '.jpg" src="' + src + '.mp4"'));
+    assert.match(html, /<video id="memory-video"[^>]*preload="none"/);
+    assert.equal(
+      readFileSync(dir + src + ".mp4")
+        .subarray(4, 8)
+        .toString(),
+      "ftyp",
+    );
+    assert.equal(readFileSync(dir + src + ".jpg").readUInt16BE(0), 0xffd8);
+    assert.ok(!read("/sw.js").includes(src + ".mp4"));
+  }
+});

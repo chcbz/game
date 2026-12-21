@@ -70,6 +70,7 @@ export function watchPage({ origin, base, lang, L, pause }) {
 <a href="${base}10-second-challenge/">${L("Play with a live stopwatch", "改用实时秒表挑战")} ↗</a>
 <a href="${new URL(contentUrl).pathname}" download>${L("Download clip", "下载视频")} · MP4 / 15s ↓</a>
 <p>${L("After your first pause, send your frame difference to a friend. After two turns, the closer result becomes the target. A perfect pause can only be tied.", "暂停一次就能把相差帧数发给朋友。两人都玩过后，取更准的一次作为目标。正中目标时，好友只能追平。")}</p>
+<a href="${base}visual-memory-test/#video">${L("Next video challenge: remember nine pictures in five seconds","下一个视频挑战：五秒记住九个图案")} ↗</a>
 <a id="local" hidden href="${path}">${L("Switch to two players", "切回同屏双人")} ↗</a>
 <details hidden id="privacy"><summary>${L("Anonymous counts", "匿名统计")}</summary>
 <p>${L("Optional site-wide counts of views, plays, finishes and shares by day, language, page, mode and source category. No IDs, IPs, scores or full URLs in counts. Kept for up to five weeks. Browser privacy signals override your choice on this device.", "自愿开启全站统计，按天、语言、页面、玩法和来源类别统计浏览、开局、完赛、分享等操作，最多保留五周。统计不保存标识、IP、成绩或完整网址。本机浏览器隐私设置优先。")}</p>

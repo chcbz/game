@@ -35,18 +35,7 @@ export function makeCard(seed, zh, link) {
       y = 251 + 260 * Math.floor(i / 3);
     box(x, y, 248, 250, 38, ink);
     box(x + 6, y + 6, 236, 230, 33, "#fffaf1");
-    const [, , color, shape, detail] = pictures[id];
-    c.save();
-    c.translate(x + 26, y + 22);
-    c.scale(2.45, 2.45);
-    c.lineJoin = c.lineCap = "round";
-    c.lineWidth = 4.5;
-    c.fillStyle = color;
-    c.strokeStyle = ink;
-    c.fill(new Path2D(shape));
-    c.stroke(new Path2D(shape));
-    c.stroke(new Path2D(detail));
-    c.restore();
+    paintPicture(c, id, x + 26, y + 22, 2.45);
   });
   box(70, 1060, 935, 226, 22, "#ffda58");
   text(zh ? "扫码答题 →" : "Scan to play →", 105, 1157, 68, 580);
@@ -56,4 +45,20 @@ export function makeCard(seed, zh, link) {
   drawCode(qr, link);
   c.drawImage(qr, 728, 1039);
   return canvas;
+}
+
+export function paintPicture(c, id, x, y, scale) {
+  const ink = "#211e2c";
+  const [, , color, shape, detail] = pictures[id];
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  c.lineJoin = c.lineCap = "round";
+  c.lineWidth = 4.5;
+  c.fillStyle = color;
+  c.strokeStyle = ink;
+  c.fill(new Path2D(shape));
+  c.stroke(new Path2D(shape));
+  c.stroke(new Path2D(detail));
+  c.restore();
 }
