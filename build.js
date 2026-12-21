@@ -545,6 +545,9 @@ for (const zh of [false, true]) {
  <a href="${origin + base}party-games/#v1/cup/5/513">${L("Example: 5-player knockout draw · #513", "示例：5 人淘汰赛签表 · #513")} ↗</a>
  <p><a href="${origin + base}play/tug/#pull/9-7-6-5-3">${L("Five-second tapping pace · 30 taps", "五秒拔河节奏 · 30 次")} ↗</a></p>
  <p><a href="${labRelease}" rel="noreferrer">${L("Teaching reaction time? Download the offline sight vs sound lab with worksheets", "课堂反应时间实验：下载含实验单的离线视听对比工具")} ↗</a></p>
+ <h3>${L("Can two people play a rhythm game offline?", "两人能断网玩节奏游戏吗？")}</h3>
+ <p>${L("Yes. The rhythm duet is a separate download, not part of Pocket. Choose 80, 100 or 120 BPM and edit the 16 beats before saving. Open the HTML file on a laptop, test A and L together and play the same pattern on every device. A score QR opens the online version when you reconnect.", "可以。双人合拍需要单独下载，不含在上方 12 款游戏里。先选 80、100 或 120 BPM，编好 16 拍后保存 HTML。用电脑打开文件，先测试 A 和 L 能否同按。把同一文件复制给各组就能断网同谱比赛，联网后还可以扫成绩码挑战。")}</p>
+ <a href="${base}2-player-rhythm-game/#compose">${L("Make and download a rhythm game", "自编并下载离线双人音游")} ↗</a>
  <h3 id="static-zip">${L("Single HTML file or HTML5 game ZIP?", "单个 HTML 和 HTML5 游戏 ZIP，应该下载哪个？")}</h3>
  <p>${L("For one computer without a server, use the HTML file above. For a static website, extract the ZIP into one directory and serve index.html over HTTP or HTTPS. Use zh.html for Chinese. Keep the JavaScript, CSS and SVG files together. Opening the ZIP’s index.html as a local file may block game modules.", "个人电脑断网玩，选上方 HTML 单文件。部署到静态网站，选 ZIP，解压到同一目录，通过 HTTP 或 HTTPS 访问 index.html，中文入口是 zh.html。保留同目录的 JS、CSS 和 SVG 文件；直接双击解压后的 index.html 可能无法加载游戏模块。")}</p>
  <a id="party-zip" href="${zipURL}" rel="noreferrer">${L("Download static game ZIP from GitHub", "从 GitHub 下载静态游戏 ZIP")} ↓</a>
@@ -653,7 +656,7 @@ const files = entries
         /^app-\d+\.png$/.test(f)),
   )
   .map((f) => "/" + f);
-files.push("/offline.json");
+files.push("/offline.json", "/duet-kit.txt");
 const worker = readFileSync("sw-template.js", "utf8");
 const hash = createHash("sha256").update(worker);
 // Refresh on-demand gameplay stills when their content changes, without precaching them.

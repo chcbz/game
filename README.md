@@ -24,6 +24,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | [Choice reaction time test](https://game.chcbz.net/choice-reaction-time-test/) | [选择反应时测试](https://game.chcbz.net/zh/choice-reaction-time-test/) | Try 2 or 4 keys. Beat [11/12 at 450 ms](https://game.chcbz.net/choice-reaction-time-test/#choice/4/11/450) or share your own score. |
 | [Hick’s law experiment](https://game.chcbz.net/choice-reaction-time-test/#experiment) | [希克定律课堂实验](https://game.chcbz.net/zh/choice-reaction-time-test/#experiment) | Run 48 trials in either order, pool correct times and export CSV. [Offline ZIP · 离线课堂包](https://github.com/chcbz/game/releases/download/choice-lab-v1/hugh-choice-lab.zip) · [A4 worksheet](https://game.chcbz.net/print/choice-lab-en.pdf) · [中文实验单](https://game.chcbz.net/print/choice-lab-zh.pdf) |
 | [Random game picker wheel](https://game.chcbz.net/random-game-picker/) | [随机游戏转盘](https://game.chcbz.net/zh/random-game-picker/) | Choose 2–12 games, spin without repeats and share the same draw by QR. |
+| [Offline rhythm game · HTML](https://github.com/chcbz/game/releases/download/duet-v1/hugh-duet.html) | [双人音游离线版](https://github.com/chcbz/game/releases/tag/duet-v1) | One file, two languages, one keyboard. [Save your own chart](https://game.chcbz.net/2-player-rhythm-game/#compose) · [自编谱下载](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) |
 | [Make a two-player beat pattern](https://game.chcbz.net/2-player-rhythm-game/#compose) | [自编 16 拍双人节奏谱](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) | [Four-bar call and response](https://game.chcbz.net/2-player-rhythm-game/#duet/80/llrbrrlbllrbrrlb) · [挑战 120 BPM 合作拿 14 分](https://game.chcbz.net/zh/2-player-rhythm-game/#duet/120/llrbrrlbllrbrrlb/14) |
 | [2 player rhythm game](https://game.chcbz.net/2-player-rhythm-game/) | [双人节奏默契挑战](https://game.chcbz.net/zh/2-player-rhythm-game/) | Co-op on one phone or keyboard · [Try 12/16 at 100 BPM](https://game.chcbz.net/2-player-rhythm-game/#duet/100/12) |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
@@ -355,3 +356,19 @@ Run `node lab/choice-build.js` with esbuild and the zip command installed. Extra
 ### Visual memory · 双人看图记忆
 
 `#pair` 打开今天的双人模式，`#pair/513` 复现固定题组。每轮两人各看五秒，第二轮交换先手。两人都答完才评分，答题记录只保留在当前对局。双人链接不含比分；主动下载的双人成绩卡展示双方总分，二维码用 `#pic/题号/较高分` 发起单人挑战。印刷题卡的 `#card/题号` 仍直接进入单人答题。运行 `node check-picture-pair.cjs` 和 `node check-pictures.cjs` 分别检查手机与键盘交接、二维码、离线重玩及单人兼容性。设置 `VERIFY_QR=1` 可用 pngjs 和 jsQR 验证成绩卡。
+
+
+### 双人合拍 · 离线 HTML
+
+在桌面浏览器打开 hugh-duet.html，按 A/L 或两人分别点击轨道。网页编辑器下载的是当前草稿与所选 BPM，不含好友分数、本机纪录或输入历史。文件内的改谱只用于本次游戏，分享和成绩二维码指向在线同谱挑战。浏览器可能限制 file:// 持久存储。
+
+更新合拍页、样式、改键、成绩卡或相关模块后，用锁定依赖重新生成模板。主站直接使用已提交的 public/duet-kit.txt，普通构建不依赖 esbuild。GitHub Release 的 hugh-duet.html 与模板字节相同。
+
+```sh
+npm ci
+node duet-kit.mjs
+git diff --exit-code -- public/duet-kit.txt  # 核对已提交的模板是否与源码一致
+npm run build
+# 本地启动 dist 服务后，配置 PLAYWRIGHT_PATH 和 NODE_PATH（含 jsqr、pngjs）
+BASE=http://127.0.0.1:18817 KIT_FILE=portal-out/hugh-duet.html node check-duet-kit.cjs
+```

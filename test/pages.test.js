@@ -108,7 +108,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             (slug) => link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + slug,
           ) ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
+            /^\/(zh\/)?(2-player-rhythm-game\/#compose|10-second-challenge\/#(blind3|pause)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -506,5 +506,19 @@ test("memory video previews are opt-in, downloadable and match localized VideoOb
     );
     assert.equal(readFileSync(dir + src + ".jpg").readUInt16BE(0), 0xffd8);
     assert.ok(!read("/sw.js").includes(src + ".mp4"));
+  }
+});
+
+test("duet HTML kit is precached, bilingual and has no external assets", () => {
+  const kit = read("/duet-kit.txt");
+  assert.ok(read("/sw.js").includes('"/duet-kit.txt"'));
+  assert.equal(kit.split('data-start="auto"').length, 2);
+  assert.ok(kit.includes("default-src 'none'"));
+  assert.doesNotMatch(kit, /<script src=|<link rel="stylesheet"|<img src=/);
+  for (const lang of ["en", "zh"]) {
+    const base = lang === "en" ? "/" : "/zh/";
+    assert.ok(kit.includes('<template id="' + lang + '">'));
+    assert.ok(kit.includes('href="https://game.chcbz.net' + base + '2-player-rhythm-game/"'));
+    assert.ok(read(base + "2-player-rhythm-game/index.html").includes('id="save-duet"'));
   }
 });

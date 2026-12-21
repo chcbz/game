@@ -25,7 +25,10 @@ const labels = {
   late: L("Late", "延迟"),
   split: L("Out of sync", "没合上"),
 };
-const query = invite(location.hash);
+const portable = typeof __DUET_FILE__ !== "undefined";
+const query = invite(
+  portable ? document.body.dataset.challenge : location.hash,
+);
 let chart = query?.notes ?? standard;
 let bpm = query?.bpm ?? 100,
   goal = query?.goal ?? null,
@@ -39,7 +42,11 @@ let run,
   notes,
   lit = [0, 0];
 const welcome = $("guide").textContent;
-const origin = location.origin + location.pathname;
+const origin = portable
+  ? $("online").href
+  : location.origin + location.pathname;
+const localHash = (fragment, lang = L("en", "zh")) =>
+  portable ? "#" + lang + "/" + fragment.slice(1) : fragment;
 function patternId(notes) {
   return notes.join("") === standard.join("")
     ? ""
@@ -61,6 +68,10 @@ function renderDraft() {
   });
   const valid = validChart(draft);
   $("apply-pattern").disabled = $("send-pattern").disabled = !valid;
+  if (!portable) {
+    $("save-duet").disabled = !valid;
+    $("save-status").textContent = "";
+  }
   $("pattern-link").textContent = "";
   $("pattern-state").textContent = valid
     ? (patternId(draft) === patternId(chart)
@@ -114,6 +125,36 @@ $("send-pattern").onclick = async () => {
     if (e.name !== "AbortError") $("pattern-link").textContent = url;
   }
 };
+if (typeof __DUET_FILE__ === "undefined")
+  $("save-duet").onclick = async () => {
+    const target = hash(null, draft);
+    if (!invite(target)) return;
+    try {
+      const response = await fetch("/duet-kit.txt");
+      if (!response.ok) throw Error("Unavailable");
+      const file = await response.text();
+      const marker = 'data-start="auto"';
+      if (!file.startsWith("<!doctype html>") || !file.includes(marker))
+        throw Error("Invalid kit");
+      const html = file.replace(
+        marker,
+        'data-start="' + L("en", "zh") + "/" + target.slice(1) + '"',
+      );
+      const url = URL.createObjectURL(
+        new Blob([html], { type: "text/html;charset=utf-8" }),
+      );
+      const a = document.createElement("a");
+      a.download = "hugh-duet-" + target.split("/")[1] + "bpm.html";
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      $("save-status").textContent = L(
+        "Download unavailable. Reconnect and try again.",
+        "暂时无法下载，请联网重试。",
+      );
+    }
+  };
 const ticks = [...$("timeline").children];
 function personalBest(hits) {
   const key = "hugh-duet-v1:" + bpm + patternId(chart);
@@ -142,7 +183,8 @@ function reset() {
   $("target").hidden = goal === null;
   $("target").textContent =
     L("Friend’s score: ", "好友成绩：") + goal + "/16 · " + bpm + " BPM";
-  $("language").hash = hash();
+  $("language").hash = localHash(hash(), L("zh", "en"));
+  if (portable) $("online").hash = hash();
   $("score").textContent = "0 / 16";
   $("combo").textContent = "× 0";
   $("feedback").textContent = L("Tap at the line", "到线就按");
@@ -166,7 +208,7 @@ function reset() {
 function selectTempo(value) {
   bpm = value;
   goal = null;
-  history.replaceState(null, "", hash());
+  history.replaceState(null, "", localHash(hash()));
   reset();
 }
 for (const b of document.querySelectorAll("[data-bpm]"))
@@ -441,5 +483,5 @@ function finish({ hits, best, duos, marks }) {
 }
 reset();
 $("start-duet").disabled = false;
-if ("serviceWorker" in navigator)
+if (typeof __DUET_FILE__ === "undefined" && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
