@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 34);
+    assert.equal(await p.locator("#find-list a").count(), 35);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -175,6 +175,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/team-building-games/",
       );
     }
+    for (const query of ["mouse double click test", "鼠标双击测试", "鼠标单击变双击", "middle button", "鼠标连点检测"]) {
+      await p.fill("#query", query);
+      assert.equal(await p.locator("#find-list a").getAttribute("href"),"/zh/mouse-double-click-test/");
+    }
     for (const query of ["multi touch test","触屏测试","multitouch","full screen touch test","touch screen dead zone test","手机屏幕断触测试"]) {
       await p.fill("#query",query);
       assert.equal(await p.locator("#find-list a").getAttribute("href"),"/zh/multi-touch-test/");
@@ -266,7 +270,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 34 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 35 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

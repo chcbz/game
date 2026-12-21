@@ -27,12 +27,15 @@ export function frameGoal(hash) {
   return m && +m[1] <= 300 ? +m[1] : null;
 }
 const source = () => {
-  // A picker uses replay URLs for consistency. Its launches are not referrals.
-  if (location.hash.startsWith("#v1/") && document.referrer) {
+  // Preset links from our own tools are practice, not external invitations.
+  if (document.referrer) {
     const from = new URL(document.referrer);
     if (
       from.origin === location.origin &&
-      /^\/(zh\/)?random-game-picker\/$/.test(from.pathname)
+      ((location.hash.startsWith("#v1/") &&
+        /^\/(zh\/)?random-game-picker\/$/.test(from.pathname)) ||
+       (page === "cps-test" && location.hash.startsWith("#cps/") &&
+        /^\/(zh\/)?(mouse-double-click-test|keyboard-ghosting-test)\/$/.test(from.pathname)))
     )
       return "internal";
   }

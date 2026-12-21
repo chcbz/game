@@ -69,6 +69,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       "↗",
     );
   }
+  add(base+"mouse-double-click-test/",zh?"鼠标双击测试":"Mouse double click test","mouse double click test online double click tester mouse clicking twice single click right click test middle button scroll wheel test 鼠标双击测试 鼠标单击变双击 鼠标连点检测 鼠标右键测试 滚轮中键测试","↟");
   add(base+"multi-touch-test/",zh?"多点触控测试":"Multi touch test","touch screen dead zone test dead spot full screen touch test online 手机屏幕断触测试 全屏触摸测试 multi touch test online multitouch tester touchscreen screen two fingers iphone android 多点触控测试 触屏测试 屏幕检测 双指同按 手机触摸屏","◉");
   add(base+"keyboard-ghosting-test/",zh?"键盘冲突测试":"Keyboard ghosting test","keyboard test multiple keys anti ghosting online keyboard rollover test 6kro nkro space wasd w and spacebar at the same time shift w space can’t jump while moving 移动时无法跳跃 按住w空格没反应 键盘冲突测试 按键检测 全键无冲 多键同按 空格键","⌨");
   add(base+"embed-games/",zh?"小游戏嵌入工具":"Game embed builder","free games to embed on my website html iframe generator wordpress shortcode plugin github readme memory gif puzzle 记忆动图题 博客动图 game badges generator markdown profile 游戏徽章 短代码 插件 game widgets blog 网站小游戏嵌入工具 网页组件 博客代码","↗");

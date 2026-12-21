@@ -1,3 +1,4 @@
+import {mouse} from "./mouse.js";
 import {touch} from "./touch.js";
 import {rollover} from "./rollover.js";
 import {duet} from "./duet.js";
@@ -132,7 +133,7 @@ for (const zh of [false, true]) {
   videos.push(rebuild.video);
   mkdirSync(out+rebuild.path,{recursive:true});
   put(rebuild.path+"index.html",rebuild.html);
-  for(const tool of [publisher,picker,choice,picturesPage,duet,rollover,touch]){
+  for(const tool of [publisher,picker,choice,picturesPage,duet,rollover,touch,mouse]){
   const builder=tool({origin,base,lang,L});
   mkdirSync(out+builder.path,{recursive:true});
   put(builder.path+"index.html",builder.html);
@@ -648,10 +649,12 @@ for (const zh of [false, true]) {
  ${item?.[0]==="echo" ? `<section class="info"><a href="${base}5-second-memory-challenge/">${L("5 second memory video challenge · Rebuild the 3×3 grid","五秒记忆视频挑战 · 复原九宫格")} ↗</a></section>` : ""}
  ${item?.[0]==="match" ? `<section class="info"><a href="${base}visual-memory-test/">${L("Visual memory test · Remember nine pictures in five seconds","看图记忆挑战 · 给你 5 秒，能记住九张图的位置吗？")} ↗</a></section>` : ""}
  ${reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
+ ${cps || item?.[0]==="tug" || item?.[0]==="dash" ? `<section class="info"><a href="${base}mouse-double-click-test/">${L("One click counted twice? Test your left, right or middle mouse button","只按一下却算两次？检测鼠标左键、右键和中键连点")} ↗</a></section>` : ""}
  ${cps || item?.[0]==="beat" ? `<section class="info"><a href="${base}keyboard-ghosting-test/">${L("Missing inputs? Test keyboard rollover and find a working pair","两人同按会漏键？测试键盘冲突，找到可用键位")} ↗</a></section>` : ""}
  ${reaction ? groupKit(L) : ""}
  ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
  ${!group && !item ? `<div class="title" id="mixes"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">
+ <a href="${base}mouse-double-click-test/">${L("Mouse double click test","鼠标双击测试")} ↗</a>
  <a href="${base}multi-touch-test/">${L("Multi touch test","多点触控测试")} ↗</a>
  <a href="${base}keyboard-ghosting-test/">${L("Keyboard ghosting test","键盘冲突测试")} ↗</a>
  <a href="${base}visual-memory-test/">${L("Visual memory test","看图记忆测试")} ↗</a>
@@ -699,4 +702,4 @@ const pages = Object.fromEntries(
 );
 put("offline.json", JSON.stringify(pages));
 buildWorker(out,entries,shots);
-console.log((urls.length-14) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + 2 rollover pages + 2 touch pages + " + videos.length + " watch pages");
+console.log((urls.length-16) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + 2 rollover pages + 2 touch pages + 2 mouse pages + " + videos.length + " watch pages");

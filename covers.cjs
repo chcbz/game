@@ -25,6 +25,16 @@ const assert = require("node:assert/strict");
         <g font-size="28" text-anchor="middle" fill="#211e2c"><text x="45" y="53">P${a}</text><text x="106" y="52" font-size="22">vs</text><text x="168" y="53">P${b}</text></g></g>`).join("")}
       </g>`).join("")}</svg>`;
     }
+    const mouseOnly=process.argv.includes("--mouse");
+    const mouseArt=`<svg viewBox="0 0 500 350" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#211e2c" stroke-width="8">
+    <rect x="54" y="14" width="212" height="310" rx="103" fill="#fffaf1"/>
+    <path d="M160 14 A106 106 0 0 0 54 120V143H160Z" fill="#ffda58"/>
+    <path d="M160 14 A106 106 0 0 1 266 120V143H160Z" fill="#b299ff"/>
+    <rect x="143" y="60" width="34" height="65" rx="17" fill="#fffaf1"/>
+    <rect x="207" y="176" width="272" height="124" rx="21" fill="#211e2c"/>
+    <path d="M230 232H270V196H291V232H390V196H411V232H455" fill="none" stroke="#ffda58"/></g>
+    <text x="342" y="278" font-size="35" text-anchor="middle" fill="#fffaf1">23 ms</text></svg>`;
     const touchOnly=process.argv.includes("--touch");
     const touchArt=`<svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg">
     <rect x="30" y="16" width="440" height="342" rx="36" fill="#211e2c"/>
@@ -55,7 +65,7 @@ const assert = require("node:assert/strict");
     </svg>`;
     const pickerOnly = process.argv.includes("--picker");
     const { wheelSVG, selection } = await import("./public/wheel.js");
-    for (const size of pickerOnly || choiceOnly || memoryOnly || duetOnly || rolloverOnly || touchOnly || leagueOnly
+    for (const size of pickerOnly || choiceOnly || memoryOnly || duetOnly || rolloverOnly || touchOnly || mouseOnly || leagueOnly
       ? []
       : [192, 512]) {
       const icon = fs.readFileSync("public/arena.svg", "utf8");
@@ -74,6 +84,8 @@ const assert = require("node:assert/strict");
     for (const u of urls) {
       const league=u.endsWith("/team-building-games/");
       if(leagueOnly&&!league)continue;
+      const mouse=u.endsWith("/mouse-double-click-test/");
+      if(mouseOnly&&!mouse)continue;
       const touch = u.endsWith("/multi-touch-test/");
       if (touchOnly && !touch) continue;
       const rollover = u.endsWith("/keyboard-ghosting-test/");
@@ -96,7 +108,7 @@ const assert = require("node:assert/strict");
         pick(/<title>(.*?) \| Hugh Games/).split(/ – | · /)[1] ||
         pick(/<div class="tag">(.*?)<\/div>/);
       await page.setContent(
-        `<!doctype html><html lang="${zh ? "zh" : "en"}"><style>body{color:#211e2c;margin:0;padding:56px;box-sizing:border-box;background:${html.includes('data-deck=""') ? "#ffda58" : "#a1e0c3"};border:14px solid;height:630px;font:800 36px system-ui}svg{position:absolute;right:22px;top:${picker || memory ? 50 : 140}px;width:535px;transform:rotate(-5deg)}h1{font-size:${title.length > 23 ? 57 : 74}px;line-height:1.02;letter-spacing:-.045em;margin:0;width:590px;text-wrap:balance}main{height:355px;display:flex;flex-direction:column;justify-content:center;gap:26px}small{font-size:29px;max-width:550px}b{display:inline-block;background:#211e2c;color:white;border-radius:18px;padding:14px 28px;font-size:26px}</style>⚡ Hugh Games<main><h1>${title}</h1><small>${caption}</small></main>${league ? leagueArt(zh) : touch ? touchArt : rollover ? rolloverArt : duet ? duetArt : picker ? wheelSVG(selection(4095), zh) : choice ? choiceArt : memory ? boardArt(boards(17)[0].cells) : art}<b>${zh ? "即点即玩" : "Play free"} ↗ game.chcbz.net</b></html>`,
+        `<!doctype html><html lang="${zh ? "zh" : "en"}"><style>body{color:#211e2c;margin:0;padding:56px;box-sizing:border-box;background:${html.includes('data-deck=""') ? "#ffda58" : "#a1e0c3"};border:14px solid;height:630px;font:800 36px system-ui}svg{position:absolute;right:22px;top:${picker || memory ? 50 : 140}px;width:535px;transform:rotate(-5deg)}h1{font-size:${title.length > 23 ? 57 : 74}px;line-height:1.02;letter-spacing:-.045em;margin:0;width:590px;text-wrap:balance}main{height:355px;display:flex;flex-direction:column;justify-content:center;gap:26px}small{font-size:29px;max-width:550px}b{display:inline-block;background:#211e2c;color:white;border-radius:18px;padding:14px 28px;font-size:26px}</style>⚡ Hugh Games<main><h1>${title}</h1><small>${caption}</small></main>${league ? leagueArt(zh) : mouse ? mouseArt : touch ? touchArt : rollover ? rolloverArt : duet ? duetArt : picker ? wheelSVG(selection(4095), zh) : choice ? choiceArt : memory ? boardArt(boards(17)[0].cells) : art}<b>${zh ? "即点即玩" : "Play free"} ↗ game.chcbz.net</b></html>`,
       );
       await page.evaluate(() => document.fonts.ready);
       assert.ok(

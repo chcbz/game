@@ -250,6 +250,11 @@ const fs = require("node:fs");
         "start/coop",
         "share/coop",
       ]);
+      await page.goto(site + "zh/mouse-double-click-test/?private=1#mouse/right/40/slow");
+      await page.waitForSelector('#mouse-pad[data-state="ready"]');
+      await page.click("#race");
+      await page.waitForSelector("#cps-goal:visible");
+      await expectEvents("zh/cps-test/internal", ["view/none"]);
       await page.goto(site + "zh/team-building-games/#table/v1/1/4/adbxxx");
       await page.waitForSelector("#adopt-table");
       await expectEvents("zh/team-building-games/invite", ["view/none"]);

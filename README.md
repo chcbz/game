@@ -47,6 +47,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | [Make a two-player beat pattern](https://game.chcbz.net/2-player-rhythm-game/#compose) | [自编 16 拍双人节奏谱](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) | [Four-bar call and response](https://game.chcbz.net/2-player-rhythm-game/#duet/80/llrbrrlbllrbrrlb) · [挑战 120 BPM 合作拿 14 分](https://game.chcbz.net/zh/2-player-rhythm-game/#duet/120/llrbrrlbllrbrrlb/14) |
 | [2 player rhythm game](https://game.chcbz.net/2-player-rhythm-game/) | [双人节奏默契挑战](https://game.chcbz.net/zh/2-player-rhythm-game/) | Co-op on one phone or keyboard · [Try 12/16 at 100 BPM](https://game.chcbz.net/2-player-rhythm-game/#duet/100/12) |
 | [Multi touch test online](https://game.chcbz.net/multi-touch-test/) | [触屏多点触控测试](https://game.chcbz.net/zh/multi-touch-test/) | [Full screen touch test](https://game.chcbz.net/multi-touch-test/#screen) · [全屏断触测试](https://game.chcbz.net/zh/multi-touch-test/#screen) · [Two-finger challenge](https://game.chcbz.net/multi-touch-test/#sync) · [双人五轮同按](https://game.chcbz.net/zh/multi-touch-test/#sync) |
+| [Mouse double click test](https://game.chcbz.net/mouse-double-click-test/) | [鼠标双击测试](https://game.chcbz.net/zh/mouse-double-click-test/) | [10 right clicks](https://game.chcbz.net/mouse-double-click-test/#mouse/right/80/slow) · [左键自由点击](https://game.chcbz.net/zh/mouse-double-click-test/#mouse/left/80/free) · [中键测试](https://game.chcbz.net/zh/mouse-double-click-test/#mouse/middle/80/slow) |
 | [Keyboard ghosting test](https://game.chcbz.net/keyboard-ghosting-test/) | [键盘冲突测试](https://game.chcbz.net/zh/keyboard-ghosting-test/) | [W + Shift + Space](https://game.chcbz.net/keyboard-ghosting-test/#test/jump) · [移动跳跃七步排查](https://game.chcbz.net/zh/keyboard-ghosting-test/#test/jump) · [Six-key rollover check](https://game.chcbz.net/keyboard-ghosting-test/#test/six) · [双人方向键同按](https://game.chcbz.net/zh/keyboard-ghosting-test/#test/race) · [Free test](https://game.chcbz.net/keyboard-ghosting-test/#test/free) |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
@@ -456,3 +457,10 @@ BASE=http://127.0.0.1:18817 KIT_FILE=portal-out/hugh-duet.html node check-duet-k
 ### README memory cards · 动图题
 
 设置 PLAYWRIGHT_PATH 和 FFMPEG 后执行 `node media/recall.mjs`，用游戏相同的种子和图形生成 513、628、914 三张 GIF。每张展示五秒、提问六秒，循环播放。启用浏览器减弱动态效果时可以看第一帧再点选。生成器仅在主动预览时加载 GIF，页面嵌入则由读者的浏览器或平台代理加载图片。答案选项为固定链接，预选不算开局或得分，提交后按正常规则判分。运行 `node check-recall.cjs` 验证中英交接和离线答题。
+
+
+### Mouse double click test · 鼠标单击变双击排查
+
+Press once per cue. Extra presses during each 700 ms wait count toward the total. Free mode also counts the browser’s left-button double-click events. A short gap alone cannot diagnose a faulty switch.
+
+触发 10 次提示后再等最后一个 700 毫秒观察窗结束。用 40、80、120 毫秒阈值筛查同一鼠标键两次按下之间的短间隔，切换设置会清空本轮。只在测试区域处理输入；不保存点击记录或上传结果，分享片段只包含按键、阈值和模式。可转到同键 5 秒 CPS 挑战，站内跳转不算外部邀请。运行 `node check-mouse.cjs` 验证双语、触屏排除、双击、右键与离线跳转；`node covers.cjs --mouse` 仅重绘这两个封面。

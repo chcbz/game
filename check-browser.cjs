@@ -169,11 +169,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .readFileSync("dist/sitemap.xml", "utf8")
           .matchAll(/<loc>([^<]+)/g),
       ].map((x) => new URL(x[1]).pathname);
-      assert.equal(links.length, 62);
+      assert.equal(links.length, 64);
       assert.equal(
         links.filter(
           (p) =>
-            !p.endsWith("/multi-touch-test/") && !p.endsWith("/keyboard-ghosting-test/") && !p.endsWith("/2-player-rhythm-game/") && !p.endsWith("/visual-memory-test/") && !p.endsWith("/choice-reaction-time-test/") && !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
+            !p.endsWith("/mouse-double-click-test/") && !p.endsWith("/multi-touch-test/") && !p.endsWith("/keyboard-ghosting-test/") && !p.endsWith("/2-player-rhythm-game/") && !p.endsWith("/visual-memory-test/") && !p.endsWith("/choice-reaction-time-test/") && !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
         ).length,
         48,
       );
@@ -184,6 +184,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           await page.locator('link[rel="canonical"]').getAttribute("href"),
           "https://game.chcbz.net" + path,
         );
+        if (path.endsWith("/mouse-double-click-test/")) {
+          await page.waitForSelector('#mouse-pad[data-state="ready"]');
+          assert.equal(await page.innerText("#downs"),"0");
+          continue;
+        }
         if (path.endsWith("/multi-touch-test/")) {
           await page.waitForSelector("#surface");
           assert.match(await page.innerText("#progress"),/0\/24/);
