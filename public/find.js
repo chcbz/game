@@ -17,6 +17,8 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     const link = document.createElement("a");
     link.href = url;
     link.textContent = title;
+    if (link.pathname.endsWith("/reaction-time-test/"))
+      terms += " auditory reaction time test audio reaction time test sound reaction time test beep visual 听觉反应速度测试 声音反应测试 视觉反应";
     if (link.pathname.endsWith("/same-keyboard-games/"))
       terms +=
         " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";

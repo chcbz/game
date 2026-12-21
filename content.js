@@ -91,8 +91,8 @@ export const collections = [
     name: ["5 trials / milliseconds", "5 次测量 / 毫秒"],
     title: ["Reaction Time Test", "反应速度测试"],
     intro: [
-      "Test your visual reaction time with a tap, mouse click or space bar. Get your median, average and fastest time in milliseconds after five valid attempts.",
-      "用手机点按、鼠标或空格键测反应速度。完成 5 次有效测试，查看中位数、平均用时和最快成绩，单位为毫秒。",
+      "Test your visual or auditory reaction time with a tap, mouse click or space bar. Get your median, average and fastest time in milliseconds after five valid attempts.",
+      "通过触屏、鼠标或空格键测视觉或听觉反应速度。完成 5 次有效测试，查看中位数、平均用时和最快成绩，单位为毫秒。",
     ],
     how: [
       "Wait for the panel to say GO, then press once. An early press repeats that trial. Start the next trial when you’re ready. For a two-player match instead, use your keys (A and L by default) and watch for either GO or STOP according to the round.",

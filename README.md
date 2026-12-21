@@ -13,6 +13,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
+| [Auditory reaction time test](https://game.chcbz.net/reaction-time-test/#sound/300) | [听觉反应速度测试](https://game.chcbz.net/zh/reaction-time-test/#sound/300) | Preview the beep, then react five times without a visual cue. Compare with your last visual median on the same device. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
 | [Blind timer ×3](https://game.chcbz.net/10-second-challenge/#blind3) | [盲计时三连](https://game.chcbz.net/zh/10-second-challenge/#blind3) | Stop at ten seconds three times. Pass the device or share the total error. |

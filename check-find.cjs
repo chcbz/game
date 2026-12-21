@@ -117,6 +117,20 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await ctx.setOffline(true);
     await p.keyboard.press("/");
     await p.waitForSelector("#find-list a");
+    for (const query of [
+      "auditory reaction time",
+      "听觉反应",
+      "sound reaction",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p
+          .locator("#find-list a")
+          .first()
+          .evaluate((a) => a.pathname),
+        "/reaction-time-test/",
+      );
+    }
     await p.fill("#query", "反应速度");
     await p.press("#query", "ArrowDown");
     await p.keyboard.press("Enter");

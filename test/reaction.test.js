@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summary, readTarget } from "../public/reaction.js";
+import { summary, readTarget, soundTarget } from "../public/reaction.js";
 test("target accepts only a five-trial median within the timer bounds", () => {
   assert.equal(readTarget("#rt5/0"), 0);
   assert.equal(readTarget("#rt5/257"), 257);
@@ -25,4 +25,18 @@ test("five valid attempts: numeric median, rounded average, best and unchanged h
     mean: 406,
     best: 9,
   });
+});
+
+test("sound challenges never set visual targets", () => {
+  assert.equal(soundTarget("#sound/251"), 251);
+  assert.equal(readTarget("#sound/251"), null);
+  for (const hash of [
+    "#sound",
+    "#rt5/251",
+    "#sound/01",
+    "#sound/-1",
+    "#sound/60001",
+    "#sound/20/2",
+  ])
+    assert.equal(soundTarget(hash), null);
 });

@@ -147,8 +147,8 @@ for (const zh of [false, true]) {
             )
           : reaction
             ? L(
-                "Reaction Time Test – 5 Attempts in Milliseconds",
-                "反应速度测试 · 5 次测量平均值与中位数",
+                "Reaction Time Test – Visual & Auditory, 5 Trials in ms",
+                "反应速度测试 · 视觉与听觉反应，5 次测量中位数",
               )
             : group
               ? daily
@@ -329,13 +329,13 @@ for (const zh of [false, true]) {
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
- <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
  ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
  ${daily ? '<output id="daily-link"></output>' : ""}
  ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a> <a id="triple-jump" href="#blind3">${L("Blind timer ×3 ↗", "盲计时三连 ↗")}</a>` : ""}
- <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
+ <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo · Tap on GO or on the beep", "单人测试 · 看到 GO 或听到提示音再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${
    home
@@ -482,6 +482,10 @@ for (const zh of [false, true]) {
  <button id="ten-triple" class="btn dark" disabled>${L("Play three rounds", "开始三连挑战")} ↗</button><p id="triple-best" hidden></p></section>`
      : ""
  }
+ ${reaction ? `<section class="info"><h2>${L("How to take the auditory reaction time test", "听觉反应速度怎么测？")}</h2>
+ <p>${L("Select Sound test at a comfortable volume. Listen to the sample, then start. The pad stays the same color. Tap or press Space as soon as you hear the short beep. An early tap repeats the trial. No microphone is needed.", "调低音量，选「听觉测试」。听清示例音再开始。测试区不会变色，听到短音就点按或按空格键。抢跑需重测该次。无需麦克风。")}</p>
+ <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>
+ <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}
  ${reaction || ten ? embedKit(origin, zh, ten) : ""}
  ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
  <div class="title" id="games"><h2>${daily ? L("Practice individual games", "单项练习") : ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>

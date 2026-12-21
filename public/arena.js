@@ -200,7 +200,8 @@ $("#stats").onclick = () => {
   box(
     `<h2>${L("My stats", "我的记录")}</h2><p>${L("Completed matches", "已完成比赛")} · ${data.played}</p><p>${L("Daily wins (days)", "每日挑战获胜天数")} · ${data.dailyWins}</p><p>${L("Daily streak", "连续挑战天数")} · ${streak}</p>
     ${!portable ? `<a class="recent" href="${zh ? "/zh" : ""}/daily-challenge/">${L("Daily games · last 7 days", "每日挑战 · 近 7 天")} ↗</a>` : ""}
-    ${Number.isFinite(data.reactionMedian) ? `<a class="recent" href="${zh ? "/zh" : ""}/reaction-time-test/">${L("Best median · 5 attempts", "5 次反应测试 · 最佳中位数")} · ${data.reactionMedian} ms ↗</a>` : ""}
+    ${Number.isFinite(data.soundMedian) ? `<a class="recent" href="${zh ? "/zh" : ""}/reaction-time-test/#sound">${L("Sound · Best median", "听觉 · 最佳中位数")} · ${data.soundMedian} ms ↗</a>` : ""}
+    ${Number.isFinite(data.reactionMedian) ? `<a class="recent" href="${zh ? "/zh" : ""}/reaction-time-test/">${L("Visual · Best median", "视觉 · 最佳中位数")} · ${data.reactionMedian} ms ↗</a>` : ""}
     ${records ? `<h3>${L("Best on this device", "本机最佳")}</h3>${records}` : ""}
     <h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${gameHref(id)}">${title(id)} ↗</a>`).join("") || "—"}`,
   );

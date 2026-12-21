@@ -27,6 +27,7 @@ const source = () => {
     location.hash.startsWith("#ten/") ||
     location.hash.startsWith("#blind3/") ||
     (page === "pause-at-10" && frameGoal(location.hash) !== null) ||
+    (page === "reaction-time-test" && /^#sound\/\d{1,5}$/.test(location.hash)) ||
     location.hash.startsWith("#rt5/") ||
     (page === "tug" && location.hash.startsWith("#pull/")) ||
     location.hash.startsWith("#cps/")
