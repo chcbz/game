@@ -16,7 +16,7 @@ import { refresh } from "./refresh-daily.mjs";
 import { createHash } from "node:crypto";
 import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
-import { collections, tips } from "./content.js";
+import { cardHints, collections, tips } from "./content.js";
 import { watchPage, videoMap } from "./watch.js";
 import { groupKit, release as labRelease } from "./lab/section.js";
 import { embedKit, widget } from "./widget.js";
@@ -322,8 +322,9 @@ for (const zh of [false, true]) {
           : {
               mainEntity: {
                 "@type": "ItemList",
-                itemListElement: picks.map(([id], i) => ({
+                itemListElement: picks.map(([id, , enName, zhName], i) => ({
                   "@type": "ListItem",
+                  name: L(enName, zhName),
                   position: i + 1,
                   url: origin + base + "play/" + id + "/",
                 })),
@@ -344,13 +345,16 @@ for (const zh of [false, true]) {
     mkdirSync(out + path, { recursive: true });
     const action = (mode, label, cl = "") =>
       `<button class="btn ${cl}" data-mode="${mode}">${label} <span aria-hidden="true">↗</span></button>`;
+    const quickButton = (g, mode, label) =>
+      `<button disabled data-quick="${mode}" aria-label="${label} · ${L(g[2], g[3])}">${label}</button>`;
     const cards = picks
       .filter((g) => g !== item)
       .map(
         (g) =>
-          `<article data-card="${g[0]}"><a href="${base}play/${g[0]}/"><b class="symbol">${g[1]}</b><strong>${L(g[2], g[3])}</strong><small>${L(g[4], g[5])}</small></a><button class="fav" aria-label="${L("Favorite", "收藏")} ${L(g[2], g[3])}" aria-pressed="false">♡</button></article>`,
+          `<article data-card="${g[0]}"><a href="${base}play/${g[0]}/"><b class="symbol">${g[1]}</b><strong>${L(g[2], g[3])}</strong><small>${home ? L(...cardHints[g[0]]) : L(g[4], g[5])}</small></a><button class="fav" aria-label="${L("Favorite", "收藏")} ${L(g[2], g[3])}" aria-pressed="false">♡</button>${home ? `<div class="quick">${quickButton(g, "duel", L("2P", "双人"))}${quickButton(g, "solo", L("vs CPU", "人机"))}</div>` : ""}</article>`,
       )
       .join("");
+    const gameGrid = `<div class="title" id="games"><h2>${daily ? L("Practice individual games", "单项练习") : ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>`;
     put(
       path + "index.html",
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${title} | Hugh Games</title>
@@ -367,7 +371,7 @@ for (const zh of [false, true]) {
  <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${heading}</h1>
- <p>${item || group ? desc : L("12 free games. Share one phone or keyboard.", "12 款免费游戏，双人共用一屏。")}</p>
+ <p>${item || group ? desc : `<a href="#games" id="choose-game">${L("Pick a game ↓", "自选游戏 ↓")}</a> · ${L("12 free games", "12 款免费同屏游戏")}`}</p>
  ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button><a href="#desktop"><strong>${L("Desktop HTML download", "电脑单文件下载")} ↓</strong></a></div>` : ""}
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
@@ -395,7 +399,11 @@ for (const zh of [false, true]) {
  <div class="spot-play">
  <a id="blind-entry" href="${base}10-second-challenge/#blind3">${L("Blind timer ×3", "盲计时三连")} ↗</a>
  <a id="pause-entry" href="${base}pause-at-10/">${L("Pause video", "视频暂停挑战")} ↗</a>
- </div></section><a class="wheel-entry" href="${base}random-game-picker/">${L("Can’t decide? Spin the game picker wheel","不知道玩什么？转动随机游戏转盘")} ↗</a>`
+ </div></section><div class="shortcuts">
+ <a class="wheel-entry" href="${base}random-game-picker/">${L("Spinner","随机转盘")} ↗</a>
+ <a href="#party-modes">${L("Party & daily","多人和每日挑战")} ↓</a>
+ <a href="#mixes">${L("Mixes","按场景选")} ↓</a>
+ </div>${gameGrid}`
      : ""
  }
  ${
@@ -514,7 +522,7 @@ for (const zh of [false, true]) {
      ? `<section class="info"><h2>${daily ? L("How to play the daily challenge", "每日挑战怎么玩？") : ten ? L("How to play the 10 second game", "10 秒挑战怎么玩？") : cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${reaction ? `<a href="${base}play/flash/">${L("2 player reaction time test: compare both times on one screen", "双人反应速度测试：同屏比较两人的毫秒差距")} ↗</a>` : ""}${test ? `<h2>${ten ? L("How to get closer to 10.000", "10 秒挑战有什么诀窍？") : cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}${daily ? `<h2>${L("When does my streak count?", "怎样保持连续挑战？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${ten ? L("Who wins if one player stops early?", "提前和超时怎么比？") : cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
      : item
        ? `<div class="info">${item[0] === "reverse" ? `<a href="${base}play/flash/">${L("Prefer tapping on GO? Try the 2 player reaction test", "想看到 GO 就按？试试双人闪电抢拍")} ↗</a>` : ""}${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a> · <a href="${base}cps-test/#hundred">${L("Race to 100 clicks","挑战 100 次点击")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("By default, player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "默认玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p>${replayHelp}${["flash","reverse","beat"].includes(item[0])?`<p><a href="${base}reaction-time-test/#compare">${L("Compare your reaction to sound vs sight in 10 trials","听声和看画面哪个反应更快？做 10 次对比测试")} ↗</a></p>`:""}<a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
-       : `<section class="modes">${["relay", "cup", "daily"].map((m, i) => `<button data-mode="${m}"><span aria-hidden="true">${["↻", "♛", "☀"][i]}</span><div><strong>${L(...modes[m].slice(0, 2))}</strong><small>${L(...modes[m].slice(2))}</small></div><b>↗</b></button>`).join("")}</section>`
+       : `<section id="party-modes" class="modes">${["relay", "cup", "daily"].map((m, i) => `<button data-mode="${m}"><span aria-hidden="true">${["↻", "♛", "☀"][i]}</span><div><strong>${L(...modes[m].slice(0, 2))}</strong><small>${L(...modes[m].slice(2))}</small></div><b>↗</b></button>`).join("")}</section>`
  }
  ${
    offline
@@ -579,8 +587,8 @@ for (const zh of [false, true]) {
  ${home || reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
  ${reaction ? groupKit(L) : ""}
  ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
- ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
- <div class="title" id="games"><h2>${daily ? L("Practice individual games", "单项练习") : ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>
+ ${!group && !item ? `<div class="title" id="mixes"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
+ ${home ? "" : gameGrid}
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}
  ${item || group ? `<section class="info"><a href="${base}random-game-picker/">${L("What should we play next? Spin the random game picker wheel","下一局玩什么？转动随机游戏转盘")} ↗</a></section>` : ""}
  ${home || test ? `<section class="info"><a href="${base}embed-games/">${L("Free game embeds · HTML, WordPress and GitHub README badges","游戏嵌入工具 · HTML、WordPress 与 GitHub README 徽章")} ↗</a></section>`:""}

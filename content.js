@@ -308,3 +308,18 @@ export const tips = {
     "大图形是目标，小图形是护盾。护盾会保留到下一秒，如果已经相同就不要按。",
   ],
 };
+
+export const cardHints = {
+  flash: ["Tap first on GO", "看到 GO 抢按"],
+  tug: ["Tap most in 5 seconds", "比拼 5 秒手速"],
+  stop: ["Stop on the target", "让圆点停在靶心"],
+  bank: ["Bank before it bursts", "爆掉前锁定奖金"],
+  beat: ["Tap as the dots meet", "两点相遇时按键"],
+  echo: ["Repeat the flash count", "按出闪光次数"],
+  odd: ["Tap odd numbers only", "只按奇数"],
+  reverse: ["Tap on STOP, not GO", "只抢 STOP，不抢 GO"],
+  match: ["Tap matching shapes", "图形相同才按"],
+  clock: ["Count without a clock", "默数到指定秒数"],
+  dash: ["Be first to 20 taps", "抢先按满 20 次"],
+  guard: ["Match the shield shape", "切换到对应护盾"],
+};

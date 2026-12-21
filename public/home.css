@@ -120,18 +120,95 @@
     margin: 12px 0 10px;
   }
 }
-.wheel-entry {
-  display: block;
-  margin: 18px auto 0;
-  padding: 12px 16px;
-  text-align: center;
-  background: #e5defd;
-  border: var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  font-size: 16px;
+#choose-game {
+  text-decoration: underline;
+  text-underline-offset: 3px;
   font-weight: 800;
 }
-.wheel-entry:is(:hover, :focus-visible) {
+.shortcuts {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.shortcuts a,
+.quick button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-align: center;
+  background: #fff;
+  border: var(--line);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.shortcuts .wheel-entry {
+  background: #e5defd;
+}
+#games {
+  margin: 22px 0 14px;
+}
+#games,
+#party-modes,
+#mixes {
+  scroll-margin-top: 16px;
+}
+.cards article:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.cards a {
+  flex: 1;
+  height: auto;
+}
+.cards a:hover strong {
+  text-decoration: underline;
+}
+.quick {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 12px;
+}
+.quick button:first-child {
+  background: var(--sun);
+}
+.shortcuts a:is(:hover, :focus-visible),
+.quick button:is(:hover, :focus-visible) {
   background: #a1e0c3;
+}
+@media (max-width: 700px) {
+  .shortcuts {
+    gap: 6px;
+  }
+  .shortcuts a {
+    font-size: 14px;
+  }
+  .shortcuts a:nth-child(2) {
+    flex: 1.25;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .quick {
+    padding: 0 8px 9px;
+    gap: 4px;
+  }
+  .quick button {
+    font-size: 14px;
+    border-radius: 9px;
+  }
+  .symbol {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .shortcuts a,
+  .quick button {
+    font-size: 12px;
+  }
+  .cards strong {
+    font-size: 16px;
+  }
 }

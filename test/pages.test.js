@@ -423,3 +423,33 @@ test("crawler allowlist covers every published sitemap route without queries", (
     }
   }
 });
+
+test("homepage shortcuts preserve game links and ItemList order", () => {
+  for (const root of ["/", "/zh/"]) {
+    const page = read(root + "index.html");
+    const schema = JSON.parse(
+      page.match(/application\/ld\+json">(.+?)<\/script>/)[1],
+    );
+    const links = [
+      ...page.matchAll(/<article data-card="[^"]+"><a href="([^"]+)"/g),
+    ].map((m) => m[1]);
+    assert.deepEqual(
+      links,
+      games.map(([id]) => root + "play/" + id + "/"),
+    );
+    assert.deepEqual(
+      schema.mainEntity.itemListElement.map((x) => x.url),
+      links.map((url) => "https://game.chcbz.net" + url),
+    );
+    for (const mode of ["duel", "solo"])
+      assert.equal(
+        page.split('data-quick="' + mode + '"').length - 1,
+        games.length,
+      );
+    assert.deepEqual(
+      schema.mainEntity.itemListElement.map((x) => x.name),
+      games.map((g) => g[root === "/" ? 2 : 3]),
+    );
+    assert.equal(page.split('id="games"').length, 2);
+  }
+});

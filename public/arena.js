@@ -90,7 +90,7 @@ function refresh() {
   let visible = 0;
   document.querySelectorAll("[data-card]").forEach((card) => {
     const yes = data.fav.includes(card.dataset.card),
-      f = card.querySelector("button");
+      f = card.querySelector(".fav");
     f.textContent = yes ? "♥" : "♡";
     f.setAttribute("aria-pressed", yes);
     card.hidden = $("#filter").getAttribute("aria-pressed") === "true" && !yes;
@@ -209,6 +209,24 @@ $("#stats").onclick = () => {
 document
   .querySelectorAll("[data-mode]")
   .forEach((b) => (b.onclick = () => setup(b.dataset.mode)));
+function quickStart(id, mode) {
+  if (!games.some(([key]) => key === id) || !["duel", "solo"].includes(mode))
+    return;
+  start(mode, 2, randomSeed(), {
+    quick: true,
+    fixed: id,
+    page: new URL(gameHref(id), location.origin).href,
+    name: title(id),
+  });
+}
+document.querySelectorAll("[data-quick]").forEach((button) => {
+  button.onclick = () =>
+    quickStart(
+      button.closest("[data-card]").dataset.card,
+      button.dataset.quick,
+    );
+  button.disabled = false;
+});
 if (!portable)
   $("#privacy").onclick = () => {
     box(
@@ -739,14 +757,15 @@ function finish() {
  ${record ? `<strong>★ ${L("New device best", "刷新本机纪录")} · ${bestLabel(r.id)}</strong>` : ""}
  <div class="stand">${m.score.map((s, i) => `<span>${player(i)} · <b>${s}</b></span>`).join("")}</div>
  ${!over ? "<p>" + L("Up next: ", "下一局：") + title(currentRound().id) + (m.score.length > 2 ? " · " + m.queue.slice(0, 2).map(player).join(" / ") : "") + "</p>" : ""}
- <p>${btn("next", over ? (m.preset ? L("Replay link", "重玩此挑战") : L("New match", "再来一场")) : L("Next round", "下一回合"))}</p>
+ <p>${btn("next", over ? (m.preset && !m.preset.quick ? L("Replay link", "重玩此挑战") : L("New match", "再来一场")) : L("Next round", "下一回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}
  ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + '<p><output id="share-result"></output></p>' : ""}`);
   if (m.mode === "cup") showBracket(m);
   $("#next").onclick = () => {
     if (over) {
       count("rematch", m.mode, r.id);
-      if (m.preset) start(m.mode, m.score.length, m.seed, m.preset);
+      if (m.preset?.quick) quickStart(r.id, m.mode);
+      else if (m.preset) start(m.mode, m.score.length, m.seed, m.preset);
       else if (m.mode === "daily") start("daily", 2, m.seed);
       else setup(m.mode);
     } else ready();
@@ -762,6 +781,19 @@ function finish() {
       zh,
     });
   if (!over) return;
+  if (m.preset?.quick && m.started) {
+    const ids = [...document.querySelectorAll("[data-card]:not([hidden])")].map(
+      (card) => card.dataset.card,
+    );
+    const next = ids[(ids.indexOf(r.id) + 1) % ids.length];
+    if (next && next !== r.id) {
+      $("#next").insertAdjacentHTML(
+        "afterend",
+        btn("switch-game", L("Try ", "换一个 · ") + title(next), ""),
+      );
+      $("#switch-game").onclick = () => quickStart(next, m.mode);
+    }
+  }
   const isDaily = m.mode === "daily";
   const link =
     (m.preset?.page ?? (isDaily ? dailyPage : publicPage)) +
