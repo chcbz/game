@@ -1,4 +1,4 @@
-# CHCBZ Games · Party Arena
+# Hugh Games · Party Arena
 
 [English](https://game.chcbz.net/) · [中文](https://game.chcbz.net/zh/) · [经典街机](https://game.chcbz.net/classic/)
 
@@ -37,7 +37,7 @@ chmod 755 "$release"
 readlink -f "$site_dir/current"
 ln -s "$release" "$release.next"
 mv -Tf "$release.next" "$site_dir/current"
-curl -fsS https://game.chcbz.net/zh/ | grep -q '聚会擂台'
+curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 ```
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。

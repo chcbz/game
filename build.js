@@ -47,11 +47,11 @@ for (const zh of [false, true]) {
       .join("");
     put(
       path + "index.html",
-      `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${title} | CHCBZ Games</title>
+      `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${title} | Hugh Games</title>
  <meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf1"><meta name="robots" content="max-image-preview:large">
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  <link rel="icon" href="/arena.svg"><link rel="stylesheet" href="/arena.css"><script type="module" src="/arena.js"></script></head>
- <body data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">CHCBZ<span>Games</span></a>
+ <body data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><a href="#games">${L("Games", "游戏")}</a><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero"><div class="copy"><div class="tag">${item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${item ? L(item[2], item[3]) : L("Party Arena", "聚会擂台")}</h1>

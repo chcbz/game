@@ -345,7 +345,7 @@ function finish() {
     try {
       if (navigator.share)
         await navigator.share({
-          title: "CHCBZ Games",
+          title: "Hugh Games",
           text: heading,
           url: link,
         });
@@ -367,7 +367,7 @@ function finish() {
     c.fillRect(0, 0, 960, 1080);
     c.fillStyle = "#211e2c";
     c.font = "bold 44px sans-serif";
-    c.fillText("CHCBZ / PARTY ARENA", 64, 105);
+    c.fillText("Hugh Games / Party Arena", 64, 105);
     c.font = "bold 78px sans-serif";
     c.fillText(heading, 64, 230, 830);
     c.font = "bold 40px sans-serif";
