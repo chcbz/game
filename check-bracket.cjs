@@ -89,30 +89,32 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           p.click("#cup-svg"),
         ]);
         assert.equal(file.suggestedFilename(), "hugh-bracket-" + n + ".svg");
-        const svg = await fs.readFile(await file.path(), "utf8");
-        const rendered = await p.evaluate(async (svg) => {
-          const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
-          const img = new Image();
-          img.src = URL.createObjectURL(
-            new Blob([svg], { type: "image/svg+xml" }),
-          );
-          await img.decode();
-          const canvas = document.createElement("canvas");
-          canvas.width = 1120;
-          canvas.height = 790;
-          canvas.getContext("2d").drawImage(img, 0, 0);
-          URL.revokeObjectURL(img.src);
-          return {
-            url: doc.querySelector("a").getAttribute("href"),
-            image: canvas.toDataURL(),
-            wins: doc.querySelectorAll('rect[fill="#a1e0c3"]').length,
-          };
-        }, svg);
+        // Open the downloaded file itself, not a blob: image injected into
+        // the production page (its CSP intentionally permits only self).
+        const dir = await fs.mkdtemp(
+          require("node:os").tmpdir() + "/hugh-print-",
+        );
+        const target = dir + "/" + file.suggestedFilename();
+        await file.saveAs(target);
+        const viewer = await b.newPage({
+          viewport: { width: 1120, height: 790 },
+        });
+        let rendered;
+        try {
+          await viewer.goto(require("node:url").pathToFileURL(target).href);
+          rendered = await viewer.evaluate(() => ({
+            url: document.querySelector("a").getAttribute("href"),
+            wins: document.querySelectorAll('rect[fill="#a1e0c3"]').length,
+          }));
+          rendered.image = await viewer.screenshot();
+        } finally {
+          await viewer.close();
+          await fs.unlink(target);
+          await fs.rmdir(dir);
+        }
         assert.equal(rendered.wins, final ? n - 1 : 0);
         if (process.env.VERIFY_QR) {
-          const png = require("pngjs").PNG.sync.read(
-            Buffer.from(rendered.image.split(",")[1], "base64"),
-          );
+          const png = require("pngjs").PNG.sync.read(rendered.image);
           assert.equal(
             require("jsqr")(png.data, png.width, png.height)?.data,
             rendered.url,
