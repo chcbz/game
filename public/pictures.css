@@ -164,3 +164,62 @@ main h1,
   width: 400px;
   height: auto;
 }
+#pair {
+  display: inline-flex;
+  margin-bottom: 12px;
+  border: var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 3px;
+  gap: 3px;
+  scroll-margin: 80px;
+}
+#pair button {
+  padding: 8px 14px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+#pair button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+}
+#progress {
+  display: block;
+}
+#grid .both {
+  background: #9becbe;
+}
+#grid .split {
+  background: #ffdf72;
+}
+#grid .covered {
+  background: var(--ink);
+  color: var(--sun);
+  border: 2px solid #fffaf1;
+}
+#points {
+  margin-top: 10px;
+  background: #fffaf1;
+  padding: 8px 12px;
+  border: var(--line);
+  border-radius: 14px;
+  font-size: 15px;
+}
+#points div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+#score-kit[hidden] {
+  display: none;
+}
+#score-kit summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+#card-body {
+  text-align: center;
+}
+#card-body .btn {
+  margin: 8px;
+}

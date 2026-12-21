@@ -19,8 +19,8 @@ export function picturesPage({ origin, base, lang, L }) {
     title:
       name + L(" – 5 Second Picture Memory Game", " · 5 秒看图记位置小游戏"),
     description: L(
-      "Memorize nine pictures in five seconds. Find 2, 3, then 4 hidden objects in a 3×3 grid. Play the daily puzzle or send a scan-to-play card.",
-      "用 5 秒记住九宫格里的图片，三轮依次找回 2、3、4 个图案。每天一套新题，也能发张图片给朋友扫码作答。",
+      "Remember nine pictures in five seconds. Play solo or pass one phone between two players. Find 2, 3, then 4 hidden objects and compare scores out of nine.",
+      "5 秒记住九宫格，三轮找回 2、3、4 个图案。单人挑战或双人共用一部手机，满分 9 分。",
     ),
     category: "GameApplication",
     slug: "visual-memory-test/",
@@ -28,21 +28,27 @@ export function picturesPage({ origin, base, lang, L }) {
     preload: "picture-rules",
     body: `<section id="memory" class="ready" aria-label="${name}">
 <div id="grid"><noscript>${boardArt(boards(17)[0].cells)}</noscript></div>
-<div id="controls"><b id="progress"></b><h2 id="task" role="status">${L("Remember the positions", "记住图案的位置")}</h2>
+<div id="controls"><div id="pair" hidden><button id="solo-mode">${L("Solo","单人")}</button><button id="pair-mode">${L("2 players","双人轮流")}</button></div>
+<b id="progress"></b><h2 id="task" role="status">${L("Remember the positions", "记住图案的位置")}</h2>
 <div id="prompt"></div>
+<div id="points" hidden></div>
 <div id="buttons"><button id="go" class="btn dark" disabled>${L("Start · 5s", "开始 · 5 秒")}</button>
 <button id="undo" class="btn" hidden>${L("Undo", "撤销")}</button>
 <button id="fresh" class="btn" disabled>${L("New puzzle", "换一组")}</button></div>
-<div id="sharing" hidden><button id="send">${L("Share puzzle", "分享题目")}</button>
+<div id="sharing" hidden><button id="again-pair" hidden>${L("Play 2P · New set","换新题玩双人")}</button><button id="send">${L("Share puzzle", "分享题目")}</button>
 <button id="poster">${L("Save picture challenge", "保存看图挑战卡")} ↓</button><output id="note"></output></div>
 <details id="lookup" hidden><summary>${L("Have a card number?", "输入挑战卡编号")}</summary>
 <label for="number">${L("Card #", "编号 #")}</label><input id="number" inputmode="numeric" autocomplete="off" size="10" maxlength="12">
 <button id="join">${L("Answer", "答题")} →</button><output id="error"></output></details>
 </div></section>
+<details id="score-kit" class="info" hidden><summary>${L("Share your score card and QR","分享成绩卡与二维码")}</summary><div id="card-body"></div></details>
 <noscript>${L("Cover the example above. Which picture was in the middle? Enable JavaScript to play three rounds.", "遮住上面的示例图，中间是什么？开启 JavaScript 可以玩完整三轮。")}</noscript>
 <section class="info"><h2>${L("How to play the picture memory game", "看图记忆游戏怎么玩？")}</h2>
 <p>${L("Study nine pictures for five seconds. When the board turns over, tap the original square of each picture in the order shown. You can also use 1–9, numbered left to right from the top. Undo a pick before checking. There’s no time limit for answering.", "每轮先看图 5 秒。翻面后，按提示顺序点出每个图案原来的位置。也可以按键盘 1–9，左上角是 1，右下角是 9。提交前可撤销，回答不限时。")}</p>
 <p>${L("Each correct position earns one point, up to nine across three different boards. For a memory trick, link the three pictures in each row into a tiny story. Compare your first attempts, not a memorized replay. This game is not a clinical assessment.", "每找对一个位置得 1 分，三轮的图案排列各不相同，共 9 分。试试把每行三个图案串成一句话。和朋友比第一次的成绩，重玩同一题可以练习。本游戏不是医学测评。")}</p>
+<h2>${L("How to play a two-player memory game on one phone","两个人怎样用一部手机玩记忆游戏？")}</h2>
+<p>${L("Choose 2 players. The other player looks away while you study the board for five seconds and answer. When the screen clears, pass it over. Both players get the same pictures, questions and time. Answers appear only after both players lock in. Player 2 goes first in round two.","选择「双人轮流」。一人看图 5 秒并答题，另一人先移开视线。屏幕遮住答案后交给对方，两人看到的图片、题目和计时相同。两人都提交后才揭晓答案，第二轮由玩家 2 先手。")}</p>
+<p>${L("The higher total wins; equal scores are a draw. Share a two-player link to replay the set on another device. The score card shows both totals and its QR opens a solo challenge against the higher score. No live connection required.","三轮总分高者获胜，同分算平局。双人链接可在另一台设备重玩原题；成绩卡展示双方总分，扫码则是单人挑战较高分。不需要联机。")}</p>
 <h2>${L("Send a five-second picture challenge", "怎样发起五秒看图挑战？")}</h2>
 <p>${L("Save the card before playing or after the final round. Give a friend five seconds to study it. Scanning the QR skips straight to the first question without showing the board again. Can’t scan? Enter the card number above. You can also share the puzzle link. It starts with a timed look at the same pictures.", "开局前或三轮结束后保存挑战卡，让朋友看 5 秒。扫码直接进入第一轮答题，不再展示原图。不能扫码时可以在上方输入挑战卡编号。也可以分享题目链接，打开后从同一组图片的计时看图开始。")}</p>
 <details id="sample"><summary>${L("Try a scan-to-play example · #513", "试一张扫码挑战卡 · #513")}</summary>

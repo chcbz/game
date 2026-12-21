@@ -106,7 +106,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             paths.includes(link[1].split("#")[0])) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
+            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|visual-memory-test\/#pair|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -404,4 +404,22 @@ test("localized game stills are visible, unique and mapped to the right question
     assert.equal(html.match(/data-correct="false"/g).length, 1);
   }
   assert.equal(questions.size, 24);
+});
+
+test("crawler allowlist covers every published sitemap route without queries", () => {
+  const config = readFileSync("deploy/game.chcbz.net.conf", "utf8");
+  const line = config
+    .split("\n")
+    .find((s) => s.includes("(?<hugh_public_path>"));
+  const rule = new RegExp(JSON.parse(line.trim().split(" ")[0]).slice(1));
+  for (const map of ["/sitemap.xml", "/video-sitemap.xml"]) {
+    for (const [, url] of read(map).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const path = new URL(url).pathname;
+      assert.equal(
+        rule.exec(path + "?ignored=1")?.groups.hugh_public_path,
+        path,
+      );
+      assert.equal(rule.exec(path + "private/"), null);
+    }
+  }
 });

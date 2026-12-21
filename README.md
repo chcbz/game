@@ -16,6 +16,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
+| [Two-player picture memory game](https://game.chcbz.net/visual-memory-test/#pair) | [同屏双人看图记忆](https://game.chcbz.net/zh/visual-memory-test/#pair) | Take turns on one phone. Each player gets five seconds per board. [Try the same set](https://game.chcbz.net/visual-memory-test/#pair/914) with a friend. |
 | [Visual memory test with pictures](https://game.chcbz.net/visual-memory-test/) | [五秒看图记忆挑战](https://game.chcbz.net/zh/visual-memory-test/) | Study nine objects and answer 2 → 3 → 4 prompts. [Six shareable cards · 中英挑战卡](docs/memory/) |
 | [Choice reaction time test](https://game.chcbz.net/choice-reaction-time-test/) | [选择反应时测试](https://game.chcbz.net/zh/choice-reaction-time-test/) | Try 2 or 4 keys. Beat [11/12 at 450 ms](https://game.chcbz.net/choice-reaction-time-test/#choice/4/11/450) or share your own score. |
 | [Hick’s law experiment](https://game.chcbz.net/choice-reaction-time-test/#experiment) | [希克定律课堂实验](https://game.chcbz.net/zh/choice-reaction-time-test/#experiment) | Run 48 trials in either order, pool correct times and export CSV. [Offline ZIP · 离线课堂包](https://github.com/chcbz/game/releases/download/choice-lab-v1/hugh-choice-lab.zip) · [A4 worksheet](https://game.chcbz.net/print/choice-lab-en.pdf) · [中文实验单](https://game.chcbz.net/print/choice-lab-zh.pdf) |
@@ -205,7 +206,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
-[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 48 个游戏页面、两个视频页和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求、视频、视频海报和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
+[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将站点地图内全部页面和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求、视频、视频海报和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
 
 ## 双人点击拔河
 
@@ -341,3 +342,7 @@ systemctl --user list-timers hugh-games-daily.timer
 ### Choice reaction classroom kit · 选择反应时课堂包
 
 Run `node lab/choice-build.js` with esbuild and the zip command installed. Extract `portal-out/hugh-choice-lab.zip` and open `choice-en.html` or `choice-zh.html` locally. Each page contains its own worksheet. Only the language switch needs the other HTML file. Save the CSV before leaving the page. Activity and score links open the online game. To regenerate the A4 sheets, run `node choice-lab.mjs` with Playwright Chromium before building. Test the extracted files with `CHOICE_DIR=portal-out/choice node check-choice-lab.cjs`.
+
+### Visual memory · 双人看图记忆
+
+`#pair` 打开今天的双人模式，`#pair/513` 复现固定题组。每轮两人各看五秒，第二轮交换先手。两人都答完才评分，答题记录只保留在当前对局。双人链接不含比分；主动下载的双人成绩卡展示双方总分，二维码用 `#pic/题号/较高分` 发起单人挑战。印刷题卡的 `#card/题号` 仍直接进入单人答题。运行 `node check-picture-pair.cjs` 和 `node check-pictures.cjs` 分别检查手机与键盘交接、二维码、离线重玩及单人兼容性。设置 `VERIFY_QR=1` 可用 pngjs 和 jsQR 验证成绩卡。

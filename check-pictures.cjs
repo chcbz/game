@@ -102,6 +102,9 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       }
       assert.match(await p.innerText("#task"), /9\/9/);
       await screenshot("result");
+      await p.click("#score-kit summary");
+      await require("./check-card.cjs")(p, url + "#pic/513/9", "memory");
+      await p.click("#score-kit summary");
       await p.click("#send");
       assert.equal(await p.evaluate(() => window.link), url + "#pic/513/9");
       await p.goto(url);

@@ -27,6 +27,8 @@ await visit("/sitemap.xml?private=x","bingbot/2.0");
 await visit("/video-sitemap.xml?private=x","bingbot/2.0");
 await visit("/pause/zh.mp4","Googlebot");
 await visit("/pause-at-10/private/","Googlebot");
+await visit("/zh/visual-memory-test/513/","Googlebot");
+await visit("/choice-reaction-time-test/index.html","Googlebot");
 await visit("/zh/","Baiduspider");
 await visit("/zh/","DuckDuckBot");
 await visit("/zh/","YandexBot");
@@ -42,6 +44,8 @@ assert.notEqual((await visitCount("not-published")).status,204);
 assert.match(readFileSync(dir+"/counts.log","utf8").trim(),/^\d{4}-\d\d-\d\d \/_counts\/zh\/10-second-challenge\/invite\/view\/none\/none$/);
 assert.equal((await visitCount("pause-at-10")).status,204);
 const log=readFileSync(dir+"/crawl.log","utf8").trim().split("\n");
+assert.deepEqual(reportPaths(),paths.slice().sort(),"Missing or unexpected public crawler routes");
+function reportPaths(){return log.filter(s=>s.includes(" google ")).map(s=>s.split(" ").at(-1)).sort()}
 assert.equal(log.length,paths.length+6);
 for(const line of log)assert.match(line,/^\d{4}-\d\d-\d\d (google|bing|baidu|duckduckgo|yandex) 200 \/[a-z0-9.\/-]*$/);
 const report=JSON.parse(execFileSync(process.execPath,["crawl-report.js",dir])).unverifiedCrawlerClaims;

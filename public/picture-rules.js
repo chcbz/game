@@ -76,11 +76,12 @@ export function boards(seed) {
   }));
 }
 export function invitation(hash) {
-  const m = /^#(pic|card)\/(0|[1-9]\d{0,9})(?:\/([0-9]))?$/.exec(hash);
-  if (!m || +m[2] > 4294967295 || (m[1] === "card" && m[3] !== undefined))
+  const m = /^#(pic|card|pair)\/(0|[1-9]\d{0,9})(?:\/([0-9]))?$/.exec(hash);
+  if (!m || +m[2] > 4294967295 || (m[1] !== "pic" && m[3] !== undefined))
     return null;
   return {
     seed: +m[2],
+    pair: m[1] === "pair",
     scan: m[1] === "card",
     goal: m[3] === undefined ? null : +m[3],
   };
@@ -91,6 +92,16 @@ export function evaluate(board, picks) {
     slot: board.cells.indexOf(icon),
     hit: board.cells[picks[i]] === icon,
   }));
+}
+// A player's marks and points are only computed once both turns are in.
+export function duelResult(board, turns) {
+  if (
+    turns.length !== 2 ||
+    ![0, 1].every((i) => turns[i]?.length === board.asks.length)
+  )
+    return null;
+  const marks = turns.map((picks) => evaluate(board, picks));
+  return { marks, points: marks.map((row) => row.filter((m) => m.hit).length) };
 }
 export function iconArt(id) {
   const [, , color, body, detail] = pictures[id];

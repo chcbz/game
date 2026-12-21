@@ -2,6 +2,7 @@ import {
   boards,
   invitation,
   evaluate,
+  duelResult,
   pictures,
   iconArt,
   boardArt,
@@ -16,9 +17,36 @@ const icon = (id) =>
   `<svg viewBox="0 0 80 80" aria-hidden="true">${iconArt(id)}</svg>`;
 let seed, goal, set, index, total, stage, picks, interval;
 const board = () => set[index];
+let pair, player, turns, scores, roundResult;
+const playerName = (n) => L("P", "玩家 ") + (n + 1);
+const duelScore = () => scores.join(" : ");
+function restart() {
+  total = index = player = 0;
+  turns = [];
+  scores = [0, 0];
+  roundResult = null;
+}
+function setupMode(two, fresh = false) {
+  const n = fresh ? crypto.getRandomValues(new Uint32Array(1))[0] : seed;
+  history.replaceState(null, "", (two ? "#pair/" : "#pic/") + n);
+  load();
+}
+$("again-pair").onclick = () => setupMode(true, true);
+$("pair-mode").onclick = () => {
+  if (!pair) setupMode(true);
+};
+$("solo-mode").onclick = () => {
+  if (pair) setupMode(false);
+};
 function show(next, task, action) {
   clearInterval(interval);
   stage = next;
+  $("pair").hidden = next !== "ready";
+  $("points").hidden = true;
+  $("points").replaceChildren();
+  $("score-kit").hidden = next !== "done";
+  $("score-kit").open = false;
+  $("card-body").replaceChildren();
   $("sample").open = false;
   $("sample").hidden = !["ready", "done"].includes(next);
   $("memory").classList.toggle("ready", next === "ready");
@@ -31,6 +59,13 @@ function show(next, task, action) {
     L(" / 3 · ", " / 3 轮 · ") +
     total +
     " / 9";
+  if (pair) {
+    $("progress").textContent =
+      L("Round ", "第 ") +
+      (index + 1) +
+      L("/3 · ", "/3 轮 · ") +
+      (next === "review" || next === "done" ? duelScore() : playerName(player));
+  }
   $("task").textContent = task;
   $("prompt").textContent = "";
   $("go").textContent = action;
@@ -39,6 +74,11 @@ function show(next, task, action) {
   $("undo").hidden = next !== "answer";
   $("sharing").hidden = $("fresh").hidden = !["done", "ready"].includes(next);
   $("fresh").disabled = false;
+  $("poster").hidden = pair;
+  $("again-pair").hidden = pair || next !== "done";
+  $("send").textContent = pair
+    ? L("Share 2P set", "分享双人题组")
+    : L("Share puzzle", "分享题目");
   $("note").textContent = "";
 }
 function load() {
@@ -47,8 +87,11 @@ function load() {
   seed = invite?.seed ?? day;
   goal = invite?.goal ?? null;
   set = boards(seed);
-  total = index = 0;
-  $("language").href = language + (invite ? location.hash : "");
+  pair = location.hash === "#pair" || Boolean(invite?.pair);
+  restart();
+  $("pair-mode").setAttribute("aria-pressed", String(pair));
+  $("solo-mode").setAttribute("aria-pressed", String(!pair));
+  $("language").href = language + (invite || pair ? location.hash : "");
   if (invite?.scan) {
     answer();
     $("progress").textContent = L("From card #", "挑战卡 #") + seed;
@@ -70,12 +113,24 @@ function load() {
     goal === null
       ? L("The pictures change when you start.", "记住开局后的新图片。")
       : L("Friend’s target: ", "好友目标：") + goal + "/9";
+  if (pair) {
+    $("task").textContent = L(
+      "Two players · One screen",
+      "双人轮流 · 一部手机",
+    );
+    $("go").textContent = L("P1 start · 5s", "玩家 1 开始 · 5 秒");
+    $("prompt").textContent = L(
+      "P2 looks away until the board is covered.",
+      "玩家 2 先移开视线，等遮住答案再接手。",
+    );
+    $("memory").scrollIntoView({ block: "nearest" });
+  }
   $("grid").innerHTML = boardArt(boards(seed === 17 ? 18 : 17)[0].cells);
 }
 function render() {
   const check = stage === "review" || stage === "done";
   const study = stage === "study";
-  const marks = check ? evaluate(board(), picks) : [];
+  const marks = check && !pair ? evaluate(board(), picks) : [];
   $("grid").replaceChildren(
     ...board().cells.map((id, i) => {
       const b = document.createElement("button");
@@ -91,7 +146,13 @@ function render() {
         pos !== -1 ||
         picks.length === board().asks.length;
       const mark = marks.find((m) => m.slot === i);
-      if (mark) b.className = mark.hit ? "hit" : "miss";
+      if (pair && check) {
+        const pos = roundResult.marks[0].findIndex((m) => m.slot === i);
+        if (pos !== -1) {
+          const hits = roundResult.marks.filter((row) => row[pos].hit).length;
+          b.className = ["miss", "split", "both"][hits];
+        }
+      } else if (mark) b.className = mark.hit ? "hit" : "miss";
       else if (!check && pos !== -1) b.className = "picked";
       b.onclick = () => pick(i);
       return b;
@@ -100,7 +161,11 @@ function render() {
 }
 function study() {
   picks = [];
-  show("study", L("Remember · 5", "记位置 · 5"), L("Hide now", "提前翻面"));
+  show(
+    "study",
+    L("Remember · 5", "记位置 · 5"),
+    pair ? "" : L("Hide now", "提前翻面"),
+  );
   render();
   $("memory").scrollIntoView({ block: "start" });
   const end = performance.now() + 5000;
@@ -133,7 +198,7 @@ function promptPick() {
       "/" +
       board().asks.length;
   $("go").hidden = !ready;
-  $("go").textContent = L("Check", "确认");
+  $("go").textContent = pair ? L("Lock in", "提交") : L("Check", "确认");
   $("undo").disabled = !picks.length;
   render();
 }
@@ -147,7 +212,103 @@ function pick(slot) {
   picks.push(slot);
   promptPick();
 }
+function duelCheck() {
+  turns[player] = picks.slice();
+  if (!turns[1 - player]) {
+    player = 1 - player;
+    picks = [];
+    show(
+      "pass",
+      L("Pass to ", "交给") + playerName(player),
+      L("Ready · 5s", "准备好了 · 5 秒"),
+    );
+    $("prompt").textContent = L(
+      "First answers hidden. Take your own five seconds.",
+      "已遮住上一位的答案，接手后再开始看图。",
+    );
+    $("grid").replaceChildren(
+      ...board().cells.map(() => {
+        const b = document.createElement("button");
+        b.className = "covered";
+        b.textContent = "?";
+        b.disabled = true;
+        return b;
+      }),
+    );
+    return;
+  }
+  roundResult = duelResult(board(), turns);
+  scores = scores.map((score, i) => score + roundResult.points[i]);
+  const final = index === 2;
+  const winner =
+    scores[0] === scores[1]
+      ? L("Draw", "平局")
+      : playerName(scores[0] > scores[1] ? 0 : 1) + L(" wins", " 获胜");
+  show(
+    final ? "done" : "review",
+    final ? winner : L("Round results", "本轮双方成绩"),
+    final
+      ? L("Replay · P1", "重玩 · 玩家 1")
+      : playerName(1 - (index % 2)) + L(" next · 5s", " 先手 · 5 秒"),
+  );
+  $("prompt").textContent = final
+    ? L("Final score · ", "总比分 · ") + duelScore()
+    : L(
+        "Next player starts. The other looks away.",
+        "下一位先手，另一人请移开视线。",
+      );
+  const points = $("points");
+  points.hidden = false;
+  const header = document.createElement("b");
+  header.textContent =
+    L("This round · ", "本轮 · ") + roundResult.points.join(" : ");
+  points.append(header);
+  roundResult.marks[0].forEach(({ icon, slot }, j) => {
+    const row = document.createElement("div");
+    for (const text of [
+      label(icon) + " → " + (slot + 1),
+      ...roundResult.marks.map(
+        (marks, i) => playerName(i) + (marks[j].hit ? " ✓" : " ✗"),
+      ),
+    ]) {
+      const item = document.createElement("span");
+      item.textContent = text;
+      row.append(item);
+    }
+    points.append(row);
+  });
+  render();
+  if (final) scoreKit();
+}
+function scoreKit() {
+  const anchor = document.createElement("span");
+  const wrapper = document.createElement("p");
+  wrapper.append(anchor);
+  $("card-body").append(wrapper);
+  const target = pair ? Math.max(...scores) : total;
+  const link = path + "#pic/" + seed + "/" + target;
+  const result = {
+    file: "memory",
+    title: L("Picture memory", "看图记忆挑战"),
+    score: pair ? duelScore() : total + " / 9",
+    detail: pair
+      ? L("P1 vs P2 · Solo target ", "玩家 1 对玩家 2 · 单人目标 ") +
+        target +
+        "/9"
+      : L("3 rounds · 5 seconds each", "三轮挑战 · 每轮 5 秒"),
+    prompt: L("Try the same set", "来挑战同一组题"),
+  };
+  anchor.textContent = pair
+    ? L("Scan to take on the top score solo.", "扫码单人挑战本场最高分。")
+    : L("Scan to try my score.", "扫码挑战我的分数。");
+  import("./score-card.js")
+    .then(({ offerCard }) => offerCard(anchor, link, L, result))
+    .catch(() => {
+      if (anchor.isConnected) anchor.textContent = link;
+    });
+}
 function check() {
+  if (pair) return duelCheck();
   const marks = evaluate(board(), picks);
   total += marks.filter((m) => m.hit).length;
   const done = index === 2;
@@ -171,14 +332,19 @@ function check() {
     )
     .join(" · ");
   render();
+  if (done) scoreKit();
 }
 $("go").onclick = () => {
   if (stage === "study") answer();
   else if (stage === "answer") {
     if (picks.length === board().asks.length) check();
   } else {
-    if (stage === "review") index++;
-    else index = total = 0;
+    if (stage === "review") {
+      index++;
+      turns = [];
+      roundResult = null;
+      player = index % 2;
+    } else if (stage !== "pass") restart();
     study();
   }
 };
@@ -217,16 +383,11 @@ $("join").onclick = () => {
 $("number").onkeydown = (e) => {
   if (e.key === "Enter") $("join").click();
 };
-$("fresh").onclick = () => {
-  history.replaceState(
-    null,
-    "",
-    "#pic/" + crypto.getRandomValues(new Uint32Array(1))[0],
-  );
-  load();
-};
+$("fresh").onclick = () => setupMode(pair, true);
 $("send").onclick = async () => {
-  const url = path + "#pic/" + seed + (stage === "done" ? "/" + total : "");
+  const url = pair
+    ? path + "#pair/" + seed
+    : path + "#pic/" + seed + (stage === "done" ? "/" + total : "");
   try {
     if (navigator.share) {
       await navigator.share({ title: document.title, url });
