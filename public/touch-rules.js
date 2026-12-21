@@ -1,9 +1,9 @@
 // Coordinates are relative to the test pad, never the whole display.
 export const columns = 4,
   rows = 6;
-export function square(x, y) {
+export function square(x, y, width = columns, height = rows) {
   if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return null;
-  return Math.floor(y * rows) * columns + Math.floor(x * columns);
+  return Math.floor(y * height) * width + Math.floor(x * width);
 }
 export const rounds = [
   [6, 17],

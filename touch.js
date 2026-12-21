@@ -10,19 +10,17 @@ export function touch({ origin, base, lang, L }) {
     name,
     title:
       name +
-      L(
-        " Online – Touchscreen & Two-Finger Check",
-        " · 在线触屏检测与双指同按",
-      ),
+      L(" Online – Full Screen & Two Fingers", " · 全屏断触检测与双指同按"),
     description: L(
-      "Test your touchscreen online. Hold several fingers on the grid, check the peak count or play five rounds together on one phone.",
-      "在下方同时按住多根手指，查看触点峰值。也可以两个人用一部手机，挑战五轮双指同按。",
+      "Test your touchscreen online. Check 96 zones in full screen, count simultaneous touches or play a two-finger challenge on one phone.",
+      "全屏划过 96 格，排查手机屏幕断触。也可测多指同按峰值，或两个人用一部手机挑战五轮双指同按。",
     ),
     slug: "multi-touch-test/",
     asset: "touch",
     preload: "touch-rules",
     category: "UtilitiesApplication",
-    body: `<section id="test" aria-label="${name}">
+    body: `<a id="screen-link" href="#screen">${L("Full screen touch test · 96 zones", "全屏断触测试 · 96 格")} ↓</a>
+ <section id="test" aria-label="${name}">
  <div id="switch"><button id="free" aria-pressed="true">${L("Touch test", "触屏检测")}</button><button id="sync" aria-pressed="false">${L("Two fingers", "双人同按")}</button><button id="reset">${L("Reset", "重测")} ↻</button></div>
  <div id="stats"><span>${L("Now", "当前")} <b id="now">0</b></span><span>${L("Peak", "峰值")} <b id="peak">0</b></span><span id="progress"></span></div>
  <div id="surface" aria-describedby="hint">${Array.from({ length: columns * rows }, () => "<span></span>").join("")}</div>
@@ -30,6 +28,25 @@ export function touch({ origin, base, lang, L }) {
  </section>
  <div class="routes"><a href="${base}same-phone-games/">${L("Play on one phone", "一部手机双人游戏")} ↗</a><a href="${base}2-player-rhythm-game/">${L("Rhythm duet", "双人节奏合拍")} ↗</a><button id="copy">${L("Copy test link", "复制测试链接")}</button></div>
  <output id="copied"></output>
+ <section class="info" id="screen">
+ <h2>${L("Full screen touch test: how to check for dead zones", "全屏触摸测试：手机屏幕断触怎么测？")}</h2>
+ <p>${L("Drag one finger slowly along each row. Move the toolbar to reach the cells behind it. Lift your finger and tap any dark square directly. Only sampled touches turn green; a fast swipe may leave gaps.", "用一根手指逐行缓慢划过，点「移栏」检查被挡住的格子。抬手后单独点按暗格。只有实际收到触摸的格子才变绿，快速划动可能漏采。")}</p>
+ <button id="scan" class="btn dark" disabled>${L("Start full screen test", "开始全屏测试")} ↗</button>
+ <button id="copy-scan" class="btn">${L("Copy test link", "复制测试链接")}</button>
+ <output id="scan-link"></output>
+ <div id="review" hidden><output id="total"></output><div id="map" aria-hidden="true"></div>
+ <button class="btn" id="next-pair">${L("Try the two-finger challenge", "挑战双人同按")} →</button></div>
+ <p>${L("Where full screen is unavailable, the grid fills the browser viewport. System gestures, camera cutouts and browser bars can hide the edges. Rotating or resizing clears the grid. Repeat in landscape: a gap alone does not prove a hardware fault.", "不支持全屏时，网格铺满浏览器可用区域。系统手势、摄像头开孔或地址栏可能遮挡边缘。旋转或改变窗口大小会清空网格。换横屏复测，不能仅凭空格判定硬件损坏。")}</p>
+ </section>
+ <dialog id="scanner" aria-label="${L("Touch coverage", "触屏覆盖")}">
+ <div id="zones" aria-hidden="true"></div>
+ <div id="scan-tools">
+ <output id="coverage"></output>
+ <button id="swap">${L("Move bar", "移栏")} ↕</button>
+ <button id="wipe">${L("Reset", "重测")}</button>
+ <button id="finish">${L("Done", "结束")} ✓</button>
+ <small id="tip"></small>
+ </div></dialog>
  <section class="info"><h2>${L("How many fingers can my phone detect?", "手机能识别几根手指？")}</h2>
  <p>${L("On an iPhone, Android phone or touchscreen computer, hold one finger on the grid. Add fingers one by one without lifting. Now counts simultaneous contacts inside the pad, not taps. Peak is the highest count observed since reset. A mouse or stylus does not count.", "在 iPhone、安卓手机或触屏电脑上，按住一格不放，逐根增加手指。「当前」是测试区内同时按住的触点数，不是累计点击数；「峰值」是重测后观察到的最大值。鼠标和触控笔不计入。")}</p>
  <h2>${L("How do I check for missed touches?", "触屏有一块没反应，怎么排查？")}</h2>

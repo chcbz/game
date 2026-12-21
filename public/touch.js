@@ -81,7 +81,11 @@ function reset() {
   state = session();
   $("free").setAttribute("aria-pressed", !sync);
   $("sync").setAttribute("aria-pressed", sync);
-  $("language").hash = sync ? "#sync" : "";
+  $("language").hash = sync
+    ? "#sync"
+    : location.hash === "#screen"
+      ? "#screen"
+      : "";
   $("copied").textContent = "";
   clear();
 }
@@ -160,3 +164,117 @@ window.addEventListener("hashchange", reset);
 reset();
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// The scan is independent of the two-player game. No pointer trails or
+// inferred lines: only mark positions actually delivered by the browser.
+const scanner = $("scanner"),
+  zones = $("zones"),
+  tools = $("scan-tools");
+const touched = new Set();
+let width,
+  height,
+  cols,
+  lines,
+  entered = false;
+function count() {
+  $("coverage").textContent = touched.size + "/96";
+}
+function setup(resized = false) {
+  width = zones.clientWidth;
+  height = zones.clientHeight;
+  cols = width > height ? 12 : 8;
+  lines = 96 / cols;
+  touched.clear();
+  zones.classList.toggle("wide", cols === 12);
+  zones.replaceChildren(
+    ...Array.from({ length: 96 }, () => document.createElement("i")),
+  );
+  count();
+  $("tip").textContent = resized
+    ? L("Size changed · Start again", "尺寸变化，请重新划动")
+    : L("Trace slowly · Tap gaps", "慢慢划过，点按暗格");
+}
+function measure() {
+  if (
+    scanner.open &&
+    (zones.clientWidth !== width || zones.clientHeight !== height)
+  )
+    setup(touched.size > 0);
+}
+if (window.ResizeObserver) new ResizeObserver(measure).observe(zones);
+else window.addEventListener("resize", measure);
+function trace(e) {
+  if (e.pointerType !== "touch") {
+    $("tip").textContent = L("Touch with a finger", "请用手指触摸");
+    return;
+  }
+  measure();
+  const rect = zones.getBoundingClientRect();
+  for (const sample of [...(e.getCoalescedEvents?.() || []), e]) {
+    const pos = square(
+      (sample.clientX - rect.left) / rect.width,
+      (sample.clientY - rect.top) / rect.height,
+      cols,
+      lines,
+    );
+    if (pos === null || touched.has(pos)) continue;
+    touched.add(pos);
+    zones.children[pos].textContent = "✓";
+    count();
+    $("tip").textContent =
+      touched.size === 96
+        ? L("All reached · Tap Done", "已全部触达，点结束")
+        : L("Move bar to reach edges", "移栏可测边缘");
+  }
+}
+zones.onpointerdown = zones.onpointermove = trace;
+zones.oncontextmenu = (e) => e.preventDefault();
+$("swap").onclick = () => tools.classList.toggle("top");
+$("wipe").onclick = () => setup();
+$("finish").onclick = () => scanner.close();
+$("scan").disabled = false;
+$("scan").onclick = async () => {
+  clear();
+  $("review").hidden = true;
+  tools.classList.remove("top");
+  // The most recently opened top-layer element paints last. Request fullscreen
+  // first, otherwise the document can cover the dialog despite hit tests passing.
+  $("scan").disabled = true;
+  try {
+    if (!document.fullscreenElement && document.fullscreenEnabled) {
+      await document.documentElement.requestFullscreen();
+      entered = true;
+    }
+  } catch {
+    entered = false;
+  }
+  $("scan").disabled = false;
+  scanner.showModal();
+  setup();
+};
+scanner.onclose = () => {
+  if (entered && document.fullscreenElement === document.documentElement)
+    document.exitFullscreen().catch(() => {});
+  entered = false;
+  $("review").hidden = false;
+  $("total").textContent =
+    L("Reached ", "已触达 ") +
+    touched.size +
+    "/96 · " +
+    L("Retest: ", "待复测：") +
+    (96 - touched.size);
+  $("map").classList.toggle("wide", cols === 12);
+  $("map").replaceChildren(
+    ...Array.from(zones.children, (el) => el.cloneNode(true)),
+  );
+};
+$("next-pair").onclick = () => $("sync").click();
+$("copy-scan").onclick = async () => {
+  const url = location.origin + location.pathname + "#screen";
+  try {
+    await navigator.clipboard.writeText(url);
+    $("scan-link").textContent = L("Link copied", "已复制链接");
+  } catch {
+    $("scan-link").textContent = url;
+  }
+};

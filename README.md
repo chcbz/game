@@ -45,7 +45,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | [Offline rhythm game · HTML](https://github.com/chcbz/game/releases/download/duet-v1/hugh-duet.html) | [双人音游离线版](https://github.com/chcbz/game/releases/tag/duet-v1) | One file, two languages, one keyboard. [Save your own chart](https://game.chcbz.net/2-player-rhythm-game/#compose) · [自编谱下载](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) |
 | [Make a two-player beat pattern](https://game.chcbz.net/2-player-rhythm-game/#compose) | [自编 16 拍双人节奏谱](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) | [Four-bar call and response](https://game.chcbz.net/2-player-rhythm-game/#duet/80/llrbrrlbllrbrrlb) · [挑战 120 BPM 合作拿 14 分](https://game.chcbz.net/zh/2-player-rhythm-game/#duet/120/llrbrrlbllrbrrlb/14) |
 | [2 player rhythm game](https://game.chcbz.net/2-player-rhythm-game/) | [双人节奏默契挑战](https://game.chcbz.net/zh/2-player-rhythm-game/) | Co-op on one phone or keyboard · [Try 12/16 at 100 BPM](https://game.chcbz.net/2-player-rhythm-game/#duet/100/12) |
-| [Multi touch test online](https://game.chcbz.net/multi-touch-test/) | [触屏多点触控测试](https://game.chcbz.net/zh/multi-touch-test/) | Check peak contacts and 24 squares · [Two-finger challenge](https://game.chcbz.net/multi-touch-test/#sync) · [双人五轮同按](https://game.chcbz.net/zh/multi-touch-test/#sync) |
+| [Multi touch test online](https://game.chcbz.net/multi-touch-test/) | [触屏多点触控测试](https://game.chcbz.net/zh/multi-touch-test/) | [Full screen touch test](https://game.chcbz.net/multi-touch-test/#screen) · [全屏断触测试](https://game.chcbz.net/zh/multi-touch-test/#screen) · [Two-finger challenge](https://game.chcbz.net/multi-touch-test/#sync) · [双人五轮同按](https://game.chcbz.net/zh/multi-touch-test/#sync) |
 | [Keyboard ghosting test](https://game.chcbz.net/keyboard-ghosting-test/) | [键盘冲突测试](https://game.chcbz.net/zh/keyboard-ghosting-test/) | [W + Shift + Space](https://game.chcbz.net/keyboard-ghosting-test/#test/jump) · [移动跳跃七步排查](https://game.chcbz.net/zh/keyboard-ghosting-test/#test/jump) · [Six-key rollover check](https://game.chcbz.net/keyboard-ghosting-test/#test/six) · [双人方向键同按](https://game.chcbz.net/zh/keyboard-ghosting-test/#test/race) · [Free test](https://game.chcbz.net/keyboard-ghosting-test/#test/free) |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
@@ -407,6 +407,8 @@ BASE=http://127.0.0.1:18817 KIT_FILE=portal-out/hugh-duet.html node check-duet-k
 `node check-rollover.cjs` 使用浏览器合成键盘事件验证界面、失焦清理、预设分享和断网游戏交接，不代替实体键盘测试。生成分享封面：构建后运行 `node covers.cjs --rollover` 并重新构建。
 
 ### Multi touch test · 双指同按
+
+全屏模式点击开始才请求浏览器全屏，无法全屏时使用当前可视区域。竖屏 8×12 格、横屏 12×8 格，改变窗口尺寸后清空。移开工具栏可检查被挡住的区域；结束后查看本次覆盖图，空格要单独点按复测。用 `node check-screen.cjs` 验证全屏及降级模式。
 
 触点数来自测试区内的触摸指针，不累计点击，不使用浏览器声明的硬件触点上限。24 格只标记实际采样到的格子。双人模式只接受两个同时按住指定格子的触点，每组保持半秒，全部松开才进入下一组。链接只带模式，不上传或持久保存触点。
 

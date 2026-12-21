@@ -69,6 +69,12 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         () => document.querySelectorAll(".visited").length >= 6,
       );
       await send("touchCancel");
+      // CDP may acknowledge cancellation before the pointercancel handlers run.
+      await p.waitForFunction(
+        () => document.querySelectorAll("#surface i").length === 0,
+        null,
+        { timeout: 1000 },
+      );
       assert.equal(await p.innerText("#now"), "0");
       assert.equal(await p.innerText("#peak"), "5");
       await p.click("#reset");

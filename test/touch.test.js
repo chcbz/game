@@ -56,3 +56,18 @@ test("each pair needs distinct contacts and a release, never a sixth round", () 
   assert.equal(s.round, 5);
   assert.equal(s.ready, false);
 });
+test("full screen scans cover distinct edge positions in both orientations", () => {
+  for (const [w, h] of [
+    [8, 12],
+    [12, 8],
+  ]) {
+    const visited = new Set();
+    for (let x = 0; x < w; x++)
+      for (let y = 0; y < h; y++)
+        visited.add(square((x + 0.5) / w, (y + 0.5) / h, w, h));
+    assert.equal(visited.size, 96);
+    assert.equal(square(0, 0, w, h), 0);
+    assert.equal(square(0.999999, 0.999999, w, h), 95);
+    assert.equal(square(1, 0.5, w, h), null);
+  }
+});

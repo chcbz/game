@@ -167,7 +167,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/team-building-games/",
       );
     }
-    for (const query of ["multi touch test","触屏测试","multitouch"]) {
+    for (const query of ["multi touch test","触屏测试","multitouch","full screen touch test","touch screen dead zone test","手机屏幕断触测试"]) {
       await p.fill("#query",query);
       assert.equal(await p.locator("#find-list a").getAttribute("href"),"/zh/multi-touch-test/");
     }
