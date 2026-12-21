@@ -39,7 +39,7 @@ test("embed is standalone, unindexed, and linked from both language editions", (
 });
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
   const pages = JSON.parse(read("/offline.json"));
-  assert.equal(Object.keys(pages).length, 65);
+  assert.equal(Object.keys(pages).length, 67);
   for (const [path, html] of Object.entries(pages)) {
     assert.equal(html, read(path + "index.html"));
     if (path !== "/classic/")
@@ -69,7 +69,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
   const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
     (x) => new URL(x[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 60);
+  assert.equal(new Set(paths).size, 62);
   const titles = new Set(),
     covers = new Set();
   for (const p of paths) {
@@ -181,8 +181,8 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         ),
       );
   }
-  assert.equal(titles.size, 60);
-  assert.equal(covers.size, 60);
+  assert.equal(titles.size, 62);
+  assert.equal(covers.size, 62);
 });
 test("each preset is reproducible, playable and has a distinct game set", () => {
   const ids = games.map(([id]) => id);
@@ -208,6 +208,12 @@ test("hero priority and module hints match the active tool only", () => {
     )
       continue;
     const html = read(path + "index.html");
+    if (path.endsWith("/multi-touch-test/")) {
+      assert.ok(html.includes('rel="modulepreload" href="/touch-rules.js"'));
+      assert.ok(html.includes('src="/touch.js"'));
+      assert.equal((html.match(/<span><\/span>/g)||[]).length,24);
+      continue;
+    }
     if (path.endsWith("/keyboard-ghosting-test/")) {
       assert.ok(html.includes('rel="modulepreload" href="/rollover-rules.js"'));
       assert.ok(html.includes('src="/rollover.js"'));

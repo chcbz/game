@@ -45,6 +45,7 @@ export function rollover({ origin, base, lang, L }) {
  <section class="info"><h2>${L("Which keys work for two players?", "双人共用键盘选哪组键？")}</h2>
  <p>${L("Choose A + L. Hold A, add L, then release both. Repeat starting with L. If both orders pass, save that pair for your games. Otherwise try F + J or W + ↑. Letters refer to physical QWERTY positions.", "选择 A + L，先按住 A 再加按 L，全部松开后反过来试。两种顺序都通过就可以保存为游戏键位。若有漏键，试 F + J 或 W + ↑。字母表示标准 QWERTY 的物理位置。")}</p>
  <div class="routes"><a href="${base}same-keyboard-games/">${L("Play on one keyboard", "同键盘双人对战")} ↗</a><a href="${base}2-player-rhythm-game/">${L("Play a rhythm duet", "合作节奏挑战")} ↗</a></div>
+ <p><a href="${base}multi-touch-test/">${L("No physical keyboard? Test your touchscreen instead","没有实体键盘？试试多点触控测试")} ↗</a></p>
  <h2>${L("Ghosting or a blocked key?", "漏键和鬼键有什么区别？")}</h2>
  <p>${L("Hold W and D, then add Space. If Space works alone but never lights up with W and D, the combination may be blocked. A key lighting up without being pressed is a possible ghost input. Reverse the order, check shortcuts and repeat on another keyboard before blaming hardware.", "先按住 W 和 D，再加按空格。空格单独能用，但三键同按时一直不亮，可能是这组键被阻塞。没按的键却亮起，才可能是鬼键。换顺序、排查系统快捷键、换一把键盘复测，再判断是不是硬件问题。")}</p>
  <h2>${L("Does six keys mean 6KRO or NKRO?", "测到六个键就代表六键或全键无冲吗？")}</h2>

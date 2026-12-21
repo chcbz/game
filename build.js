@@ -1,3 +1,4 @@
+import {touch} from "./touch.js";
 import {rollover} from "./rollover.js";
 import {duet} from "./duet.js";
 import {badges} from "./public/badges.js";
@@ -122,7 +123,7 @@ for (const zh of [false, true]) {
   videos.push(rebuild.video);
   mkdirSync(out+rebuild.path,{recursive:true});
   put(rebuild.path+"index.html",rebuild.html);
-  for(const tool of [publisher,picker,choice,picturesPage,duet,rollover]){
+  for(const tool of [publisher,picker,choice,picturesPage,duet,rollover,touch]){
   const builder=tool({origin,base,lang,L});
   mkdirSync(out+builder.path,{recursive:true});
   put(builder.path+"index.html",builder.html);
@@ -388,6 +389,7 @@ for (const zh of [false, true]) {
  ${league ? `<a href="#break">${L("Brain break slides · Free PowerPoint & PDF","投屏破冰游戏 · 免费 PPT 和 PDF")} ↓</a>` : ""}
  ${cps ? `<button id="hundred-start" disabled>${L("100 clicks challenge", "100 次点击挑战")} ↗</button>` : ""}
  ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a> · <a href="#progress">${L("My progress","我的趋势")} ↓</a>` : ""}
+ ${group?.slug==="same-phone-games" || item?.[0]==="tug" ? `<p><a href="${base}multi-touch-test/"><strong>${L("Can both players tap together? Multi touch test","两人能同时按吗？多点触控测试")} ↗</strong></a></p>` : ""}
  ${keyboard || item?.[0]==="tug" ? `<p><a href="${base}cps-test/#battle/5">${L("Race for 5 seconds · 2 player clicker battle", "双人同屏手速赛 · 比一比 5 秒能按几次")} ↗</a></p>` : ""}
  ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
@@ -459,6 +461,7 @@ for (const zh of [false, true]) {
  </section>
  <section class="info" id="click-battle">
  <h2>${L("2 player clicker battle on one screen", "双人同屏手速赛怎么玩？")}</h2>
+ <a href="${base}multi-touch-test/">${L("Check two fingers on one screen", "双指同按触屏检测")} ↗</a>
  <p>${L("Pick 1, 5, 10, 30 or 60 seconds above. Choose 2P click battle. On a keyboard, use", "上方任选 1、5、10、30 或 60 秒，点「双人手速赛」。共用键盘时，分别按")} <kbd data-key-side="0">A</kbd> ${L("and","和")} <kbd data-key-side="1">L</kbd>${L(". On a multitouch screen, tap opposite sides with one finger each. Both players must use the same input type.", "。多点触屏设备上，每人用一根手指点自己一侧。双方须用相同的输入方式。")}</p>
  <p>${L("Press once each to get ready. Wait for GO, then tap as often as you can. Readiness taps, early presses and held keys do not score. The orange and purple bar shows each player’s share of taps. Compare CPS and tap counts by interval. A shared link sets the duration, not a remote room.", "各按一次准备，等 GO 出现后尽快连按。准备、抢按和长按连发不计分。橙紫色条显示双方点击占比。赛后可对比双方 CPS 和各段次数。链接只设定比赛时长，不是联网房间。")}</p>
  <button id="test-keys">${L("Check both keys or change controls","双键同按测试与改键")} ↗</button>
@@ -605,6 +608,7 @@ for (const zh of [false, true]) {
  ${reaction ? groupKit(L) : ""}
  ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
  ${!group && !item ? `<div class="title" id="mixes"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">
+ <a href="${base}multi-touch-test/">${L("Multi touch test","多点触控测试")} ↗</a>
  <a href="${base}keyboard-ghosting-test/">${L("Keyboard ghosting test","键盘冲突测试")} ↗</a>
  <a href="${base}visual-memory-test/">${L("Visual memory test","看图记忆测试")} ↗</a>
  <a href="${base}choice-reaction-time-test/">${L("Choice reaction time test","选择反应时测试")} ↗</a>
@@ -671,4 +675,4 @@ put(
   `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
     worker,
 );
-console.log((urls.length-12) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + 2 rollover pages + " + videos.length + " watch pages");
+console.log((urls.length-14) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + 2 rollover pages + 2 touch pages + " + videos.length + " watch pages");
