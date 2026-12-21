@@ -1,6 +1,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
+const file = process.env.LAB_FILE;
 const base = process.env.BASE || "http://127.0.0.1:18817";
 (async () => {
   const browser = await chromium.launch();
@@ -38,14 +39,32 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           );
         });
         const link = base + (zh ? "/zh/" : "/") + "reaction-time-test/#compare";
-        await page.goto(link);
-        await page.waitForSelector("#visual-first:enabled");
-        assert.ok(
-          (await page.getAttribute("#language", "href")).endsWith("#compare"),
-        );
-        assert.ok(
-          Math.abs((await page.locator("#compare").boundingBox()).y) < 70,
-        );
+        if (file) {
+          await page.context().setOffline(true);
+          page.on("request", (req) => {
+            if (/^https?:/.test(req.url())) errors.push(req.url());
+          });
+          page.on("console", (m) => {
+            if (m.type() === "error") errors.push(m.text().slice(0, 100));
+          });
+          await page.goto(
+            require("node:url").pathToFileURL(file).href + "#" + lang,
+          );
+          assert.equal(await page.getAttribute("#online", "href"), link);
+          assert.equal(
+            await page.getAttribute("#language", "href"),
+            zh ? "#en" : "#zh",
+          );
+        } else {
+          await page.goto(link);
+          await page.waitForSelector("#visual-first:enabled");
+          assert.ok(
+            (await page.getAttribute("#language", "href")).endsWith("#compare"),
+          );
+          assert.ok(
+            Math.abs((await page.locator("#compare").boundingBox()).y) < 70,
+          );
+        }
         assert.ok(
           await page.evaluate(() => document.body.scrollWidth <= innerWidth),
         );
@@ -60,9 +79,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           await download("#lab-pdf"),
           await fs.readFile("public/print/reaction-lab-" + lang + ".pdf"),
         );
-        await page.evaluate(() =>
-          navigator.serviceWorker.ready.then(() => true),
-        );
+        if (!file)
+          await page.evaluate(() =>
+            navigator.serviceWorker.ready.then(() => true),
+          );
         await page.context().setOffline(true);
         await page.reload();
         const tap = () =>
@@ -119,6 +139,9 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
             );
             assert.equal(+cells[9], seen[i >> 1]);
           });
+          assert.equal(await page.isVisible("#group-csv"), !!r);
+          await page.click("#add-group");
+          assert.ok(await page.isDisabled("#add-group"));
           if (!r) await page.click("#reverse-run");
         }
         await page.click("#share-pair");
@@ -130,9 +153,56 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           ),
           { reactionMedian: 501, soundMedian: 503 },
         );
+        const rows = (await download("#group-csv"))
+          .toString()
+          .split("\r\n")
+          .slice(1);
+        assert.equal(rows.length, 2);
+        rows.forEach((line, i) => {
+          const row = line.split(",");
+          assert.equal(row.length, 5);
+          assert.equal(+row[4], seen[i]);
+          assert.equal(+row[3] - row[2], seen[i]);
+        });
+        assert.ok(
+          (await page.innerText("#group-summary")).includes(
+            (seen[0] + seen[1]) / 2 + " " + (zh ? "毫秒" : "ms"),
+          ),
+        );
+        await page.click("#group-undo");
+        assert.equal(
+          (await download("#group-csv")).toString().split("\r\n").length,
+          2,
+        );
+        page.once("dialog", (d) => d.accept());
+        await page.click("#group-clear");
+        assert.ok(await page.isHidden("#group-csv"));
         await page.click("#measure");
         assert.match(await page.innerText("#reaction-pad"), /GO/);
+        if (file) {
+          for (let i = 0; i < 5; i++) {
+            if (i) await page.click("#trial-next");
+            await page.waitForSelector("#reaction-pad.go");
+            await page.waitForTimeout(120);
+            await tap();
+          }
+          if (!(await page.locator("#median").count()))
+            console.log(lang, errors, await page.innerText("#panel"));
+          const median = parseInt(await page.innerText("#median"));
+          const target = link.split("#")[0] + "#rt5/" + median;
+          await page.click("#send-target");
+          assert.equal(await page.evaluate(() => window.payload.url), target);
+          await require("./check-card.cjs")(page, target, "reaction");
+        }
         await page.click(".exit");
+        if (file) {
+          await page.click("#language");
+          await page.waitForFunction(
+            (l) => document.documentElement.lang === l,
+            zh ? "en" : "zh-CN",
+          );
+          assert.ok(await page.isHidden("#group-csv"));
+        }
         assert.deepEqual(errors, []);
         console.log(
           lang,

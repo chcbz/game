@@ -279,3 +279,20 @@ test("video sitemap points to standalone localized watch pages", () => {
     assert.match(html, /<main><section>\s*<video controls/);
   }
 });
+
+test("classroom file is linked in each language alongside the online group controls", () => {
+  for (const base of ["/", "/zh/"]) {
+    const link =
+      "https://github.com/chcbz/game/releases/download/reaction-lab-v1/hugh-reaction-lab.html";
+    const html = read(base + "reaction-time-test/index.html");
+    assert.ok(html.includes(link));
+    assert.ok(read(base + "offline-games/index.html").includes(link));
+    for (const id of [
+      "group-csv",
+      "group-undo",
+      "group-clear",
+      "group-summary",
+    ])
+      assert.ok(html.includes('id="' + id + '"'));
+  }
+});

@@ -36,7 +36,40 @@ function beep(ctx) {
   return { reference, cancel: () => gain.disconnect() };
 }
 
-export function installTest({ $, box, btn, L, count, share, data, save }) {
+export function groupSummary(runs) {
+  if (!runs.length) return null;
+  const gaps = runs.map((r) => r.audio - r.visual).sort((a, b) => a - b);
+  const middle = Math.floor(gaps.length / 2);
+  return {
+    gap: (gaps[middle] + gaps[Math.floor((gaps.length - 1) / 2)]) / 2,
+    audio: gaps.filter((d) => d < 0).length,
+    visual: gaps.filter((d) => d > 0).length,
+    ties: gaps.filter((d) => !d).length,
+  };
+}
+function downloadCSV(csv, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(["\uFEFF" + csv.map((row) => row.join(",")).join("\r\n")], {
+      type: "text/csv;charset=utf-8",
+    }),
+  );
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+export function installTest({
+  $,
+  box,
+  btn,
+  L,
+  count,
+  share,
+  data,
+  save,
+  publicPage = location.origin + location.pathname,
+  standalone = false,
+}) {
   const start = $("#measure");
   if (!start) return;
   const listen = $("#listen");
@@ -47,7 +80,29 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
   const plain = language.href;
   const targetBox = document.createElement("p");
   targetBox.id = "friend-target";
-  start.parentElement.before(targetBox);
+  if (!standalone) start.parentElement.before(targetBox);
+  // The last touch can emit a click over the newly rendered result buttons.
+  // Only suppress the trailing click from a press that started on the pad.
+  const panel = $("#panel");
+  let padPress = false;
+  panel.addEventListener(
+    "pointerdown",
+    (e) => {
+      padPress = e.target.id === "reaction-pad";
+    },
+    true,
+  );
+  panel.addEventListener(
+    "click",
+    (e) => {
+      if (padPress && e.detail && e.target.id !== "reaction-pad") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      padPress = false;
+    },
+    true,
+  );
   function refreshTarget() {
     const audioGoal = soundTarget(location.hash);
     const selected = audioGoal !== null || location.hash === "#sound";
@@ -81,11 +136,73 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
       reset,
     );
   }
-  refreshTarget();
-  window.addEventListener("hashchange", refreshTarget);
+  if (!standalone) {
+    refreshTarget();
+    window.addEventListener("hashchange", refreshTarget);
+  }
   let target,
     paired = null;
   const cueLabel = (audio) => (audio ? L("Sound", "听觉") : L("Sight", "视觉"));
+  const group = [];
+  function showGroup() {
+    const stats = groupSummary(group);
+    $("#group-actions").hidden = !stats;
+    $("#group-summary").textContent = stats
+      ? L(
+          group.length +
+            " runs · Faster: sight " +
+            stats.visual +
+            ", sound " +
+            stats.audio +
+            " · Ties " +
+            stats.ties +
+            " · Median of differences (sound − sight): " +
+            stats.gap +
+            " ms",
+          "共 " +
+            group.length +
+            " 轮 · 视觉更快 " +
+            stats.visual +
+            " 轮，听觉更快 " +
+            stats.audio +
+            " 轮，平局 " +
+            stats.ties +
+            " 轮 · 各轮差值中位数（听觉 − 视觉）：" +
+            stats.gap +
+            " 毫秒",
+        )
+      : L("No runs added yet.", "暂未加入成绩。");
+  }
+  showGroup();
+  $("#group-undo").onclick = () => {
+    group.pop();
+    showGroup();
+  };
+  $("#group-clear").onclick = () => {
+    if (!confirm(L("Clear all group results?", "清空全部小组成绩？"))) return;
+    group.length = 0;
+    showGroup();
+  };
+  $("#group-csv").onclick = () =>
+    downloadCSV(
+      [
+        [
+          L("Run", "轮次"),
+          L("First cue", "起始信号"),
+          L("Sight median (ms)", "视觉中位数 (ms)"),
+          L("Sound median (ms)", "听觉中位数 (ms)"),
+          L("Sound minus sight (ms)", "听觉减视觉 (ms)"),
+        ],
+        ...group.map((r, i) => [
+          i + 1,
+          cueLabel(r.audioFirst),
+          r.visual,
+          r.audio,
+          r.audio - r.visual,
+        ]),
+      ],
+      "hugh-reaction-group.csv",
+    );
   function compare(audioFirst, previous = null) {
     paired = { audioFirst, previous, first: null };
     sound = audioFirst;
@@ -142,10 +259,23 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
     ${paired.previous ? `<p id="prior-gap">${L("Previous", "上轮")} · ${order(paired.previous)} · ${signed(gap(paired.previous))}</p>` : ""}
     <small>${L("Device delays affect the result. CSV includes up to two runs.", "设备延迟会影响结果。CSV 最多保留最近两轮。")}</small>
     <p>${btn("reverse-run", L("Reverse order", "反向复测"))}${btn("pair-csv", L("Save CSV", "下载 CSV"), "")}</p>
+    <p>${btn("add-group", L("Add this run to group", "本轮加入小组"), "")}<br><small id="group-note" role="status">${L("Adds both medians and order for others on this device to view and export.", "同设备上的人可查看、导出本轮两项中位数与顺序。")}</small></p>
     ${btn("share-pair", L("Share test without scores", "分享测试，不含成绩"), "")}
     <output id="pair-link"></output>`);
     $("#reverse-run").onclick = () => compare(!run.audioFirst, run);
-    const url = location.origin + location.pathname + "#compare";
+    $("#add-group").onclick = () => {
+      if ($("#add-group").disabled) return;
+      group.push({
+        audioFirst: run.audioFirst,
+        visual: summary(run.visual).median,
+        audio: summary(run.audio).median,
+      });
+      showGroup();
+      $("#add-group").disabled = true;
+      $("#group-note").textContent =
+        L("Added · Group total: ", "已加入 · 总轮数：") + group.length;
+    };
+    const url = publicPage + "#compare";
     $("#share-pair").onclick = () =>
       share(
         url,
@@ -184,15 +314,7 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
           ]);
         }),
       );
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(
-        new Blob(["\uFEFF" + csv.map((row) => row.join(",")).join("\r\n")], {
-          type: "text/csv;charset=utf-8",
-        }),
-      );
-      a.download = "hugh-reaction-lab.csv";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      downloadCSV(csv, "hugh-reaction-lab.csv");
     };
   }
   const metric = (event) => count(event, "solo", "flash");
@@ -203,11 +325,12 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
   const interrupted = L("Trial interrupted", "本次中断");
   function begin() {
     times.length = 0;
-    target = paired
-      ? null
-      : sound
-        ? soundTarget(location.hash)
-        : readTarget(location.hash);
+    target =
+      paired || standalone
+        ? null
+        : sound
+          ? soundTarget(location.hash)
+          : readTarget(location.hash);
     metric("setup");
     trial();
   }
@@ -329,11 +452,7 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
       <small>${L("Challenge links include your median only.", "挑战链接仅附带本次中位数。")}</small>
       <p><output id="result-link"></output></p>`);
     $("#switch-test").onclick = () => (sound ? start.onclick() : preview());
-    const link =
-      location.origin +
-      location.pathname +
-      (sound ? "#sound/" : "#rt5/") +
-      median;
+    const link = publicPage + (sound ? "#sound/" : "#rt5/") + median;
     const anchor = $("#result-link");
     import("./score-card.js")
       .then(({ offerCard }) =>
@@ -369,7 +488,7 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
     };
     $("#send-score").onclick = () =>
       share(
-        location.origin + location.pathname + (sound ? "#sound" : "#shared"),
+        publicPage + (sound ? "#sound" : "#shared"),
         mode +
           " · " +
           L("My median over 5 reaction trials: ", "我的 5 次反应测试中位数：") +

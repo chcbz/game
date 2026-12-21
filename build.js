@@ -11,6 +11,7 @@ import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
 import { collections, tips } from "./content.js";
 import { watchPage, videoMap } from "./watch.js";
+import { groupKit, release as labRelease } from "./lab/section.js";
 import { embedKit, widget } from "./widget.js";
 const origin = "https://game.chcbz.net",
   downloads = "https://github.com/chcbz/game/releases/download/pocket-v3/",
@@ -467,6 +468,7 @@ for (const zh of [false, true]) {
  <p>${L("No link yet? Select the 30-tap example to try a five-second pace offline. For daily cards ending in #today, the file uses your device’s UTC date. To play on one keyboard, choose Test or change keys before a round.", "还没有链接？在导入区选「五秒 30 次」就能断网挑战。粘贴以 #today 结尾的每日卡片链接，会按设备当前 UTC 日期开赛。共用键盘时，回合开始前可选「测试或更换按键」。")}</p>
  <a href="${origin + base}party-games/#v1/cup/5/513">${L("Example: 5-player knockout draw · #513", "示例：5 人淘汰赛签表 · #513")} ↗</a>
  <p><a href="${origin + base}play/tug/#pull/9-7-6-5-3">${L("Five-second tapping pace · 30 taps", "五秒拔河节奏 · 30 次")} ↗</a></p>
+ <p><a href="${labRelease}" rel="noreferrer">${L("Teaching reaction time? Download the offline sight vs sound lab with worksheets", "课堂反应时间实验：下载含实验单的离线视听对比工具")} ↗</a></p>
  <h3 id="static-zip">${L("Single HTML file or HTML5 game ZIP?", "单个 HTML 和 HTML5 游戏 ZIP，应该下载哪个？")}</h3>
  <p>${L("For one computer without a server, use the HTML file above. For a static website, extract the ZIP into one directory and serve index.html over HTTP or HTTPS. Use zh.html for Chinese. Keep the JavaScript, CSS and SVG files together. Opening the ZIP’s index.html as a local file may block game modules.", "个人电脑断网玩，选上方 HTML 单文件。部署到静态网站，选 ZIP，解压到同一目录，通过 HTTP 或 HTTPS 访问 index.html，中文入口是 zh.html。保留同目录的 JS、CSS 和 SVG 文件；直接双击解压后的 index.html 可能无法加载游戏模块。")}</p>
  <a id="party-zip" href="${zipURL}" rel="noreferrer">${L("Download static game ZIP from GitHub", "从 GitHub 下载静态游戏 ZIP")} ↓</a>
@@ -500,11 +502,13 @@ for (const zh of [false, true]) {
  <div class="actions"><button id="visual-first" class="btn dark" disabled>${L("Sight → Sound", "先看 → 再听")}</button><button id="sound-first" class="btn" disabled>${L("Sound → Sight", "先听 → 再看")}</button></div>
  <p>${L("Subtract the visual median from the sound median. A negative difference means a faster response to sound in this run. For example, 214 − 239 = −25 ms. Try the reverse order to check for practice effects.", "用听觉中位数减去视觉中位数，负数代表本轮听觉反应更快。例如 214 − 239 = −25 毫秒。调换顺序再测，观察练习是否影响结果。")}</p>
  <p>${L("Download your results as CSV before closing. Comparison runs do not change personal bests. For a class, print one sheet per participant and alternate starting cues.", "关闭前可下载 CSV。对比测试不会改写个人纪录。课堂使用时，每人打印一张记录单，相邻两人选择不同的起始顺序。")}</p>
+ <p><a href="#classroom">${L("Group results and offline classroom download", "小组汇总与课堂离线版下载")} ↓</a></p>
  <a href="${worksheet}" id="lab-pdf" download>${L("Download reaction time experiment worksheet · A4 PDF", "下载视听反应时间实验记录单 · A4 PDF")} ↓</a>
  <h2>${L("How to take the auditory reaction time test", "听觉反应速度怎么测？")}</h2>
  <p>${L("Select Sound test at a comfortable volume. Listen to the sample, then start. The pad stays the same color. Tap or press Space as soon as you hear the short beep. An early tap repeats the trial. No microphone is needed.", "调低音量，选「听觉测试」。听清示例音再开始。测试区不会变色，听到短音就点按或按空格键。抢跑需重测该次。无需麦克风。")}</p>
  <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>
  <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}
+ ${reaction ? groupKit(L) : ""}
  ${reaction || ten ? embedKit(origin, zh, ten) : ""}
  ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
  <div class="title" id="games"><h2>${daily ? L("Practice individual games", "单项练习") : ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.js",
+    "lab": "node lab/build.js",
     "test": "node --test",
     "check:browser": "node check-browser.cjs",
     "portal": "node portal/build.js",

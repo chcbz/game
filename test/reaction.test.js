@@ -40,3 +40,25 @@ test("sound challenges never set visual targets", () => {
   ])
     assert.equal(soundTarget(hash), null);
 });
+
+test("classroom compares matched differences, not unrelated group medians", async () => {
+  const { groupSummary } = await import("../public/reaction.js");
+  assert.equal(groupSummary([]), null);
+  const runs = [
+    { audio: 300, visual: 200 },
+    { audio: 400, visual: 400 },
+    { audio: 200, visual: 230 },
+  ];
+  assert.deepEqual(groupSummary(runs), {
+    gap: 0,
+    audio: 1,
+    visual: 1,
+    ties: 1,
+  });
+  assert.deepEqual(groupSummary([...runs, { audio: 201, visual: 200 }]), {
+    gap: 0.5,
+    audio: 1,
+    visual: 2,
+    ties: 1,
+  });
+});
