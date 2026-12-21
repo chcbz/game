@@ -73,6 +73,16 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/pause-at-10/",
       );
     }
+    for (const query of ["round robin", "单循环赛程"]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p
+          .locator("#find-list a")
+          .first()
+          .evaluate((a) => a.pathname),
+        "/zh/team-building-games/",
+      );
+    }
     for (const query of ["keyboard rollover", "键盘冲突测试", "改键"]) {
       await p.fill("#query", query);
       assert.equal(

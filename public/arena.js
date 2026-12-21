@@ -44,11 +44,13 @@ const dailySeed = () => Number(day().replaceAll("-", ""));
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const solo = () => ["solo", "daily"].includes(m.mode);
 const player = (i) =>
-  solo() && i === 1
-    ? m.pull
-      ? L("Pace", "节奏")
-      : "CPU"
-    : L("Player ", "玩家 ") + (i + 1);
+  m.preset?.fixture
+    ? "P" + m.preset.fixture[i]
+    : solo() && i === 1
+      ? m.pull
+        ? L("Pace", "节奏")
+        : "CPU"
+      : L("Player ", "玩家 ") + (i + 1);
 let m,
   r,
   raf,
@@ -290,7 +292,7 @@ if ($("#cps"))
   import("./cps.js").then(({ installCps }) =>
     installCps({ $, box, btn, L, count, share, data, save }),
   );
-async function share(link, text, field, includeText = false) {
+export async function share(link, text, field, includeText = false) {
   const copy = includeText ? text + "\n" + link : link;
   try {
     if (navigator.share)
@@ -390,6 +392,11 @@ function ready() {
  ${waiting.length ? `<small>${L("Waiting", "等候中")} · ${waiting.map(player).join(" / ")}</small>` : ""}
  <p>${btn("start", L("Start round", "开始回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}`);
+  if (m.preset?.fixture)
+    $(".room small").textContent = L(
+      "Round robin · One game",
+      "单循环赛 · 一局定胜负",
+    );
   if (m.pull) {
     $(".room small").textContent = L("5 s · Pace challenge", "5 秒 · 节奏挑战");
     $(".room p").textContent =
@@ -698,6 +705,17 @@ function finish() {
   const times = reaction
     ? detail.map((time, i) => player(m.queue[i]) + " · " + time)
     : [];
+  if (m.preset?.fixture) {
+    if (m.started) {
+      m.preset.record(side);
+      count("complete", "duel", r.id);
+    }
+    box(
+      `<small>${title(r.id)} · ${detail.join(" : ")}</small><h2>${m.started ? victor : L("No input · not scored", "无人操作，不计分")}</h2><p>${btn("to-league", L("Back to schedule", "返回赛程"))}</p>`,
+    );
+    $("#to-league").onclick = () => panel.close();
+    return;
+  }
   const record = deviceBest(r, solo(), data.best);
   award(m, side);
   data.recent = [r.id, ...data.recent.filter((x) => x !== r.id)].slice(0, 6);

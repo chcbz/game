@@ -1,0 +1,105 @@
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const base = process.env.BASE || "http://127.0.0.1:18817";
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const lang of ["zh", "en"]) {
+      const mobile = lang === "zh";
+      const p = await browser.newPage({
+        viewport: mobile
+          ? { width: 320, height: 680 }
+          : { width: 1280, height: 800 },
+        hasTouch: mobile,
+        isMobile: mobile,
+      });
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.setDefaultTimeout(6500);
+      await p.clock.install();
+      await p.addInitScript(() =>
+        Object.defineProperty(navigator, "share", {
+          value: async (d) => (window.shared = d),
+        }),
+      );
+      const path = (mobile ? "/zh/" : "/") + "team-building-games/";
+      await p.goto(base + path + "#league/5");
+      await p.waitForSelector("#fixtures select");
+      assert.ok(Math.abs((await p.locator("#league").boundingBox()).y) < 50);
+      if (process.env.PREVIEW)
+        await p.screenshot({
+          path: process.env.PREVIEW + "league-" + lang + ".png",
+        });
+      const results = p.locator("#fixtures select");
+      const size = async (n) => {
+        await p.selectOption("#league-size", String(n));
+      };
+      for (let n = 8; n >= 3; n--) {
+        await size(n);
+        assert.equal(await results.count(), (n * (n - 1)) / 2);
+        assert.equal(
+          await p
+            .locator("#fixtures h3")
+            .filter({ hasText: /Bye|轮空/ })
+            .count(),
+          n % 2 ? n : 0,
+        );
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+      }
+      for (let i = 0; i < 3; i++) await results.nth(i).selectOption("0");
+      assert.equal(await p.locator("#league-ranks .leader").count(), 3);
+      await results.first().selectOption("-1");
+      await results.last().selectOption("");
+      await size(4);
+      assert.match(await p.innerText("#league-progress"), /^0 \/ 6/);
+      await size(3);
+      await p.reload();
+      await p.waitForSelector("#fixtures select");
+      assert.equal(await results.first().inputValue(), "-1");
+      assert.match(await p.innerText("#league-progress"), /^2 \/ 3/);
+      await p.click("#league-share");
+      const link = "https://game.chcbz.net" + path + "#league/3";
+      assert.equal(await p.evaluate(() => window.shared.url), link);
+      const [dl] = await Promise.all([
+        p.waitForEvent("download"),
+        p.click("#league-csv"),
+      ]);
+      assert.equal(dl.suggestedFilename(), "hugh-round-robin-3.csv");
+      const csv = await fs.readFile(await dl.path(), "utf8");
+      assert.ok(csv.includes(link) && csv.includes(mobile ? "平局" : "Draw"));
+      await p.click("#language");
+      await p.waitForSelector("#fixtures select");
+      assert.ok(p.url().endsWith("#league/3"));
+      assert.equal(await results.first().inputValue(), "-1");
+      await p.click("#language");
+      await p.waitForSelector("#fixtures select");
+      p.once("dialog", (d) => d.accept());
+      await p.click("#clear-league");
+      await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      await p.context().setOffline(true);
+      await p.reload();
+      const play = p.locator("#fixtures button").first();
+      await play.click();
+      assert.match(await p.innerText(".room"), /P2.*P3/s);
+      await p.click(".exit");
+      assert.equal(await results.first().inputValue(), "");
+      await play.click();
+      await p.click("#start");
+      await p.clock.fastForward(2200);
+      await p.keyboard.press("a");
+      await p.clock.fastForward(8500);
+      await p.click("#to-league");
+      assert.equal(await results.first().inputValue(), "0");
+      assert.deepEqual(errors, []);
+      await p.close();
+      console.log(lang, "league passed");
+    }
+  } finally {
+    await browser.close();
+  }
+})();

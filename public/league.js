@@ -1,0 +1,203 @@
+import { fixtures, standings, leagueSize } from "./round-robin.js";
+import { start, share } from "./arena.js";
+import { games } from "./catalog.js";
+const $ = (id) => document.getElementById(id);
+const zh = document.documentElement.lang === "zh-CN",
+  L = (en, cn) => (zh ? cn : en);
+const gameIds = document.body.dataset.deck.split(" ");
+const gameId = (r) => gameIds[(r - 1) % gameIds.length];
+const gameTitle = (r) => games.find((g) => g[0] === gameId(r))[zh ? 3 : 2];
+const base =
+  "https://game.chcbz.net/" + (zh ? "zh/" : "") + "team-building-games/";
+const headers = L(
+  ["Rank", "Team", "W", "D", "L", "Pts"],
+  ["排名", "队伍", "胜", "平", "负", "积分"],
+);
+const store = new Map();
+const key = (n) => "hugh-league-v1:" + n;
+function data(n) {
+  if (!store.has(n)) {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(key(n)));
+    } catch {}
+    store.set(
+      n,
+      fixtures(n).map((_, i) =>
+        Array.isArray(saved) && [-1, 0, 1].includes(saved[i]) ? saved[i] : null,
+      ),
+    );
+  }
+  return store.get(n);
+}
+function save(n) {
+  try {
+    localStorage.setItem(key(n), JSON.stringify(data(n)));
+    $("league-status").textContent = L("Saved on this device", "已保存在本机");
+  } catch {
+    $("league-status").textContent = L(
+      "Storage unavailable. Download CSV before leaving.",
+      "无法保存到本机，离开前请下载 CSV。",
+    );
+  }
+}
+function result(f, side) {
+  return side === -1
+    ? L("Draw", "平局")
+    : side === 0
+      ? "P" + f.a
+      : side === 1
+        ? "P" + f.b
+        : "";
+}
+let size;
+const tableRows = () =>
+  standings(size, data(size)).map((p) => [
+    p.rank,
+    "P" + p.id,
+    p.w,
+    p.d,
+    p.l,
+    p.pts,
+  ]);
+function update() {
+  const records = data(size),
+    done = records.filter((v) => v !== null).length;
+  const ranks = tableRows();
+  $("league-ranks").innerHTML = ranks
+    .map(
+      (row) =>
+        (done && row[0] === 1 ? '<tr class="leader">' : "<tr>") +
+        row.map((v) => "<td>" + v + "</td>").join("") +
+        "</tr>",
+    )
+    .join("");
+  $("league-progress").textContent =
+    done +
+    " / " +
+    records.length +
+    L(" matches", " 场") +
+    (done === records.length
+      ? L(" · First: ", " · 第一名：") +
+        ranks
+          .filter((row) => row[0] === 1)
+          .map((row) => row[1])
+          .join(" / ")
+      : "");
+  $("clear-league").disabled = !done;
+  $("fixtures")
+    .querySelectorAll("select")
+    .forEach((el, i) => {
+      el.value = records[i] ?? "";
+      el.parentElement.querySelector("button").disabled = records[i] !== null;
+    });
+}
+function change(n, i, value) {
+  data(n)[i] = value;
+  save(n);
+  if (n === size) update();
+}
+function draw(n) {
+  size = n;
+  $("league-size").value = n;
+  $("league-status").textContent = "";
+  $("league-link").textContent = "";
+  if (leagueSize(location.hash) || location.hash === "#league")
+    $("language").hash = "#league/" + n;
+  const list = fixtures(n);
+  let markup = "";
+  for (let r = 1; r <= list.at(-1).round; r++) {
+    const group = list.filter((f) => f.round === r);
+    const bye = Array.from({ length: n }, (_, i) => i + 1).find((p) =>
+      group.every((f) => p !== f.a && p !== f.b),
+    );
+    markup += `<section><h3>${L("Round ", "第 ") + r + L("", " 轮")} · ${gameTitle(r)}${bye ? L(" · Bye: P", " · 轮空 P") + bye : ""}</h3>`;
+    for (const f of group) {
+      const pair = "P" + f.a + " vs P" + f.b;
+      markup += `<div><b>${pair}</b><select aria-label="${pair} · ${L("Result", "赛果")}"><option value="">${L("Pending", "未赛")}</option>${[0, 1, -1].map((s) => `<option value="${s}">${result(f, s) + (s === -1 ? "" : L(" wins", " 胜"))}</option>`).join("")}</select><button>${L("Play", "开赛")} ↗</button></div>`;
+    }
+    markup += "</section>";
+  }
+  $("fixtures").innerHTML = markup;
+  $("fixtures")
+    .querySelectorAll("select")
+    .forEach((el, i) => {
+      const f = list[i];
+      el.onchange = () =>
+        change(n, i, el.value === "" ? null : Number(el.value));
+      el.parentElement.querySelector("button").onclick = () => {
+        if (data(n)[i] !== null) return;
+        start("duel", 2, crypto.getRandomValues(new Uint32Array(1))[0], {
+          fixed: gameId(f.round),
+          fixture: [f.a, f.b],
+          record: (side) => change(n, i, side),
+        });
+      };
+    });
+  update();
+}
+$("league-head").innerHTML = headers
+  .map((h) => "<th scope='col'>" + h + "</th>")
+  .join("");
+$("league-size").onchange = (e) => {
+  history.replaceState(null, "", "#league/" + e.target.value);
+  draw(+e.target.value);
+};
+$("clear-league").onclick = () => {
+  if (!confirm(L("Clear this group’s results?", "清空这组赛果吗？"))) return;
+  data(size).fill(null);
+  save(size);
+  update();
+};
+$("league-share").onclick = () =>
+  share(
+    base + "#league/" + size,
+    L("Round robin · ", "单循环赛 · ") + size + L(" players", " 人"),
+    $("league-link"),
+    true,
+  );
+$("league-csv").onclick = () => {
+  const rows = [
+    [
+      L("Round", "轮次"),
+      L("Game", "游戏"),
+      L("Orange", "橙方"),
+      L("Purple", "紫方"),
+      L("Winner", "胜者"),
+    ],
+    ...fixtures(size).map((f, i) => [
+      f.round,
+      gameTitle(f.round),
+      "P" + f.a,
+      "P" + f.b,
+      result(f, data(size)[i]),
+    ]),
+    [],
+    headers,
+    ...tableRows(),
+    [],
+    ["Hugh Games", base + "#league/" + size],
+  ];
+  const csv = rows
+    .map((row) =>
+      row.map((x) => '"' + String(x).replaceAll('"', '""') + '"').join(","),
+    )
+    .join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
+  );
+  link.download = "hugh-round-robin-" + size + ".csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+function invite() {
+  const n = location.hash === "#league" ? size : leagueSize(location.hash);
+  if (n) {
+    draw(n);
+    $("league").scrollIntoView();
+  } else if ($("language").hash.startsWith("#league")) $("language").hash = "";
+}
+draw(leagueSize(location.hash) || 5);
+if (leagueSize(location.hash)) $("league").scrollIntoView();
+window.addEventListener("hashchange", invite);

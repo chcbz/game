@@ -216,9 +216,13 @@ export const collections = [
     modes: ["cup", "relay"],
     name: ["Team break", "团队破冰"],
     title: ["Team Icebreakers for Small Groups", "小团队破冰游戏"],
+    searchTitle: [
+      "Round Robin Schedule Generator – 3–8 Teams & Icebreaker Games",
+      "单循环赛程生成器 · 3–8 队积分表与团队破冰游戏",
+    ],
     intro: [
-      "Run a break for three to eight colleagues. Assign numbers, draw opponents and let the screen handle the score.",
-      "三到八位同事用一块屏幕就能开赛。先分编号，再抽取对手，由游戏自动计分。",
+      "Make a free round robin schedule for 3–8 teams. Play on one screen or enter results by hand, track standings and export CSV.",
+      "免费生成 3–8 人或队伍的单循环赛程。可同屏玩破冰游戏，也可手动记分、查看积分排名、导出 CSV。",
     ],
     how: [
       "For eight people, start a cup: four opening matches, two semifinals and one final. Pick one host to call out the next pair from the waiting list.",

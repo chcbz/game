@@ -1,0 +1,103 @@
+#league {
+  scroll-margin-top: 12px;
+}
+#league h2 {
+  font-size: clamp(23px, 3vw, 34px);
+}
+.league-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+.league-tools button,
+#fixtures button {
+  border: var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  background: var(--sun);
+}
+#league button:disabled {
+  background: #eee;
+  color: #666;
+  cursor: default;
+}
+#league-link,
+#league-status {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.league-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  margin: 22px auto;
+  align-items: start;
+}
+#fixtures h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+#fixtures section {
+  padding: 16px;
+  background: #fffaf1;
+  border: var(--line);
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+#fixtures section > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+#fixtures section > div + div {
+  margin-top: 10px;
+}
+#fixtures b {
+  flex: 1;
+}
+#fixtures select {
+  font-size: 15px;
+  padding: 8px;
+}
+#league-progress {
+  display: block;
+  margin-bottom: 12px;
+}
+#league-ranks tr.leader {
+  background: #d5fae7;
+}
+#league-ranks td {
+  padding: 10px 0;
+}
+#standings {
+  position: sticky;
+  top: 12px;
+}
+@media (max-width: 800px) {
+  .league-grid {
+    grid-template-columns: 1fr;
+  }
+  #standings {
+    position: static;
+  }
+}
+@media (max-width: 490px) {
+  #league {
+    padding: 14px;
+    font-size: 15px;
+  }
+  #fixtures section {
+    padding: 10px;
+  }
+  #fixtures select,
+  #fixtures button {
+    font-size: 14px;
+    padding: 8px 4px;
+  }
+  #fixtures h3 {
+    font-size: 15px;
+  }
+}

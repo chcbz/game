@@ -21,6 +21,22 @@ const origin = "https://game.chcbz.net",
 const out = process.argv[2] || "dist";
 mkdirSync(out, { recursive: true });
 cpSync("public", out, { recursive: true });
+function leagueKit(L, base) {
+  return `<section class="info" id="league">
+ <h2>${L("Round robin schedule generator", "单循环赛程生成器")}</h2>
+ <p>${L("Choose 3–8 players or teams. Each pair meets once. Use Play for one mini-game per match, or select a result manually for an event away from the screen. Change the result back to Pending to replay.", "选 3–8 人或队伍，每两方交手一次。点「开赛」用一局小游戏决胜，也可以直接填入线下比赛的结果。改回「未赛」即可重玩。")}</p>
+ <div class="league-tools"><label>${L("Players", "人数")} <select id="league-size">${[3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 5 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+ <button id="league-csv">${L("Download CSV", "下载 CSV")}</button><button id="league-share">${L("Share schedule", "分享赛程")}</button><button id="clear-league" disabled>${L("Reset scores", "清空比分")}</button></div>
+ <output id="league-link"></output><output id="league-status"></output>
+ <small>${L("Win 3 · Draw 1 · Loss 0. Equal points share a rank. One score sheet per group size stays in this browser when storage is available. Share links carry only the schedule, not your results.", "胜 3 分，平 1 分，负 0 分。同分并列。本机浏览器允许存储时，每种人数各保存一份赛果。分享链接只含赛程，不含成绩。")}</small>
+ <div class="league-grid"><div id="standings"><strong id="league-progress" aria-live="polite"></strong><table class="draw-table"><thead><tr id="league-head"></tr></thead><tbody id="league-ranks"></tbody></table></div><div id="fixtures"></div></div>
+ <h2>${L("How many matches in a 5-team round robin?", "5 队单循环赛要打几场？")}</h2>
+ <p>${L("Five teams play 10 matches in five rounds. Each round has two games and one team resting. Six teams play 15 matches in five rounds with no byes. The total for n teams is n × (n − 1) ÷ 2.", "5 队共 10 场，分 5 轮，每轮 2 场、1 队轮空。6 队共 15 场，同样打 5 轮，无人轮空。总场次为队数乘以队数减一，再除以二。")}</p>
+ <table class="draw-table"><thead><tr>${[L("Teams", "队数"), L("Rounds", "轮数"), L("Matches", "总场次"), L("Byes / round", "每轮轮空")].map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${[3, 4, 5, 6, 7, 8].map((n) => `<tr><th scope="row"><a href="#league/${n}">${n} ↗</a></th><td>${n - 1 + (n % 2)}</td><td>${(n * (n - 1)) / 2}</td><td>${n % 2}</td></tr>`).join("")}</tbody></table>
+ <p><a href="${base}party-games/">${L("Short on time? Use a single elimination bracket instead", "时间有限？改用单败淘汰赛对阵表")} ↗</a></p>
+ </section>`;
+}
+
 function cardKit(page, L) {
   const url = page + "#today",
     image = page + "lineup.svg";
@@ -104,6 +120,7 @@ for (const zh of [false, true]) {
       : item
         ? L(item[2], item[3])
         : L("Party Arena", "聚会擂台");
+    const league = group?.slug === "team-building-games";
     const party = group?.slug === "party-games";
     const pdf = "/print/brackets-" + (zh ? "zh" : "en") + ".pdf";
     const offline = group?.slug === "offline-games";
@@ -284,9 +301,9 @@ for (const zh of [false, true]) {
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
- <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}${home ? '<link rel="stylesheet" href="/home.css">' : ""}
+ <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${league ? '<link rel="stylesheet" href="/league.css">' : ""}${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}${home ? '<link rel="stylesheet" href="/home.css">' : ""}
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
- <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
+ <script type="module" src="/arena.js"></script>${league ? '<script type="module" src="/league.js"></script>' : ""}${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
@@ -296,7 +313,7 @@ for (const zh of [false, true]) {
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
- <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
  ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
@@ -320,6 +337,7 @@ for (const zh of [false, true]) {
    party
      ? `<section class="info" id="print"><h2>${L("Printable tournament brackets for 3–8 players or teams", "3–8 人或队伍的单败淘汰赛对阵表打印模板")}</h2>
  <p>${L("For a paper tournament, choose your group size below. Print just that page in landscape. Write names beside P numbers and move the winner of each game to its matching # slot. Scan the QR code to play the same draw on one device.", "纸上办赛，按人数选择下方页码，横向打印对应页。在 P 编号旁写姓名或队名，每场胜者填到下一轮对应的 # 场次位置。扫码可在一台设备上从头玩同一签表。")}</p>
+ <p><a href="${origin + base}team-building-games/#league/5">${L("Want everyone to play everyone? Generate a round robin schedule", "想让每两人都对战一次？生成单循环赛程")} ↗</a></p>
  <a id="print-pdf" class="btn" href="${pdf}" download>${L("Download all 6 sheets · PDF", "下载全部 6 张对阵表 PDF")} ↓</a>
  <p>${L("The PDF uses a fixed draw (#513). For a fresh draw, select a player count in the first column, then save the SVG and print it from your browser. For team play, choose one representative per side for each match.", "PDF 使用固定签表（#513）。想随机抽签，点表格第一列的人数，下载横版 SVG，用浏览器打开后打印。若按队比赛，每场每队派一位代表出战。")}</p>
  <h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
@@ -335,8 +353,9 @@ for (const zh of [false, true]) {
      : ""
  }
  ${
-   group?.slug === "team-building-games"
-     ? `<div class="info"><a href="${origin + base}party-games/#print">${L("Hosting a team event? Print a 3–8 team bracket with byes", "主持团建？打印 3–8 队淘汰赛对阵表（含轮空）")} ↗</a></div>`
+   league
+     ? leagueKit(L, base) +
+       `<div class="info"><a href="${origin + base}party-games/#print">${L("Hosting a team event? Print a 3–8 team bracket with byes", "主持团建？打印 3–8 队淘汰赛对阵表（含轮空）")} ↗</a></div>`
      : ""
  }
  ${
