@@ -329,3 +329,16 @@ h1,
     font-size: 14px;
   }
 }
+#practice[hidden],#weak[hidden] { display:none; }
+#find-loop { text-decoration:underline; text-underline-offset:3px; padding:5px; }
+#bars { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0; }
+#bars button, #speed { font:inherit; color:var(--ink); background:white; border:var(--line); border-radius:12px; min-height:44px; padding:8px; }
+#bars button[aria-pressed=true] { background:var(--sun); }
+#bars span { display:block; font-size:15px; }
+#practice .actions, #weak { margin:12px 0; }
+#loop-status { overflow-wrap:anywhere; }
+@media(max-width:600px) {
+ #bars { grid-template-columns:1fr; }
+ #practice, #weak { padding:12px; }
+ #weak, #practice .btn { font-size:14px; }
+}

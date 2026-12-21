@@ -84,3 +84,24 @@ export function summary(run, count = chart.length) {
   });
   return { hits, duos, combo, best, marks };
 }
+
+// Keep the original chart validation. A single bar can be all one lane.
+export function practiceRun(bpm, notes, bar) {
+  if (!Number.isInteger(bar) || bar < 0 || bar > 3)
+    throw RangeError("Invalid bar");
+  const run = makeRun(bpm, notes);
+  run.bar = bar;
+  run.notes = run.notes.map((_, i) => notes[4 * bar + (i % 4)]);
+  return run;
+}
+export function barScores(marks) {
+  return [0, 1, 2, 3].map(
+    (i) => marks.slice(i * 4, i * 4 + 4).filter((m) => m === "hit").length,
+  );
+}
+export function loopInvite(hash) {
+  const m = /^#loop\/([1-4])\/(80|100|120)(?:\/([lrb]{16}))?$/.exec(hash);
+  if (!m) return null;
+  const target = invite("#duet/" + m[2] + (m[3] ? "/" + m[3] : ""));
+  return target ? { ...target, bar: Number(m[1]) - 1 } : null;
+}

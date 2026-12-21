@@ -60,6 +60,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.getAttribute("#online", "href"),
       site + "2-player-rhythm-game/" + hash,
     );
+    await p.click("#bars button:nth-child(3)");
+    await p.click("#loop");
+    assert.match(await p.innerText("#guide"), /Bar 3/);
+    await p.keyboard.press("Escape");
     await p.click("[data-bpm='80']");
     await p.click("[data-bpm='120']");
     await p.evaluate((chart) => {

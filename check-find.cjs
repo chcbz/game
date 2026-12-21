@@ -185,6 +185,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "two player rhythm game",
       "双人默契游戏",
       "co-op music",
+      "rhythm practice",
+      "四拍循环练习",
     ]) {
       await p.fill("#query", query);
       assert.equal(

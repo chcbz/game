@@ -96,3 +96,29 @@ test("custom duet links preserve tempo, score and exactly 16 valid notes", () =>
     assert.equal(invite("#duet/100/" + invalid), null);
   assert.throws(() => makeRun(80, ["B"]), RangeError);
 });
+
+test("practice repeats only the selected bar, even when it has no doubles, without relaxing full chart rules", async () => {
+  const { loopInvite, practiceRun, barScores } =
+    await import("../public/duet-rules.js");
+  const custom = "llllrrrrbbbbllrr";
+  const link = loopInvite("#loop/1/80/" + custom);
+  assert.equal(link.goal, null);
+  assert.equal(link.bar, 0);
+  const run = practiceRun(link.bpm, link.notes, link.bar);
+  assert.equal(run.notes.join(""), "L".repeat(16));
+  assert.throws(() => makeRun(80, run.notes));
+  assert.throws(() => practiceRun(80, chart, 4));
+  assert.equal(link.notes.join(""), custom.toUpperCase());
+  for (let i = 0; i < 16; i++)
+    if (i % 5 !== 0 && i !== 6) strike(run, 0, i * 750);
+  assert.deepEqual(barScores(summary(run).marks), [3, 2, 3, 3]);
+  for (const hash of [
+    "#loop/0/100",
+    "#loop/1/121",
+    "#loop/3/100/15",
+    "#loop/3/100/" + custom + "/16",
+    "#loop/2/80/" + "l".repeat(16),
+  ])
+    assert.equal(loopInvite(hash), null);
+  assert.equal(loopInvite("#loop/4/120").bar, 3);
+});

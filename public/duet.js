@@ -5,6 +5,9 @@ import {
   validChart,
   invite,
   makeRun,
+  barScores,
+  practiceRun,
+  loopInvite,
   strike,
   summary,
 } from "./duet-rules.js";
@@ -27,9 +30,9 @@ const labels = {
   split: L("Out of sync", "没合上"),
 };
 const portable = typeof __DUET_FILE__ !== "undefined";
-const query = invite(
-  portable ? document.body.dataset.challenge : location.hash,
-);
+const fragment = portable ? document.body.dataset.challenge : location.hash;
+const incoming = loopInvite(fragment);
+const query = incoming || invite(fragment);
 let chart = query?.notes ?? standard;
 let bpm = query?.bpm ?? 100,
   goal = query?.goal ?? null,
@@ -157,6 +160,53 @@ if (typeof __DUET_FILE__ === "undefined")
       );
     }
   };
+let bar = incoming?.bar ?? 0;
+const bars = [...$("bars").children];
+const speed = $("speed");
+speed.value = String(bpm);
+const barName = (i) => L("Bar " + (i + 1), "第 " + (i + 1) + " 小节");
+function showBars() {
+  $("loop-status").textContent = "";
+  bars.forEach((button, i) => {
+    button.setAttribute("aria-pressed", i === bar);
+    button.lastElementChild.textContent = chart
+      .slice(i * 4, i * 4 + 4)
+      .map((n) => names[n])
+      .join(" · ");
+  });
+}
+bars.forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      bar = i;
+      showBars();
+    }),
+);
+speed.onchange = showBars;
+$("find-loop").onclick = () => {
+  $("practice").scrollIntoView();
+  bars[bar].focus({ preventScroll: true });
+};
+$("loop").onclick = () => start(practiceRun(Number(speed.value), chart, bar));
+const loopHash = () =>
+  "#loop/" + (bar + 1) + "/" + speed.value + patternId(chart);
+$("send-loop").onclick = async () => {
+  const url = origin + loopHash();
+  try {
+    if (navigator.share)
+      await navigator.share({
+        text: barName(bar) + " · " + speed.value + " BPM × 4",
+        url,
+      });
+    else {
+      await navigator.clipboard.writeText(url);
+      $("loop-status").textContent = L("Link copied", "已复制链接");
+    }
+    shared("coop");
+  } catch (e) {
+    if (e.name !== "AbortError") $("loop-status").textContent = url;
+  }
+};
 const ticks = [...$("timeline").children];
 function personalBest(hits) {
   const key = "hugh-duet-v1:" + bpm + patternId(chart);
@@ -173,6 +223,8 @@ function personalBest(hits) {
   return "";
 }
 function reset() {
+  showBars();
+  $("weak").hidden = true;
   renderDraft();
   $("edit-pattern").textContent =
     (patternId(chart)
@@ -209,6 +261,7 @@ function reset() {
 }
 function selectTempo(value) {
   bpm = value;
+  speed.value = String(bpm);
   goal = null;
   history.replaceState(null, "", localHash(hash()));
   reset();
@@ -241,14 +294,15 @@ function soundtrack() {
     const when = Math.max(audio.currentTime, start + (i * run.step) / 1000);
     note(when, i < 0 ? 440 : 1100, 0.06, 0.07);
     if (i < 0) continue;
-    const hz = 261.63 * 2 ** (melody[i] / 12);
+    const pitch = run.bar === undefined ? i : run.bar * 4 + (i % 4);
+    const hz = 261.63 * 2 ** (melody[pitch] / 12);
     note(when, hz, 0.11, 0.24);
-    if (chart[i] === "B") note(when, hz / 2, 0.12, 0.24);
+    if (run.notes[i] === "B") note(when, hz / 2, 0.12, 0.24);
   }
 }
 function mode(on) {
   active = on;
-  $("pattern-bar").hidden = $("compose").hidden = on;
+  $("practice").hidden = $("pattern-bar").hidden = $("compose").hidden = on;
   $("duet").classList.toggle("running", on);
   $("settings").hidden = $("start-duet").hidden = $("target").hidden = on;
   $("stop-duet").hidden = !on;
@@ -267,7 +321,7 @@ function mode(on) {
 function press(i, time) {
   if (active && strike(run, i, time - zero)) {
     lit[i] = performance.now() + 95;
-    firstInput("coop");
+    if (run.bar === undefined) firstInput("coop");
   }
 }
 pads.forEach((p, i) => {
@@ -325,6 +379,15 @@ function tick() {
     for (let i = scored; i < count; i++)
       ticks[i].className = result.marks[i] === "hit" ? "hit" : "missed";
     scored = count;
+    if (run.bar !== undefined && count % 4 === 0 && count < 16)
+      $("guide").textContent =
+        barName(run.bar) +
+        " · " +
+        speed.value +
+        " BPM · " +
+        L("Loop ", "第 ") +
+        (count / 4 + 1) +
+        L(" / 4", " / 4 遍");
     $("score").textContent = result.hits + " / 16";
     $("combo").textContent = "× " + result.combo;
     $("feedback").textContent = labels[result.marks[count - 1]];
@@ -332,17 +395,25 @@ function tick() {
   }
   frame = requestAnimationFrame(tick);
 }
-$("start-duet").onclick = () => {
+$("start-duet").onclick = () => start(makeRun(bpm, chart));
+function start(nextRun) {
   reset();
   mode(true);
   newRun();
-  run = makeRun(bpm, chart);
+  run = nextRun;
+  if (run.bar !== undefined)
+    $("guide").textContent =
+      barName(run.bar) +
+      " × 4 · " +
+      speed.value +
+      " BPM · " +
+      L("Practice", "练习");
   scored = 0;
   notes = [];
   lit = [0, 0];
   for (const [i, track] of tracks.entries()) {
     track.replaceChildren();
-    chart.forEach((kind, index) => {
+    run.notes.forEach((kind, index) => {
       if (kind !== "B" && kind !== (i ? "R" : "L")) return;
       const n = document.createElement("i");
       track.append(n);
@@ -361,7 +432,7 @@ $("start-duet").onclick = () => {
       );
     }
   tick();
-};
+}
 function finish({ hits, best, duos, marks }) {
   mode(false);
   reset();
@@ -372,10 +443,12 @@ function finish({ hits, best, duos, marks }) {
     );
     return;
   }
-  completeRun("coop");
+  const drill = run.bar !== undefined;
+  if (!drill) completeRun("coop");
   $("lanes").hidden = true;
-  const verdict =
-    goal === null
+  const verdict = drill
+    ? L("Practice", "练习")
+    : goal === null
       ? hits === 16
         ? L("Perfect!", "满分！")
         : L("Team score", "合作得分")
@@ -390,7 +463,8 @@ function finish({ hits, best, duos, marks }) {
   marks.forEach(
     (mark, i) => (ticks[i].className = mark === "hit" ? "hit" : "missed"),
   );
-  $("report").hidden = $("share-duet").hidden = false;
+  $("report").hidden = false;
+  $("share-duet").hidden = drill;
   $("start-duet").textContent = L("Play again", "再来一次");
   $("result").textContent = verdict + " · " + hits + "/16";
   const stats =
@@ -405,14 +479,15 @@ function finish({ hits, best, duos, marks }) {
   const bothPlayed = [0, 1].every((i) =>
     run.taps.some((row) => row[i] !== null),
   );
-  $("best").textContent = personalBest(bothPlayed ? hits : undefined);
+  if (!drill)
+    $("best").textContent = personalBest(bothPlayed ? hits : undefined);
   const direction = hits >= 14 ? 1 : hits < 10 ? -1 : 0;
   const next = tempos[tempos.indexOf(bpm) + direction];
-  if (direction && next) {
+  if (!drill && direction && next) {
     const button = $("next-duet");
     button.hidden = false;
     button.textContent =
-      (direction > 0 ? L("Try ", "挑战 ") : L("Practice at ", "练习 ")) +
+      (direction > 0 ? L("Try ", "挑战 ") : L("Full game · ", "完整挑战 · ")) +
       next +
       " BPM ▶";
     button.onclick = () => {
@@ -420,7 +495,48 @@ function finish({ hits, best, duos, marks }) {
       $("start-duet").click();
     };
   }
-  $("stats").textContent = bpm + " BPM · " + stats;
+  const results = barScores(marks);
+  const weakest = results.indexOf(Math.min(...results));
+  if (drill) {
+    $("best").textContent = "";
+    $("stats").textContent =
+      barName(run.bar) +
+      " · " +
+      speed.value +
+      " BPM · " +
+      results.map((score) => score + "/4").join(" → ");
+    $("start-duet").textContent =
+      L("Full game", "完整挑战") + " · " + bpm + " BPM";
+    $("weak").hidden = false;
+    $("weak").textContent = L("Repeat practice", "再练四遍") + " ▶";
+    $("weak").onclick = () => {
+      bar = run.bar;
+      speed.value = String(Math.round(60000 / run.step));
+      $("loop").click();
+    };
+  } else {
+    $("stats").textContent = bpm + " BPM · " + stats;
+    if (hits < 16) {
+      bar = weakest;
+      speed.value = String(tempos[Math.max(0, tempos.indexOf(bpm) - 1)]);
+      showBars();
+      $("weak").hidden = false;
+      const practiceSpeed = speed.value;
+      $("weak").textContent =
+        L("Practice ", "练习 ") +
+        barName(bar) +
+        " · " +
+        results[bar] +
+        "/4 · " +
+        practiceSpeed +
+        " BPM ▶";
+      $("weak").onclick = () => {
+        bar = weakest;
+        speed.value = practiceSpeed;
+        $("loop").click();
+      };
+    }
+  }
   const first = marks.findIndex((m) => m !== "hit");
   const tip = {
     split: L("Count down together before a double.", "合拍前一起数拍。"),
@@ -450,9 +566,13 @@ function finish({ hits, best, duos, marks }) {
   $("beats").innerHTML = marks
     .map(
       (mark, i) =>
-        `<tr><td>${i + 1}</td><td>${names[chart[i]]}</td>${run.taps[i].map((t) => `<td>${t === null ? "—" : Math.round(t)}</td>`).join("")}<td>${labels[mark]}</td></tr>`,
+        `<tr><td>${i + 1}</td><td>${names[run.notes[i]]}</td>${run.taps[i].map((t) => `<td>${t === null ? "—" : Math.round(t)}</td>`).join("")}<td>${labels[mark]}</td></tr>`,
     )
     .join("");
+  if (drill) {
+    $("duet").scrollIntoView({ block: "start" });
+    return;
+  }
   const url = origin + hash(hits);
   const title = patternId(chart)
     ? L("Custom duet", "自编双人合拍")
@@ -490,6 +610,10 @@ function finish({ hits, best, duos, marks }) {
   $("duet").scrollIntoView({ block: "start" });
 }
 reset();
+if (incoming) {
+  $("language").hash = localHash(loopHash(), L("zh", "en"));
+  $("find-loop").click();
+}
 $("start-duet").disabled = false;
 if (typeof __DUET_FILE__ === "undefined" && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});

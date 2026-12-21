@@ -13,8 +13,8 @@ export function duet({ origin, base, lang, L, portable = false }) {
     title:
       name + L(" – Co-op on One Keyboard or Phone", " · 同键盘或手机合作音游"),
     description: L(
-      "Tap falling notes together on one keyboard or phone. Play a free co-op rhythm game or make a 16-beat pattern and challenge friends.",
-      "同键盘或手机同屏合作，跟着下落音符轮流按键。也可以自编 16 拍节奏谱，发给好友挑战。",
+      "Tap falling notes together on one keyboard or phone. Loop a four-beat bar, make a 16-beat rhythm pattern and challenge friends.",
+      "同键盘或手机同屏合作，跟着下落音符轮流按键。可以慢速循环练习四拍小节，也可以自编 16 拍节奏谱，发给好友挑战。",
     ),
     category: "GameApplication",
     slug: "2-player-rhythm-game/",
@@ -26,7 +26,7 @@ export function duet({ origin, base, lang, L, portable = false }) {
  <button id="keys">${L("Test keys", "测试改键")}</button></div>
  <p id="target" hidden></p>
  <div id="actions"><button id="start-duet" class="btn dark" disabled>${L("Start duet", "开始合拍")} ▶</button><button id="stop-duet" hidden>${L("Stop", "停止")} · Esc</button><button id="next-duet" class="btn" hidden></button><button id="share-duet" class="btn" hidden>${L("Share score", "分享成绩")}</button></div>
- <div id="pattern-bar"><button id="edit-pattern">${L("Make a beat pattern", "自编节奏谱")} ↓</button></div>
+ <div id="pattern-bar"><button id="edit-pattern">${L("Make a beat pattern", "自编节奏谱")} ↓</button> · <button id="find-loop">${L("Practice a bar","分段练习")} ↓</button></div>
  <div id="meter"><b id="score">0 / 16</b><strong id="feedback">${L("Tap at the line", "到线就按")}</strong><b id="combo">× 0</b></div>
  <div id="lanes">${pad(0, "A")}${pad(1, "L")}</div>
  <div id="timeline" aria-hidden="true">${chart.map(() => "<i></i>").join("")}</div>
@@ -34,9 +34,19 @@ export function duet({ origin, base, lang, L, portable = false }) {
  <output id="best"></output><output id="notice"></output>
  </section>
  <section class="info" id="report" hidden><h2 tabindex="-1" id="result"></h2><p id="stats"></p><p id="coach"></p>
+ <button class="btn" id="weak" hidden></button>
  <details><summary>${L("Beat by beat · timing in ms", "逐拍复盘 · 毫秒偏差")}</summary>
  <p>${L("Negative means early, positive means late. A dash means no press.", "负数表示提前，正数表示延迟，横线表示没有按键。")}</p>
  <table><thead><tr><th>#</th><th>${L("Notes", "音符")}</th><th>${L("Left", "左")}</th><th>${L("Right", "右")}</th><th>${L("Result", "结果")}</th></tr></thead><tbody id="beats"></tbody></table></details><div id="poster-box"></div></section>
+ <section class="info" id="practice">
+ <h2>${L("Rhythm practice: loop four beats","四拍循环练习")}</h2>
+ <p>${L("Choose a bar from the active pattern. Play it four times in a row. Slow down to 80 BPM to work on doubles. Practice doesn’t change your best or your friend’s target.","从当前已应用的谱面选一小节，连续练四次。可降到 80 BPM 练合拍。练习不改变最高分和好友目标。")}</p>
+ <div id="bars" role="group" aria-label="${L("Bar","小节")}">${[1,2,3,4].map(n=>`<button type="button"><b>${L("Bar "+n,"第 "+n+" 小节")}</b><span></span></button>`).join("")}</div>
+ <label for="speed">${L("Practice tempo","练习速度")}</label> <select id="speed">${tempos.map(n=>`<option value="${n}">${n} BPM</option>`).join("")}</select>
+ <div class="actions"><button class="btn dark" id="loop">${L("Play 4 loops","连练四遍")} ▶</button><button class="btn" id="send-loop">${L("Share practice","分享练习")}</button></div>
+ <output id="loop-status"></output>
+ <p>${L("Try bar 3 of the original chart at 80 BPM. Count “one, two, three, four” out loud. Left plays all four beats; right joins on three and four. Compare the four scores, then try the whole chart. After a full game, the practice button picks the bar with the most misses.", "试试标准谱第 3 小节，选 80 BPM，一起念「一、二、三、四」。左手每拍都按，右手只在三、四加入。比较四遍得分，再回到完整谱面。每次正式挑战后，练习按钮会推荐失分最多的小节。")}</p>
+ </section>
  <section class="info" id="compose"><h2>${L("Make your own two-player rhythm chart", "怎么自编双人节奏谱？")}</h2>
  <p>${L("Read across each row of four beats. Tap a square to cycle left → right → both. Use each at least twice. Try swapping the lead every bar and meeting on beat four.", "每行是一个四拍小节。点格子切换左 → 右 → 合，每种至少两拍。试试两人轮流领拍，每小节第 4 拍一起按。")}</p>
  <div id="pattern">${chart.map((n, i) => `<button data-note="${n}"><small>${i + 1}</small><b>${L(n, { L: "左", R: "右", B: "合" }[n])}</b></button>`).join("")}</div>
