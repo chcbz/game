@@ -1,3 +1,4 @@
+import { frameCode } from "./public/widget-code.js";
 import { createHash } from "node:crypto";
 import { bindStopwatch, seconds } from "./public/ten.js";
 import { hit, newRun, rate } from "./public/cps.js";
@@ -311,13 +312,7 @@ export function embedKit(origin, zh, kind) {
   const ten = kind === "ten",
     cps = kind === "cps";
   const L = (en, cn) => (zh ? cn : en);
-  const path =
-    (cps
-      ? "/cps-widget.html"
-      : ten
-        ? "/ten-widget.html"
-        : "/reaction-widget.html") + (zh ? "#zh" : "#en");
-  const snippet = `<iframe src="${origin + path}" title="${cps ? L("Click speed test", "手速测试") : ten ? L("10 second challenge", "10 秒挑战") : L("Reaction time test", "反应速度测试")} · Hugh Games" width="100%" height="300" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style="border:0;max-width:520px"></iframe>`;
+  const snippet = frameCode(kind, zh ? "zh" : "en").html;
   return `<details class="info" id="embed">
   <summary>${cps ? L("Embed a free CPS test on your website", "在你的网站嵌入免费手速测试") : ten ? L("Embed the free 10 second game on your site", "在你的网站嵌入免费 10 秒挑战") : L("Embed the free reaction test on your site", "在你的网站嵌入免费反应速度测试")}</summary>
   ${cps ? `<label>${L("Choose duration", "选择测试时长")} <select id="embed-duration">${[1, 5, 10, 30, 60].map((n) => `<option value="${n}" ${n === 5 ? "selected" : ""}>${n} s</option>`).join("")}</select></label>` : ""}

@@ -84,6 +84,10 @@ The original 30 fps clip shows 09.967 → 10.000 → 10.033. Browser playback ca
 
 ### Free games for blogs and classrooms · 免费网页小游戏组件
 
+**[Build an embed](https://game.chcbz.net/embed-games/) · [中文嵌入工具](https://game.chcbz.net/zh/embed-games/) · [10 秒中文手速测试示例](https://game.chcbz.net/zh/embed-games/#cps/zh/10/320)**
+
+Choose the game, language and maximum width, then play the preview. Copy the iframe into a custom HTML block or serve the example page over HTTP or HTTPS. Share a setup link with your editor. The published iframe needs an internet connection.
+
 [![Play the 5 second click speed test or get the embed code](docs/cps-widget.png)](https://game.chcbz.net/cps-test/#embed)
 
 **Click speed test & spacebar counter** · [Pick a duration and copy HTML](https://game.chcbz.net/cps-test/#embed) · [手速测试组件，选择时长并复制代码](https://game.chcbz.net/zh/cps-test/#embed)
@@ -135,7 +139,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 - public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
 - 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
 - HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
-- build.js 生成 48 个游戏页面和 2 个独立视频播放页（见 [视频站点地图](https://game.chcbz.net/video-sitemap.xml)）、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
+- build.js 生成 48 个游戏页面、2 个嵌入工具页和 2 个独立视频播放页（见 [视频站点地图](https://game.chcbz.net/video-sitemap.xml)）、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义七个场景、每日挑战与三款单人工具的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
 - 站点预览图来自已有站点插画和标题。更改标题时先 npm run build，再用配置了 PLAYWRIGHT_PATH 的 node covers.cjs 重新截图并提交 public/covers，最后重新构建。预览图不预加载到离线缓存。
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。

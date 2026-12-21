@@ -1,3 +1,4 @@
+import {publisher} from "./publisher.js";
 import {
   cpSync,
   mkdirSync,
@@ -104,6 +105,10 @@ for (const zh of [false, true]) {
       })),
     }),
   );
+  const builder=publisher({origin,base,lang,L});
+  mkdirSync(out+builder.path,{recursive:true});
+  put(builder.path+"index.html",builder.html);
+  urls.push(origin+builder.path);
   for (const entry of [null, ...games, ...collections]) {
     const group = entry?.slug ? entry : null,
       item = group ? null : entry;
@@ -524,6 +529,7 @@ for (const zh of [false, true]) {
  ${!group && !item ? `<div class="title"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">${presets}</section>` : ""}
  <div class="title" id="games"><h2>${daily ? L("Practice individual games", "单项练习") : ten ? L("Two-player timing games", "双人计时游戏") : cps ? L("Two-player tapping games", "双人手速对决") : reaction ? L("Two-player reaction games", "双人反应力游戏") : group ? L("In this mix", "组合里的游戏") : item ? L("More games", "更多游戏") : L("Pick a game", "自选游戏")}</h2><button id="filter" aria-pressed="false">♡ ${L("Favorites", "我的收藏")}</button></div><section class="cards">${cards}</section><p hidden id="empty">${L("Tap a heart to save a favorite.", "点击爱心收藏游戏。")}</p>
  ${group || item ? `<h2 class="title">${L("Try another mix", "换个组合")}</h2><section class="routes">${presets}</section>` : ""}
+ ${home || test ? `<section class="info"><a href="${base}embed-games/">${L("Free games to embed on your website · Preview and copy HTML","免费网页小游戏嵌入工具 · 试玩并复制 HTML")} ↗</a></section>`:""}
  <div class="tools"><button id="send">${L("Share this page", "分享此页")} ↗</button><output id="copied"></output><button id="audio" aria-pressed="false">${L("Sound: off", "音效：关")}</button><button id="privacy">${L("Anonymous counts", "匿名统计")}</button></div>
  </main><footer><a href="/classic/">经典街机 ↗</a><span>${L("Progress stays on this device", "记录仅保存在本机")}</span><a href="https://github.com/chcbz/game">GitHub ↗</a></footer>
  <dialog id="finder" aria-labelledby="find-title"><div class="find-box">
@@ -580,4 +586,4 @@ put(
   `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
     worker,
 );
-console.log(urls.length + " game pages + " + videos.length + " watch pages");
+console.log((urls.length-2) + " game pages + 2 builder pages + " + videos.length + " watch pages");

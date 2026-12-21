@@ -68,6 +68,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       "↗",
     );
   }
+  add(base+"embed-games/",zh?"小游戏嵌入工具":"Game embed builder","free games to embed on my website html iframe generator game widgets blog 网站小游戏嵌入工具 网页组件 博客代码","↗");
   const more = {
     flash: "2 player two player reaction time test 双人反应速度测试",
     beat: "100 bpm rhythm music 节奏 音乐",

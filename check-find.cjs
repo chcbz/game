@@ -46,11 +46,25 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 26);
+    assert.equal(await p.locator("#find-list a").count(), 27);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
     );
+    for (const query of [
+      "iframe generator",
+      "小游戏嵌入工具",
+      "free games to embed",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p
+          .locator("#find-list a")
+          .first()
+          .evaluate((a) => a.pathname),
+        "/zh/embed-games/",
+      );
+    }
     await p.fill("#query", "never-transmit-query");
     assert.ok(await p.locator("#no-match").isVisible());
     for (const query of [
@@ -149,7 +163,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 26 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 27 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();
