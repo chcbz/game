@@ -44,3 +44,6 @@ assert.equal(report.bing.pagesFetched,0);
 assert.equal(Object.keys(report).length,5);
 console.log("Crawler log: all sitemap paths, five categories, query stripping and exclusions passed");
 JS
+if [[ ${CHECK_WIDGET:-0} == 1 ]]; then
+  BASE=http://127.0.0.1:18998 node check-widget.cjs
+fi

@@ -230,6 +230,28 @@ small {
   text-decoration: underline;
   font-weight: 750;
 }
+#embed summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+#embed textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  margin: 14px 0;
+  padding: 12px;
+  border: 2px solid;
+  border-radius: 10px;
+  color: inherit;
+  background: #fffaf1;
+  font: 14px/1.4 monospace;
+}
+#embed iframe {
+  display: block;
+  border: 0;
+  max-width: 520px;
+  margin: 20px auto 0;
+}
 .title {
   margin: 48px 0 20px;
 }

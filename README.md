@@ -13,6 +13,22 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
+### Embed a free reaction game · 在博客嵌入小游戏
+
+[Live preview & HTML](https://game.chcbz.net/reaction-time-test/#embed) · [中文预览及代码](https://game.chcbz.net/zh/reaction-time-test/#embed)
+
+Paste the iframe into a page that supports HTML. Your readers play three rounds in place, see their median, and can choose to open the five-round challenge. Set the fragment to `#zh` for Chinese. The widget does not run analytics or store results. Do not remove the sandbox.
+
+```html
+<iframe src="https://game.chcbz.net/reaction-widget.html#en"
+  title="Reaction time test · Hugh Games" width="100%" height="300"
+  loading="lazy" referrerpolicy="no-referrer"
+  sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+  style="border:0;max-width:520px"></iframe>
+```
+
+站长可免费嵌入此组件。只有 `/reaction-widget.html` 允许跨站嵌入，不要开放主站的 frame-ancestors。widget.js 在构建时复用完整版的 bindTrial 函数，生成带脚本和样式哈希的单文件；上线时需同步 Nginx 规则。只有主动点击进入主站且已授权匿名计数时才会记录 widget 来源，无法推断站外试玩次数。运行 `PLAYWRIGHT_PATH=... CHECK_WIDGET=1 bash deploy/check-crawl.sh` 在临时 Nginx 中做跨域测试。
+
 ## 项目说明
 
 静态聚会游戏，Node 22 构建，无业务服务器、数据库、账号、广告或第三方统计。浏览器直接运行 ES 模块。每人用一个键（A/L）或一个触屏区域。双人、单人、每日挑战先得两分，守擂累计赢 max(3, 人数 − 1) 场，锦标赛首轮轮空后单败淘汰。平局加赛。局中可暂停并重开当前局。三至八人模式使用玩家编号，轮流使用同一设备。

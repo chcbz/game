@@ -65,12 +65,18 @@ const fs = require("node:fs");
           events.at(-1)[0],
           "/_counts/en/beat/github/view/none/none",
         );
+      await page.goto("https://game.chcbz.net/reaction-time-test/#widget");
+      await page.waitForTimeout(200);
       if (!dnt) {
+        assert.equal(
+          events.at(-1)[0],
+          "/_counts/en/reaction-time-test/widget/view/none/none",
+        );
         await page.click("#privacy");
         await page.click("#consent");
       }
       await page.reload();
-      assert.equal(events.length, dnt ? 0 : 3);
+      assert.equal(events.length, dnt ? 0 : 4);
       await page.close();
     }
     console.log("Default off, opt-in, origin, opt-out and DNT passed");

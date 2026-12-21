@@ -10,6 +10,28 @@ const dir = mkdtempSync(tmpdir() + "/hugh-check-");
 after(() => rmSync(dir, { recursive: true, force: true }));
 execFileSync(process.execPath, ["build.js", dir]);
 const read = (p) => readFileSync(dir + p, "utf8");
+test("embed is standalone, unindexed, and linked from both language editions", () => {
+  const widget = read("/reaction-widget.html");
+  assert.ok(widget.includes('name="robots" content="noindex"'));
+  assert.ok(widget.includes("default-src 'none'"));
+  assert.doesNotMatch(
+    widget,
+    /localStorage|document\.cookie|serviceWorker|postMessage|fetch\(|<script src/,
+  );
+  assert.ok(!read("/sitemap.xml").includes("reaction-widget.html"));
+  for (const [root, lang] of [
+    ["/", "en"],
+    ["/zh/", "zh"],
+  ]) {
+    const page = read(root + "reaction-time-test/index.html");
+    assert.ok(
+      page.includes(
+        'src="https://game.chcbz.net/reaction-widget.html#' + lang + '"',
+      ),
+    );
+    assert.ok(page.includes('id="copy-embed"'));
+  }
+});
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
   const pages = JSON.parse(read("/offline.json"));
   assert.equal(Object.keys(pages).length, 43);

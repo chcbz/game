@@ -15,6 +15,35 @@ export function readTarget(hash) {
 export function installTest({ $, box, btn, L, count, share, data, save }) {
   const start = $("#measure");
   if (!start) return;
+  const kit = $("#embed");
+  function preview() {
+    if (!kit.open || kit.querySelector("iframe") || !navigator.onLine) return;
+    const frame = kit
+      .querySelector("template")
+      .content.firstElementChild.cloneNode(true);
+    kit.append(frame);
+  }
+  kit.ontoggle = preview;
+  window.addEventListener("online", preview);
+  const openKit = () => {
+    if (location.hash === "#embed") kit.open = true;
+  };
+  openKit();
+  window.addEventListener("hashchange", openKit);
+  $("#copy-embed").onclick = async () => {
+    const code = kit.querySelector("textarea");
+    try {
+      await navigator.clipboard.writeText(code.value);
+      $("#embed-status").textContent = L("Copied", "已复制");
+    } catch {
+      code.focus();
+      code.select();
+      $("#embed-status").textContent = L(
+        "Selected · copy manually",
+        "已选中，请手动复制",
+      );
+    }
+  };
   const language = $("#language");
   const plain = language.href;
   const targetBox = document.createElement("p");
@@ -62,8 +91,6 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
       <p>${L("Tap the panel or press Space", "点按测试区或按空格键")}</p><small>${history()}</small>`);
     const pad = $("#reaction-pad");
     pad.focus({ preventScroll: true });
-    let shown = null;
-    const active = () => pad.isConnected && $("#panel").open;
     function feedback(msg, label) {
       box(
         `<small>${times.length} / 5</small><h2>${msg}</h2><p>${history()}</p>${btn("trial-next", label)}`,
@@ -71,60 +98,19 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
       $("#trial-next").onclick = trial;
       $("#trial-next").focus({ preventScroll: true });
     }
-    const interrupt = () => {
-      if (active()) feedback(interrupted, retry);
-    };
-    const timer = setTimeout(
-      () => {
-        requestAnimationFrame(() => {
-          if (!active()) return;
-          if (document.hidden) return interrupt();
-          pad.textContent = signal;
-          pad.className = "go";
-          shown = performance.now();
-        });
+    bindTrial(
+      pad,
+      $("#panel"),
+      signal,
+      (early) =>
+        feedback(early ? L("Too early!", "抢跑！") : interrupted, retry),
+      (elapsed) => {
+        if (!times.length) metric("start");
+        times.push(elapsed);
+        if (times.length === 5) return finish();
+        feedback(times.at(-1) + " ms", L("Next trial", "下一次"));
       },
-      1400 + Math.random() * 2600,
     );
-    function hit(e) {
-      if (!active()) return;
-      const elapsed = e.timeStamp - shown;
-      if (shown === null || elapsed < 0)
-        return feedback(L("Too early!", "抢跑！"), retry);
-      if (document.hidden || elapsed > 60000) return interrupt();
-      if (!times.length) metric("start");
-      times.push(Math.round(elapsed));
-      if (times.length === 5) return finish();
-      feedback(times.at(-1) + " ms", L("Next trial", "下一次"));
-    }
-    pad.onpointerdown = (e) => {
-      if (e.isPrimary && e.button === 0) {
-        e.preventDefault();
-        hit(e);
-      }
-    };
-    pad.onkeydown = (e) => {
-      if (e.code === "Space" || e.code === "Enter") {
-        e.preventDefault();
-        if (!e.repeat) hit(e);
-      }
-    };
-    pad.onclick = (e) => {
-      if (e.detail === 0) hit(e);
-    };
-    const hidden = () => {
-      if (document.hidden) interrupt();
-    };
-    document.addEventListener("visibilitychange", hidden);
-    window.addEventListener("blur", interrupt);
-    const observer = new MutationObserver(() => {
-      if (pad.isConnected) return;
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", hidden);
-      window.removeEventListener("blur", interrupt);
-      observer.disconnect();
-    });
-    observer.observe($("#panel"), { childList: true });
   }
   function finish() {
     metric("complete");
@@ -173,4 +159,61 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
         true,
       );
   }
+}
+
+// Shared by the full test and the standalone, storage-free embed.
+export function bindTrial(pad, container, signal, fail, success) {
+  let shown = null;
+  const active = () =>
+    pad.isConnected && (container.tagName !== "DIALOG" || container.open);
+  const interrupt = () => {
+    if (active()) fail(false);
+  };
+  const timer = setTimeout(
+    () => {
+      requestAnimationFrame(() => {
+        if (!active()) return;
+        if (document.hidden) return interrupt();
+        pad.textContent = signal;
+        pad.className = "go";
+        shown = performance.now();
+      });
+    },
+    1400 + Math.random() * 2600,
+  );
+  function hit(e) {
+    if (!active()) return;
+    const elapsed = e.timeStamp - shown;
+    if (shown === null || elapsed < 0) return fail(true);
+    if (document.hidden || elapsed > 60000) return interrupt();
+    success(Math.round(elapsed));
+  }
+  pad.onpointerdown = (e) => {
+    if (e.isPrimary && e.button === 0) {
+      e.preventDefault();
+      hit(e);
+    }
+  };
+  pad.onkeydown = (e) => {
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      if (!e.repeat) hit(e);
+    }
+  };
+  pad.onclick = (e) => {
+    if (e.detail === 0) hit(e);
+  };
+  const hidden = () => {
+    if (document.hidden) interrupt();
+  };
+  document.addEventListener("visibilitychange", hidden);
+  window.addEventListener("blur", interrupt);
+  const observer = new MutationObserver(() => {
+    if (pad.isConnected) return;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", hidden);
+    window.removeEventListener("blur", interrupt);
+    observer.disconnect();
+  });
+  observer.observe(container, { childList: true });
 }
