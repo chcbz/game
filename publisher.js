@@ -1,4 +1,4 @@
-import { widgets, frameCode, durations } from "./public/widget-code.js";
+import { widgets, shortcode, frameCode, durations } from "./public/widget-code.js";
 export function publisher({ origin, base, lang, L }) {
   const slug = "embed-games/",
     path = base + slug,
@@ -10,8 +10,8 @@ export function publisher({ origin, base, lang, L }) {
   );
   const name = L("Game embed builder", "小游戏嵌入工具");
   const description = L(
-    "Choose a playable stopwatch, reaction test or click counter. Preview the game, copy responsive HTML or download a working example for a blog or classroom.",
-    "为博客、教学网页或个人网站选择秒表挑战、反应速度或手速测试。在线试玩，切换语言和宽度，复制自适应 HTML 代码或下载示例网页。",
+    "Choose a playable stopwatch, reaction test or click counter. Preview the game, copy HTML or generate a WordPress shortcode with our free plugin.",
+    "为博客、教学网页或个人网站选择秒表挑战、反应速度或手速测试。在线试玩，切换语言和宽度，复制自适应 HTML 或使用免费 WordPress 插件生成短代码。",
   );
   const image = origin + "/covers/" + locale + "-embed-games.png";
   const info = {
@@ -69,9 +69,16 @@ export function publisher({ origin, base, lang, L }) {
 <label hidden id="time-option">${L("Duration", "时长")}<select id="duration">${durations.map((n) => `<option value="${n}" ${n === 5 ? "selected" : ""}>${n} s</option>`).join("")}</select></label>
 </div>
 <label for="snippet">HTML</label><textarea readonly id="snippet" rows="5">${frameCode("ten", locale).html.replaceAll("<", "&lt;")}</textarea>
-<div class="buttons"><button class="btn dark" id="copy">${L("Copy code", "复制代码")}</button><button class="btn" id="example">${L("Download example", "下载示例网页")}</button></div><output id="status"></output></div>
+<div class="buttons"><button class="btn dark" id="copy">${L("Copy code", "复制代码")}</button><button class="btn" id="example">${L("Download example", "下载示例网页")}</button><button class="btn" id="wp-jump">WordPress ↓</button></div><output id="status"></output></div>
 <div class="demo"><h2>${L("Play the preview", "试玩预览")}</h2><div id="stage"></div><p>${L("Changing the game, duration or language resets the preview.", "切换游戏、时长或语言会重置试玩。")}</p><button id="copy-link">${L("Copy setup link", "复制配置链接")} ↗</button> <output id="link-status"></output></div></section>
 <noscript>${L("Enable JavaScript to change games or preview.", "请启用 JavaScript 切换游戏和试玩。")}</noscript>
+<section class="info" id="wordpress"><h2>${L("WordPress game plugin & shortcode", "WordPress 小游戏插件与短代码")}</h2>
+<p><a href="https://github.com/chcbz/game/releases/download/wordpress-v1/hugh-games.zip">${L("Download the free plugin (ZIP)", "下载免费插件（ZIP）")} ↗</a> · ${L("Requires plugin installation rights and a theme that calls wp_footer().", "需要安装插件的权限，主题须调用 wp_footer()。")}</p>
+<p>${L("Go to Plugins → Add Plugin → Upload Plugin. Install the ZIP and activate it. Paste the code below into a Shortcode block, then preview the post outside the editor.", "在「插件 → 安装插件 → 上传插件」中安装 ZIP 并启用。把下方代码粘贴到文章的「短代码」区块，再到编辑器外预览文章。")}</p>
+<label for="wp-code">${L("Shortcode for your settings above", "根据上方设置生成的短代码")}</label>
+<textarea readonly id="wp-code" rows="2">${shortcode("ten", locale, 5, 520)}</textarea>
+<div class="buttons"><button class="btn dark" id="wp-copy">${L("Copy shortcode", "复制短代码")}</button><output id="wp-status"></output></div>
+<p>${L("Unlike the HTML embed, the plugin waits for a click before loading the game from game.chcbz.net. The request includes the visitor’s IP address. Scores are not sent to WordPress.", "和直接嵌入 HTML 不同，插件会等读者点击试玩后才从 game.chcbz.net 加载游戏。请求包含访客 IP 地址，成绩不会回传 WordPress。")}</p></section>
 <section class="info"><h2>${L("Which free game should I embed?", "哪款游戏适合我的网站？")}</h2>
 ${Object.entries(widgets)
   .map(

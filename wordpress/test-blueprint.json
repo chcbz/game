@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": { "resource": "vfs", "path": "/out/hugh-games.zip" },
+      "options": { "activate": true }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; require '/out/render.php';"
+    }
+  ]
+}

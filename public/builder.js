@@ -1,4 +1,4 @@
-import { frameCode, widgetConfig, widgets } from "./widget-code.js";
+import { shortcode, frameCode, widgetConfig, widgets } from "./widget-code.js";
 const $ = (id) => document.getElementById(id);
 const lang = document.documentElement.lang.slice(0, 2);
 const L = (en, cn) => (lang === "zh" ? cn : en);
@@ -16,6 +16,8 @@ function render(update) {
   $("time-option").hidden = kind !== "cps";
   for (const b of buttons)
     b.setAttribute("aria-pressed", b.dataset.widget === kind);
+  $("wp-code").value = shortcode(kind, locale, seconds, width);
+  $("wp-status").textContent = "";
   $("snippet").value = code.html;
   $("status").textContent = "";
   $("link-status").textContent = "";
@@ -60,20 +62,22 @@ window.addEventListener("hashchange", restore);
 window.addEventListener("online", () => render(false));
 window.addEventListener("offline", () => render(false));
 restore();
-$("copy").onclick = async () => {
-  const field = $("snippet");
+$("wp-jump").onclick = () => $("wp-code").focus();
+$("copy").onclick = () => copyCode($("snippet"), $("status"));
+$("wp-copy").onclick = () => copyCode($("wp-code"), $("wp-status"));
+async function copyCode(field, status) {
   try {
     await navigator.clipboard.writeText(field.value);
-    $("status").textContent = L("Copied", "已复制");
+    status.textContent = L("Copied", "已复制");
   } catch {
     field.focus();
     field.select();
-    $("status").textContent = L(
+    status.textContent = L(
       "Selected. Copy the code manually.",
       "已选中，请手动复制。",
     );
   }
-};
+}
 $("example").onclick = () => {
   const locale = $("locale").value;
   const code = frameCode(

@@ -61,6 +61,14 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
             html.includes('src="https://game.chcbz.net' + target + '"'),
           );
           assert.ok(html.includes("max-width:320px"));
+          const setup = p.url();
+          await p.click("#wp-jump");
+          await p.click("#wp-copy");
+          assert.equal(p.url(), setup);
+          assert.equal(
+            await p.evaluate(() => window.clip),
+            `[hugh_game game="${game}" lang="${lang}" width="320"${game === "cps" ? ' seconds="10"' : ""}]`,
+          );
           await p.click("#copy-link");
           assert.equal(await p.evaluate(() => window.clip), p.url());
         }

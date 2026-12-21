@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { widgetConfig, frameCode, durations } from "../public/widget-code.js";
+import {
+  shortcode,
+  widgetConfig,
+  frameCode,
+  durations,
+} from "../public/widget-code.js";
 test("publisher settings round-trip only supported, sandboxed game combinations", () => {
   const variants = new Set();
   for (const kind of ["ten", "reaction", "cps"])
@@ -22,6 +27,10 @@ test("publisher settings round-trip only supported, sandboxed game combinations"
             /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/,
           );
           assert.ok(html.includes("max-width:" + width + "px"));
+          assert.equal(
+            shortcode(kind, lang, seconds, width),
+            `[hugh_game game="${kind}" lang="${lang}" width="${width}"${kind === "cps" ? ' seconds="' + seconds + '"' : ""}]`,
+          );
           variants.add(html);
         }
   assert.equal(variants.size, 28);

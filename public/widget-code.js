@@ -31,3 +31,8 @@ export function frameCode(kind, lang, seconds = 5, width = 520) {
   const html = `<iframe src="https://game.chcbz.net${path}" title="${title}" width="100%" height="300" loading="lazy" referrerpolicy="no-referrer" sandbox="${sandbox}" style="border:0;max-width:${width}px"></iframe>`;
   return { path, title, sandbox, html };
 }
+
+export function shortcode(kind, lang, seconds, width) {
+  frameCode(kind, lang, seconds, width);
+  return `[hugh_game game="${kind}" lang="${lang}" width="${width}"${kind === "cps" ? ` seconds="${seconds}"` : ""}]`;
+}

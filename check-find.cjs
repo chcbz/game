@@ -52,6 +52,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "/zh/play/tug/",
     );
     for (const query of [
+      "wordpress shortcode",
+      "插件",
       "iframe generator",
       "小游戏嵌入工具",
       "free games to embed",

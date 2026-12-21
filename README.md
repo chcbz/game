@@ -82,6 +82,14 @@ The original 30 fps clip shows 09.967 → 10.000 → 10.033. Browser playback ca
 
 制作脚本及分发文案见 [media](media/README.md)。使用支持 HTTP Range 的服务器运行 `node check-pause.cjs`，核对播放、相邻三帧、盲计时切换、分享链接和下载文件。只读本地的 Python 简易 HTTP 服务器不支持按范围定位视频，不能代替 Nginx 做本项验证。
 
+### WordPress · 点击试玩插件
+
+[Download ZIP](https://github.com/chcbz/game/releases/download/wordpress-v1/hugh-games.zip) · [短代码生成器](https://game.chcbz.net/zh/embed-games/#wordpress) · [Shortcode builder](https://game.chcbz.net/embed-games/#wordpress)
+
+Upload and activate the plugin, then paste `[hugh_game game="reaction" lang="en" width="520"]` into a Shortcode block. The game loads from game.chcbz.net only on click. See [installation and privacy notes](wordpress/hugh-games/readme.txt).
+
+Build with `bash wordpress/package.sh`. For an isolated install and browser smoke test, set PLAYGROUND_CLI to the wp-playground-cli executable (@wp-playground/cli 3.1.72), install Playwright with Chromium, then run `bash wordpress/test.sh`. The test uses live public widgets.
+
 ### Free games for blogs and classrooms · 免费网页小游戏组件
 
 **[Build an embed](https://game.chcbz.net/embed-games/) · [中文嵌入工具](https://game.chcbz.net/zh/embed-games/) · [10 秒中文手速测试示例](https://game.chcbz.net/zh/embed-games/#cps/zh/10/320)**
