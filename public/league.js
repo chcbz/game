@@ -1,12 +1,14 @@
 import { breakDeck, breakSlide } from "./break.js";
-import { fixtures, standings, leagueSize } from "./round-robin.js";
+import { fixtures, standings, leagueRoute, leaguePath } from "./round-robin.js";
 import { start, share } from "./arena.js";
 import { games } from "./catalog.js";
 const $ = (id) => document.getElementById(id);
 const zh = document.documentElement.lang === "zh-CN",
   L = (en, cn) => (zh ? cn : en);
 const gameIds = document.body.dataset.deck.split(" ");
-const gameId = (r) => gameIds[(r - 1) % gameIds.length];
+// Return fixtures swap sides, not games.
+const gameId = (r) =>
+  gameIds[((r - 1) % (size - 1 + (size % 2))) % gameIds.length];
 const gameTitle = (r) => games.find((g) => g[0] === gameId(r))[zh ? 3 : 2];
 const base =
   "https://game.chcbz.net/" + (zh ? "zh/" : "") + "team-building-games/";
@@ -15,25 +17,29 @@ const headers = L(
   ["排名", "队伍", "胜", "平", "负", "积分"],
 );
 const store = new Map();
-const key = (n) => "hugh-league-v1:" + n;
-function data(n) {
-  if (!store.has(n)) {
+let size,
+  legs = 1;
+const key = (n, format) =>
+  "hugh-league-v1:" + (format === 2 ? "double:" : "") + n;
+function data(n, format = legs) {
+  const id = key(n, format);
+  if (!store.has(id)) {
     let saved;
     try {
-      saved = JSON.parse(localStorage.getItem(key(n)));
+      saved = JSON.parse(localStorage.getItem(id));
     } catch {}
     store.set(
-      n,
-      fixtures(n).map((_, i) =>
+      id,
+      fixtures(n, format).map((_, i) =>
         Array.isArray(saved) && [-1, 0, 1].includes(saved[i]) ? saved[i] : null,
       ),
     );
   }
-  return store.get(n);
+  return store.get(id);
 }
-function save(n) {
+function save(n, format = legs) {
   try {
-    localStorage.setItem(key(n), JSON.stringify(data(n)));
+    localStorage.setItem(key(n, format), JSON.stringify(data(n, format)));
     $("league-status").textContent = L("Saved on this device", "已保存在本机");
   } catch {
     $("league-status").textContent = L(
@@ -51,9 +57,8 @@ function result(f, side) {
         ? "P" + f.b
         : "";
 }
-let size;
 const tableRows = () =>
-  standings(size, data(size)).map((p) => [
+  standings(size, data(size), legs).map((p) => [
     p.rank,
     "P" + p.id,
     p.w,
@@ -85,6 +90,26 @@ function update() {
           .map((row) => row[1])
           .join(" / ")
       : "");
+  const pending = records.indexOf(null);
+  const next = $("league-next");
+  next.hidden = pending === -1;
+  if (pending !== -1) {
+    const row = $(leaguePath(size, legs).slice(1) + "/" + (pending + 1));
+    next.textContent =
+      L("Next unplayed · #", "下场未赛 · #") +
+      (pending + 1) +
+      " · " +
+      row.querySelector("b").textContent +
+      " ↓";
+    next.onclick = () => {
+      $("fixtures")
+        .querySelector(".selected-match")
+        ?.classList.remove("selected-match");
+      row.classList.add("selected-match");
+      row.scrollIntoView({ block: "center" });
+      row.querySelector("button").focus({ preventScroll: true });
+    };
+  }
   $("clear-league").disabled = !done;
   $("fixtures")
     .querySelectorAll("select")
@@ -93,21 +118,30 @@ function update() {
       el.parentElement.querySelector("button").disabled = records[i] !== null;
     });
 }
-function change(n, i, value) {
-  data(n)[i] = value;
-  save(n);
-  if (n === size) update();
+function change(n, format, i, value) {
+  data(n, format)[i] = value;
+  save(n, format);
+  if (n === size && format === legs) update();
 }
-function draw(n) {
+function draw(n, format = 1) {
+  legs = format;
+  $("league-legs").value = String(legs);
+  $("league-format").textContent =
+    legs === 2
+      ? L(
+          "Return leg: same game, opposite sides.",
+          "次循环：双方交换位置，游戏不变。",
+        )
+      : L("Each pair plays once.", "每两队交手一次。");
   size = n;
   $("league-size").value = n;
   $("league-status").textContent = "";
   $("league-link").textContent = "";
-  if (leagueSize(location.hash) || location.hash === "#league")
-    $("language").hash = leagueSize(location.hash)
+  if (leagueRoute(location.hash) || location.hash === "#league")
+    $("language").hash = leagueRoute(location.hash)
       ? location.hash
-      : "#league/" + n;
-  const list = fixtures(n);
+      : leaguePath(n, legs);
+  const list = fixtures(n, legs);
   let markup = "",
     index = 0;
   for (let r = 1; r <= list.at(-1).round; r++) {
@@ -115,10 +149,10 @@ function draw(n) {
     const bye = Array.from({ length: n }, (_, i) => i + 1).find((p) =>
       group.every((f) => p !== f.a && p !== f.b),
     );
-    markup += `<section><h3>${L("Round ", "第 ") + r + L("", " 轮")} · ${gameTitle(r)}${bye ? L(" · Bye: P", " · 轮空 P") + bye : ""}</h3>`;
+    markup += `<section><h3>${legs === 2 && r > n - 1 + (n % 2) ? L("Return · ", "次循环 · ") : ""}${L("Round ", "第 ") + r + L("", " 轮")} · ${gameTitle(r)}${bye ? L(" · Bye: P", " · 轮空 P") + bye : ""}</h3>`;
     for (const f of group) {
       const pair = "P" + f.a + " vs P" + f.b;
-      markup += `<div id="league/${n}/${++index}"><b>${pair}</b><select aria-label="${pair} · ${L("Result", "赛果")}"><option value="">${L("Pending", "未赛")}</option>${[0, 1, -1].map((s) => `<option value="${s}">${result(f, s) + (s === -1 ? "" : L(" wins", " 胜"))}</option>`).join("")}</select><button>${L("Play", "开赛")} ↗</button></div>`;
+      markup += `<div id="${leaguePath(n, legs).slice(1)}/${++index}"><b>${pair}</b><select aria-label="${pair} · ${L("Result", "赛果")}"><option value="">${L("Pending", "未赛")}</option>${[0, 1, -1].map((s) => `<option value="${s}">${result(f, s) + (s === -1 ? "" : L(" wins", " 胜"))}</option>`).join("")}</select><button>${L("Play", "开赛")} ↗</button></div>`;
     }
     markup += "</section>";
   }
@@ -128,13 +162,13 @@ function draw(n) {
     .forEach((el, i) => {
       const f = list[i];
       el.onchange = () =>
-        change(n, i, el.value === "" ? null : Number(el.value));
+        change(n, format, i, el.value === "" ? null : Number(el.value));
       el.parentElement.querySelector("button").onclick = () => {
-        if (data(n)[i] !== null) return;
+        if (data(n, format)[i] !== null) return;
         start("duel", 2, crypto.getRandomValues(new Uint32Array(1))[0], {
           fixed: gameId(f.round),
           fixture: [f.a, f.b],
-          record: (side) => change(n, i, side),
+          record: (side) => change(n, format, i, side),
         });
       };
     });
@@ -143,9 +177,11 @@ function draw(n) {
 $("league-head").innerHTML = headers
   .map((h) => "<th scope='col'>" + h + "</th>")
   .join("");
-$("league-size").onchange = (e) => {
-  history.replaceState(null, "", "#league/" + e.target.value);
-  draw(+e.target.value);
+$("league-size").onchange = $("league-legs").onchange = () => {
+  const n = +$("league-size").value,
+    format = +$("league-legs").value;
+  history.replaceState(null, "", leaguePath(n, format));
+  draw(n, format);
 };
 $("clear-league").onclick = () => {
   if (!confirm(L("Clear this group’s results?", "清空这组赛果吗？"))) return;
@@ -155,8 +191,12 @@ $("clear-league").onclick = () => {
 };
 $("league-share").onclick = () =>
   share(
-    base + "#league/" + size,
-    L("Round robin · ", "单循环赛 · ") + size + L(" players", " 人"),
+    base + leaguePath(size, legs),
+    (legs === 2
+      ? L("Double round robin · ", "双循环赛 · ")
+      : L("Round robin · ", "单循环赛 · ")) +
+      size +
+      L(" players", " 人"),
     $("league-link"),
     true,
   );
@@ -169,7 +209,7 @@ $("league-csv").onclick = () => {
       L("Purple", "紫方"),
       L("Winner", "胜者"),
     ],
-    ...fixtures(size).map((f, i) => [
+    ...fixtures(size, legs).map((f, i) => [
       f.round,
       gameTitle(f.round),
       "P" + f.a,
@@ -180,7 +220,7 @@ $("league-csv").onclick = () => {
     headers,
     ...tableRows(),
     [],
-    ["Hugh Games", base + "#league/" + size],
+    ["Hugh Games", base + leaguePath(size, legs)],
   ];
   const csv = rows
     .map((row) =>
@@ -191,7 +231,8 @@ $("league-csv").onclick = () => {
   link.href = URL.createObjectURL(
     new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }),
   );
-  link.download = "hugh-round-robin-" + size + ".csv";
+  link.download =
+    "hugh-" + (legs === 2 ? "double-" : "") + "round-robin-" + size + ".csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
@@ -199,9 +240,12 @@ function invite() {
   document
     .querySelector("#fixtures .selected-match")
     ?.classList.remove("selected-match");
-  const n = location.hash === "#league" ? size || 5 : leagueSize(location.hash);
-  if (n) {
-    draw(n);
+  const route =
+    location.hash === "#league"
+      ? { n: size || 5, legs }
+      : leagueRoute(location.hash);
+  if (route) {
+    draw(route.n, route.legs);
     const fixture = $(location.hash.slice(1));
     if (fixture && fixture !== $("league")) {
       fixture.classList.add("selected-match");

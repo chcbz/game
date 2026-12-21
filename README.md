@@ -110,6 +110,12 @@ Split into teams. Count odd numbers, find matching codes, then remember a six-di
 
 重新导出：另装可选开发工具 `pptxgenjs@4.0.1 jszip pdf-lib@1.17.1 @hyzyla/pdfium@3.0.1 pngjs jsqr playwright` 和 Chromium，设置 NODE_PATH 后执行 `node slides.mjs`（输出预览至 portal-out，需先创建此目录），然后 `npm run build`。生成时校验 PPTX 内图片、PDF 页面上的二维码与链接，`VERIFY_QR=1 node check-break.cjs` 检查下载、投屏、分享和断网重玩。
 
+### Double round robin schedule generator · 双循环赛程生成器
+
+[6 teams · 30 games](https://game.chcbz.net/team-building-games/#league/double/6) · [5 队双循环 · 首场换边赛](https://game.chcbz.net/zh/team-building-games/#league/double/5/11) · [English Excel](https://game.chcbz.net/print/double-round-robin-en.xlsx) · [中文 Excel 积分表](https://game.chcbz.net/print/double-round-robin-zh.xlsx)
+
+Every pair plays twice, switching sides in the same mini-game. Both legs count toward one table. 每队和其他队交手两次，次循环交换橙紫双方，两次交手的积分合并排名。
+
 ### Round robin Excel template · 单循环赛自动积分表
 
 **[Download Excel (.xlsx)](https://game.chcbz.net/print/round-robin-en.xlsx)** · **[下载中文版 Excel](https://game.chcbz.net/print/round-robin-zh.xlsx)** · [Try match 7 of 10](https://game.chcbz.net/team-building-games/#league/5/7) · [打开五队赛第 7 场](https://game.chcbz.net/zh/team-building-games/#league/5/7)
@@ -258,9 +264,9 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 
 对比模式只用本轮数据，不写入个人纪录。差值为听觉中位数减视觉中位数，包含设备延迟。切换顺序后最多保留两轮，关闭弹窗前可下载 CSV。更新实验单时设置 PLAYWRIGHT_PATH，运行 `node reaction-lab.mjs`，核对两份 PDF 的单页布局、超链接及二维码，再构建。用 `node check-lab.cjs` 检查两种顺序、下载、离线及成绩隔离。
 
-## 单循环赛
+## 单循环与双循环赛
 
-3–8 人或队伍，每两方交手一次，奇数队每轮轮空一队。可用小游戏决胜，也可手动录入赛果。每种人数在当前浏览器各保存一份积分表，分享链接只含赛程，需保留成绩时请下载 CSV。
+3–8 人或队伍，每两方交手一次或两次，奇数队每轮轮空一队。可用小游戏决胜，也可手动录入赛果。按人数和赛制在当前浏览器分别保存积分表，分享链接只含赛程，需保留成绩时请下载 CSV。
 
 模板在 public/print 下，正常构建无需额外依赖。更新赛程后，在仓库外安装生成和校验工具，重新生成两个语言版本。校验会读取成品、检查逐场链接，并将多组模拟比分的公式结果与游戏积分榜对照。
 
@@ -269,6 +275,8 @@ tools=$(mktemp -d)
 npm install --prefix "$tools" --ignore-scripts exceljs@4.4.0 hyperformula@3.1.0
 NODE_PATH="$tools/node_modules" node league-book.cjs
 NODE_PATH="$tools/node_modules" node league-book.cjs --check
+NODE_PATH="$tools/node_modules" node league-book.cjs --double
+NODE_PATH="$tools/node_modules" node league-book.cjs --double --check
 ```
 
 ## 聚会淘汰赛对阵表

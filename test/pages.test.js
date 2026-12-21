@@ -146,11 +146,9 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             new URL(meta.associatedMedia.contentUrl).pathname === link[1] &&
             read(link[1]).startsWith("%PDF-")) ||
           (p.endsWith("/team-building-games/") &&
-            link[1] ===
-              "/print/round-robin-" +
-                (p.startsWith("/zh/") ? "zh" : "en") +
-                ".xlsx" &&
-            new URL(meta.associatedMedia[0].contentUrl).pathname === link[1] &&
+            ["/print/round-robin-","/print/double-round-robin-"].some((prefix,i)=>
+              link[1]===prefix+(p.startsWith("/zh/")?"zh":"en")+".xlsx" &&
+              new URL(meta.associatedMedia[i].contentUrl).pathname===link[1]) &&
             read(link[1]).startsWith("PK")) ||
           (p.endsWith("/team-building-games/") &&
             /^\/print\/team-break-(en|zh)\.(pptx|pdf)$/.test(link[1]) &&

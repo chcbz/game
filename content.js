@@ -219,14 +219,14 @@ export const collections = [
     ids: "clock beat guard match reverse",
     modes: ["cup", "relay"],
     name: ["Team break", "团队破冰"],
-    title: ["Team Icebreakers for Small Groups", "小团队破冰游戏"],
+    title: ["Round Robin Generator", "循环赛程生成器"],
     searchTitle: [
-      "Round Robin Schedule Generator – 3–8 Teams & Icebreaker Games",
-      "单循环赛程生成器 · 3–8 队积分表与团队破冰游戏",
+      "Round Robin Schedule Generator – Single & Double, 3–8 Teams",
+      "单循环与双循环赛程生成器 · 3–8 队积分表与 Excel 模板",
     ],
     intro: [
-      "Make a free round robin schedule for 3–8 teams. Play on one screen or enter results by hand, track standings and export CSV.",
-      "免费生成 3–8 人或队伍的单循环赛程。可同屏玩破冰游戏，也可手动记分、查看积分排名、导出 CSV。",
+      "Generate single or double round robin schedules for 3–8 teams. Play on one screen, enter results, track standings or download free Excel templates.",
+      "免费生成 3–8 队单循环、双循环赛程和积分表。支持主客场换边、奇数队轮空、同屏小游戏和手动记分，可下载 Excel 模板或导出 CSV。",
     ],
     how: [
       "For eight people, start a cup: four opening matches, two semifinals and one final. Pick one host to call out the next pair from the waiting list.",

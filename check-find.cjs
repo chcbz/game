@@ -152,6 +152,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     for (const query of [
       "round robin",
       "单循环赛程",
+      "double round robin",
+      "双循环赛程",
       "excel",
       "积分表模板",
       "brain break slides",

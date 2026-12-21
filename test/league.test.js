@@ -48,3 +48,61 @@ test("byes and unplayed matches earn no points; corrections recalculate standing
     0,
   );
 });
+
+import { leaguePath, leagueRoute } from "../public/round-robin.js";
+test("double round robin: mirrored pairs, balanced byes, reversible deep links and two-leg standings", () => {
+  for (let n = 3; n <= 8; n++) {
+    const single = fixtures(n),
+      both = fixtures(n, 2);
+    const offset = single.at(-1).round;
+    assert.deepEqual(both.slice(0, single.length), single);
+    assert.equal(both.length, n * (n - 1));
+    assert.equal(new Set(both.map((f) => f.a + "-" + f.b)).size, both.length);
+    single.forEach(({ round, a, b }, i) =>
+      assert.deepEqual(both[single.length + i], {
+        round: round + offset,
+        a: b,
+        b: a,
+      }),
+    );
+    for (let t = 1; t <= n; t++) {
+      const rounds = new Set(
+        both.filter((m) => m.a === t || m.b === t).map((m) => m.round),
+      );
+      assert.equal(rounds.size, 2 * (n - 1));
+      assert.equal(2 * offset - rounds.size, n % 2 ? 2 : 0);
+    }
+    for (const legs of [1, 2]) {
+      const prefix = leaguePath(n, legs);
+      assert.deepEqual(leagueRoute(prefix), { n, legs });
+      for (let i = 1; i <= single.length * legs; i++)
+        assert.deepEqual(leagueRoute(prefix + "/" + i), { n, legs });
+      assert.equal(
+        leagueRoute(prefix + "/" + (single.length * legs + 1)),
+        null,
+      );
+    }
+    assert.ok(
+      standings(
+        n,
+        both.map(() => 0),
+        2,
+      ).every((p) => p.rank === 1 && p.pts === 3 * (n - 1) && p.w === p.l),
+    );
+    assert.ok(
+      standings(
+        n,
+        both.map(() => -1),
+        2,
+      ).every((p) => p.pts === 2 * (n - 1)),
+    );
+  }
+  assert.throws(() => fixtures(3, 3));
+  for (const h of [
+    "#league/double/3/0",
+    "#league/double/8/057",
+    "#league/double/9",
+    "#league/double/4/2/3",
+  ])
+    assert.equal(leagueRoute(h), null);
+});

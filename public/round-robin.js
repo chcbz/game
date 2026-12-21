@@ -1,6 +1,7 @@
 // Circle rotation with a single dummy for odd groups. Orient each pairing
 // around the player-number circle so neither side gets more than one extra start.
-export function fixtures(n) {
+export function fixtures(n, legs = 1) {
+  if (legs !== 1 && legs !== 2) throw RangeError("legs");
   if (!Number.isInteger(n) || n < 3 || n > 8) throw new RangeError("players");
   const ring = Array.from({ length: n }, (_, i) => i + 1);
   if (n % 2) ring.push(0);
@@ -16,9 +17,15 @@ export function fixtures(n) {
     }
     ring.splice(1, 0, ring.pop());
   }
+  if (legs === 2) {
+    const offset = ring.length - 1;
+    return all.concat(
+      all.map(({ a, b, round }) => ({ a: b, b: a, round: round + offset })),
+    );
+  }
   return all;
 }
-export function standings(n, results) {
+export function standings(n, results, legs = 1) {
   const table = Array.from({ length: n }, (_, i) => ({
     id: i + 1,
     w: 0,
@@ -26,7 +33,7 @@ export function standings(n, results) {
     l: 0,
     pts: 0,
   }));
-  fixtures(n).forEach(({ a, b }, i) => {
+  fixtures(n, legs).forEach(({ a, b }, i) => {
     const pair = [table[a - 1], table[b - 1]],
       side = results[i];
     if (side === -1) {
@@ -47,9 +54,16 @@ export function standings(n, results) {
   );
   return table;
 }
-export function leagueSize(hash) {
-  const match = /^#league\/([3-8])(?:\/([1-9]\d?))?$/.exec(hash);
+export function leaguePath(n, legs = 1) {
+  return "#league/" + (legs === 2 ? "double/" : "") + n;
+}
+export function leagueRoute(hash) {
+  const match = /^#league\/(double\/)?([3-8])(?:\/([1-9]\d?))?$/.exec(hash);
   if (!match) return null;
-  const n = Number(match[1]);
-  return Number(match[2]) > (n * (n - 1)) / 2 ? null : n;
+  const n = Number(match[2]),
+    legs = match[1] ? 2 : 1;
+  return Number(match[3]) > (n * (n - 1) * legs) / 2 ? null : { n, legs };
+}
+export function leagueSize(hash) {
+  return leagueRoute(hash)?.n ?? null;
 }

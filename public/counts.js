@@ -54,7 +54,7 @@ const source = () => {
     (page === "choice-reaction-time-test" &&
       /^#choice\/[24]\/\d{1,2}\/\d{1,4}$/.test(location.hash)) ||
     (page === "team-building-games" &&
-      /^#league\/[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
+      /^#league\/(?:double\/)?[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
     (page === "team-building-games" &&
       /^#break\/[1-9]\d{0,5}$/.test(location.hash)) ||
     /^#cup\/[3-8]\/\d{1,10}\/\d{1,9}\/(?:-|[1-8]{1,7})$/.test(location.hash) ||

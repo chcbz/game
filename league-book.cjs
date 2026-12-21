@@ -1,6 +1,8 @@
 // Optional release tool, not loaded by the game or the static build.
 const Excel = require("exceljs");
 const assert = require("node:assert/strict");
+const double = process.argv.includes("--double");
+const legs = double ? 2 : 1;
 const check = process.argv.includes("--check");
 const ink = "FF211C32",
   sun = "FFFFDC61",
@@ -37,8 +39,16 @@ function makeSheet(book, n, list, L, url) {
   banner(
     1,
     L(
-      n + "-team round robin   /   " + list.length + " matches",
-      n + " 队单循环赛   /   " + list.length + " 场",
+      n +
+        (double
+          ? "-team double round robin   /   "
+          : "-team round robin   /   ") +
+        list.length +
+        " matches",
+      n +
+        (double ? " 队双循环赛   /   " : " 队单循环赛   /   ") +
+        list.length +
+        " 场",
     ) + "     ·     Hugh Games",
     ink,
     white,
@@ -230,7 +240,7 @@ function verify(s, n, list, url, standings) {
       set(k + 14, 3, side === null ? null : side === 1 ? 1 : 0);
     });
     const grid = h.getSheetValues(0);
-    for (const p of standings(n, scores))
+    for (const p of standings(n, scores, legs))
       assert.deepEqual(grid[p.id + 3].slice(2, 8), [
         p.w,
         p.d,
@@ -250,11 +260,17 @@ function verify(s, n, list, url, standings) {
   h.destroy();
 }
 (async () => {
-  const { fixtures, standings } = await import("./public/round-robin.js");
+  const { fixtures, standings, leaguePath } =
+    await import("./public/round-robin.js");
   for (const lang of ["en", "zh"]) {
     const zh = lang === "zh",
       L = (en, cn) => (zh ? cn : en);
-    const path = "public/print/round-robin-" + lang + ".xlsx";
+    const path =
+      "public/print/" +
+      (double ? "double-" : "") +
+      "round-robin-" +
+      lang +
+      ".xlsx";
     const book = new Excel.Workbook();
     book.creator = "Hugh Games";
     book.created = book.modified = new Date("2026-12-21T00:00:00Z");
@@ -264,10 +280,11 @@ function verify(s, n, list, url, standings) {
       const url =
         "https://game.chcbz.net/" +
         L("", "zh/") +
-        "team-building-games/#league/" +
-        n;
-      if (check) verify(book.worksheets[n - 3], n, fixtures(n), url, standings);
-      else makeSheet(book, n, fixtures(n), L, url);
+        "team-building-games/" +
+        leaguePath(n, legs);
+      if (check)
+        verify(book.worksheets[n - 3], n, fixtures(n, legs), url, standings);
+      else makeSheet(book, n, fixtures(n, legs), L, url);
     }
     if (!check) await book.xlsx.writeFile(path);
     console.log(path, check ? "verified" : "written");
