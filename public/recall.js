@@ -1,5 +1,21 @@
 import { boards, pictures } from "./picture-rules.js";
 
+import { random, shuffle } from "./engine.js";
+
+// A separate seed keeps the daily scored set unseen. Never offer the location
+// of the second question as a distractor: that square must remain selectable.
+export function inboxCard(seed) {
+  const { cells, asks } = boards(seed)[0];
+  const other = shuffle(
+    cells.filter((id) => !asks.includes(id)),
+    random(seed + 1),
+  );
+  const slots = [asks[0], ...other.slice(0, 2)]
+    .map((id) => cells.indexOf(id) + 1)
+    .sort((a, b) => a - b);
+  return { seed, slots, cells, first: asks[0] };
+}
+
 // Each GIF is a fixed first board. Never publish a player's actual choices.
 export const cards = [
   { seed: 513, slots: [2, 4, 8] },
@@ -7,13 +23,22 @@ export const cards = [
   { seed: 914, slots: [1, 5, 9] },
 ];
 export function recall(hash) {
-  const match = /^#recall\/(513|628|914)\/([1-9])$/.exec(hash);
+  const match = /^#recall\/(513|628|914|12\d{7})\/([1-9])$/.exec(hash);
   if (!match) return null;
   const seed = Number(match[1]),
     slot = Number(match[2]);
-  return cards.find((c) => c.seed === seed)?.slots.includes(slot)
-    ? { seed, slot }
-    : null;
+  let card = cards.find((c) => c.seed === seed);
+  if (!card) {
+    const date = match[1].slice(1);
+    const iso = date.slice(0, 4) + "-" + date.slice(4, 6) + "-" + date.slice(6);
+    if (
+      !Number.isFinite(Date.parse(iso)) ||
+      new Date(iso).toISOString().slice(0, 10) !== iso
+    )
+      return null;
+    card = inboxCard(seed);
+  }
+  return card.slots.includes(slot) ? { seed, slot } : null;
 }
 export function challenge(card, zh) {
   const { seed, slots } = card;

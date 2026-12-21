@@ -9,6 +9,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
+import { boards, pictures } from "../public/picture-rules.js";
+import { recall } from "../public/recall.js";
 import { refresh } from "../refresh-daily.mjs";
 import { round } from "../public/engine.js";
 import { games } from "../public/catalog.js";
@@ -47,6 +49,12 @@ test("daily feeds and static lineups track deployed daily rounds, not the build 
           shell.includes('type="application/rss+xml"') &&
             shell.includes(page + "daily.rss"),
         );
+      const memoryPage =
+        "https://game.chcbz.net" + base + "visual-memory-test/";
+      const warmups = read(base + "visual-memory-test/daily.rss")
+        .split("<item>")
+        .slice(1);
+      assert.equal(warmups.length, 7);
       const entries = feed.split("<item>").slice(1);
       assert.equal(entries.length, 7);
       entries.forEach((item, i) => {
@@ -54,6 +62,28 @@ test("daily feeds and static lineups track deployed daily rounds, not the build 
           .toISOString()
           .slice(0, 10);
         const seed = Number(iso.replaceAll("-", ""));
+        const warmup = warmups[i];
+        assert.ok(
+          warmup.includes("<link>" + memoryPage + "#pic/" + seed + "</link>"),
+        );
+        assert.ok(item.includes(memoryPage + "#pic/" + seed));
+        const guesses = Array.from(warmup.matchAll(/#recall\/\d+\/\d/g), (m) =>
+          recall(m[0]),
+        );
+        assert.equal(guesses.length, 3);
+        const options = new Set(guesses.map((o) => o.slot));
+        assert.equal(options.size, 3);
+        const quiz = seed + 100000000;
+        const { cells, asks } = boards(quiz)[0];
+        assert.ok(guesses.every((o) => o.seed === quiz));
+        assert.ok(options.has(cells.indexOf(asks[0]) + 1));
+        assert.ok(!options.has(cells.indexOf(asks[1]) + 1));
+        cells.forEach((id, n) =>
+          assert.ok(
+            warmup.includes(n + 1 + ". ") &&
+              warmup.includes(pictures[id][base === "/" ? 0 : 1]),
+          ),
+        );
         const link = page + "#v1/daily/2/" + seed;
         assert.ok(item.includes("<link>" + link + "</link>"));
         assert.ok(

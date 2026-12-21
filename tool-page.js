@@ -10,6 +10,7 @@ export function toolPage({
   category,
   asset,
   preload,
+  feedTitle,
   worksheet,
   video,
   illustration,
@@ -64,7 +65,7 @@ export function toolPage({
     path,
     html: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Hugh Games</title>
 <meta name="description" content="${description}"><meta name="robots" content="max-image-preview:large"><meta name="theme-color" content="#fffaf1">
-<link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
+${feedTitle?`<link rel="alternate" type="application/rss+xml" title="${feedTitle}" href="${url}daily.rss">`:""}<link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Hugh Games"><meta property="og:locale" content="${L("en_US", "zh_CN")}"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify(meta)}</script>
 <link rel="icon" href="/arena.svg"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css"><link rel="stylesheet" href="/${asset}.css"><link rel="modulepreload" href="/${preload}.js"><script type="module" src="/${asset}.js"></script></head>

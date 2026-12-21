@@ -98,6 +98,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "picture memory game",
       "每日看图记忆挑战",
       "daily picture memory game",
+      "memory quiz rss",
+      "每日记忆小测",
       "memory game for two players",
       "双人看图记忆",
       "看图记忆",

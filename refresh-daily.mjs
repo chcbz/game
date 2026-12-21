@@ -46,6 +46,51 @@ ${picks
 </g></svg>\n`;
 }
 
+function memoryRSS(days, base, zh, inboxCard, pictures) {
+  const page = origin + base + "visual-memory-test/";
+  const L = (en, cn) => (zh ? cn : en);
+  const stamp = (iso) => new Date(iso).toUTCString();
+  const icons = ["⭐", "🍒", "🌙", "⛵", "❤️", "🍃", "⚡", "🪐", "👑"];
+  const label = (id) => icons[id] + " " + esc(pictures[id][zh ? 1 : 0]);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Hugh Games · ${L("Daily Picture Memory", "每日看图记忆")}</title>
+<link>${page}</link>
+<atom:link href="${page}daily.rss" rel="self" type="application/rss+xml"/>
+<language>${L("en", "zh-CN")}</language>
+<description>${L("One memory warm-up and a fresh three-round challenge at 00:00 UTC.", "每天北京时间早上 8 点，一道记忆热身题和三轮全新挑战。")}</description>
+<lastBuildDate>${stamp(days[0].iso)}</lastBuildDate>
+${days
+  .map(({ iso, seed }) => {
+    const url = page + "#pic/" + seed;
+    const card = inboxCard(100000000 + seed);
+    const grid = [0, 3, 6]
+      .map((start) =>
+        card.cells
+          .slice(start, start + 3)
+          .map((id, j) => start + j + 1 + ". " + label(id))
+          .join(" · "),
+      )
+      .join("<br>");
+    const answers = card.slots
+      .map((n) => `<a href="${page}#recall/${card.seed}/${n}">[${n}]</a>`)
+      .join(" · ");
+    const body = `<p>${L("Study these nine positions for five seconds. Cover the list before answering.", "看五秒，记住九个位置。先遮住下面三行，再答题。")}</p>
+<p>${grid}</p>
+<p><strong>${L("Where was ", "哪一格是")}${label(card.first)}${L("?", "？")}</strong> ${answers}</p>
+<p>${L("Choose a number, then find one more picture on the site. This warm-up is separate from your streak.", "点选编号，回到网站再找一个图案。热身不计入连续天数。")}</p>
+<p><a href="${url}">${L("Play the full daily game · 3 new grids", "玩当日正式题 · 三组不同的九宫格")}</a></p>`;
+    return `<item><title>${iso} · ${L("Picture memory", "看图记忆")} · ${label(card.first)}</title>
+<link>${url}</link><guid isPermaLink="true">${url}</guid>
+<pubDate>${stamp(iso)}</pubDate>
+<description>${esc(body)}</description></item>`;
+  })
+  .join("\n")}
+</channel></rss>
+`;
+}
+
 function rss(days, base, zh) {
   const page = origin + base + "daily-challenge/";
   const name = zh ? "Hugh Games 每日挑战" : "Hugh Games Daily Challenge";
@@ -67,7 +112,7 @@ ${days
     const intro = zh
       ? "对战电脑，先赢两局。往期挑战只供练习。"
       : "First to two wins against the CPU. Past days are practice only.";
-    const body = `<p><a href="${url}">${zh ? "开始挑战" : "Play this challenge"}</a> · ${intro}</p><ol>${picks.map(({ path, title, tip }) => `<li><a href="${origin + path}">${esc(title)}</a>: ${esc(tip)}</li>`).join("")}</ol>`;
+    const body = `<p><a href="${url}">${zh ? "开始挑战" : "Play this challenge"}</a> · ${intro}</p><ol>${picks.map(({ path, title, tip }) => `<li><a href="${origin + path}">${esc(title)}</a>: ${esc(tip)}</li>`).join("")}</ol><p><a href="${origin + base}visual-memory-test/#pic/${seed}">${zh ? "加练：当日看图记忆挑战" : "Bonus: this date’s picture memory game"}</a></p>`;
     return `<item><title>${esc(label)}</title>
 <link>${url}</link><guid isPermaLink="true">${url}</guid>
 <pubDate>${stamp(iso)}</pubDate>
@@ -84,6 +129,8 @@ export async function refresh(
 ) {
   const root = realpathSync(dir);
   const { week, preview } = await import(pathToFileURL(root + "/daily.js"));
+  const { inboxCard } = await import(pathToFileURL(root + "/recall.js"));
+  const { pictures } = await import(pathToFileURL(root + "/picture-rules.js"));
   const changes = new Map();
   const read = (path) => readFileSync(root + path, "utf8");
   let sitemap = read("/sitemap.xml");
@@ -111,6 +158,10 @@ export async function refresh(
     changes.set(path + "index.html", html);
     changes.set(path + "lineup.svg", dailyCard(days[0], zh));
     changes.set(path + "daily.rss", rss(days, base, zh));
+    changes.set(
+      base + "visual-memory-test/daily.rss",
+      memoryRSS(days, base, zh, inboxCard, pictures),
+    );
     const loc = "<loc>" + origin + path + "</loc>";
     sitemap = replace(
       sitemap,

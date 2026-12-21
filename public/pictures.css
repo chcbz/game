@@ -433,3 +433,5 @@ main h1,
 #memory-week strong, #memory-result { display: block; }
 #memory-result { white-space: pre-wrap; overflow-wrap: anywhere; }
 #memory-days[hidden], #memory-copy[hidden] { display: none; }
+#feed-result { display: block; overflow-wrap: anywhere; }
+#copy-memory-feed[hidden] { display: none; }

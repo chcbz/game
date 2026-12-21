@@ -47,12 +47,14 @@ export function picturesPage({ origin, base, lang, L }) {
     category: "GameApplication",
     slug: "visual-memory-test/",
     asset: "pictures",
+    feedTitle: L("Hugh Games · Daily Picture Memory","Hugh Games · 每日看图记忆"),
     preload: "picture-rules",
     body: `<section id="memory" class="ready" aria-label="${name}">
 <div id="grid"><noscript>${boardArt(boards(17)[0].cells)}</noscript></div>
 <div id="controls"><div id="pair" hidden><button id="solo-mode">${L("Solo","单人")}</button><button id="pair-mode">${L("2 players","双人轮流")}</button></div>
 <b id="progress"></b><h2 id="task" role="status">${L("Remember the positions", "记住图案的位置")}</h2>
 <div id="prompt"></div>
+<a id="play-daily" href="${base}visual-memory-test/" hidden>${L("Play today’s 3 new grids","玩今日正式题 · 三组新图")} →</a>
 <div id="points" hidden></div>
 <div id="buttons"><button id="go" class="btn dark" disabled>${L("Start · 5s", "开始 · 5 秒")}</button>
 <button id="undo" class="btn" hidden>${L("Undo", "撤销")}</button>
@@ -66,7 +68,9 @@ export function picturesPage({ origin, base, lang, L }) {
 <section class="info" id="memory-days"><h2>${L("Daily picture memory game","每日看图记忆挑战")}</h2>
 <b id="memory-streak"></b><div role="group" id="memory-week" aria-label="${L("Last seven puzzles","最近七天的题目")}"></div>
 <button class="btn" id="memory-copy" hidden>${L("Copy today’s spoiler-free score","复制今日战报（不含答案）")}</button><output id="memory-result"></output>
-<p>${L("A new grid set at midnight UTC. Your first full solo finish on today’s set counts, even at 0/9. Scores stay in this browser. Choose a date to practice; replays, past puzzles, card answers and two-player games don’t change your streak.", "每天北京时间早上 8 点换题。单人首次完成今日题的三轮即打卡，0 分也算，成绩只保存在本浏览器。点日期可练习旧题；重玩、补做、看卡答题和双人局不改变连续天数。")}</p></section>
+<p>${L("A new grid set at midnight UTC. Your first full solo finish on today’s set counts, even at 0/9. Scores stay in this browser. Choose a date to practice; replays, past puzzles, card answers and two-player games don’t change your streak.", "每天北京时间早上 8 点换题。单人首次完成今日题的三轮即打卡，0 分也算，成绩只保存在本浏览器。点日期可练习旧题；重玩、补做、看卡答题和双人局不改变连续天数。")}</p>
+<p><a id="memory-feed" href="${origin+base}visual-memory-test/daily.rss">${L("Daily memory quiz RSS","订阅每日记忆小测 RSS")}</a> · ${L("Paste this address into your feed reader. Pick a square there, then finish the warm-up here without seeing today’s scored grids.","将订阅地址粘贴到 RSS 阅读器。看图选一格，回到这里完成热身，不剧透正式题。")}</p>
+<button class="btn" id="copy-memory-feed" hidden>${L("Copy RSS link","复制订阅地址")}</button><output id="feed-result"></output></section>
 <details id="score-kit" class="info" hidden><summary>${L("Share your score card and QR","分享成绩卡与二维码")}</summary><div id="card-body"></div></details>
 <noscript>${L("Cover the example above. Which picture was in the middle? Enable JavaScript to play three rounds.", "遮住上面的示例图，中间是什么？开启 JavaScript 可以玩完整三轮。")}</noscript>
 <section class="info" id="video"><video id="memory-video" controls muted playsinline preload="none" width="720" height="1280" poster="${videoPath}.jpg" src="${videoPath}.mp4" aria-label="${video.name}"></video>

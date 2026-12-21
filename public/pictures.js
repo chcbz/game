@@ -47,6 +47,7 @@ $("solo-mode").onclick = () => {
 function show(next, task, action) {
   clearInterval(interval);
   stage = next;
+  $("play-daily").hidden = !(fromCard && next === "review" && index === 0);
   $("memory-days").hidden = !["ready", "done"].includes(next);
   if (!$("memory-days").hidden)
     showDays({
@@ -501,6 +502,16 @@ $("print-set").onclick = async () => {
   }
 };
 window.addEventListener("afterprint", () => $("sheet-pages")?.remove());
+$("copy-memory-feed").hidden = false;
+$("copy-memory-feed").onclick = async () => {
+  const url = $("memory-feed").href;
+  try {
+    await navigator.clipboard.writeText(url);
+    $("feed-result").textContent = L("RSS link copied", "已复制订阅地址");
+  } catch {
+    $("feed-result").textContent = url;
+  }
+};
 window.addEventListener("hashchange", load);
 document.addEventListener("visibilitychange", () => {
   if (

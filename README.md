@@ -16,6 +16,8 @@ Your pick opens the next question. Count from the top left, 1–9. · 从左上�
 
 [Daily picture memory game](https://game.chcbz.net/visual-memory-test/) · [每日看图记忆挑战](https://game.chcbz.net/zh/visual-memory-test/) — Track your first score each day and copy a spoiler-free challenge link. 每日首局成绩保存在本浏览器，可回看七天题目，复制不剧透的战报和同题链接。
 
+[Daily quiz RSS](https://game.chcbz.net/visual-memory-test/daily.rss) · [订阅每日记忆小测](https://game.chcbz.net/zh/visual-memory-test/daily.rss) — Memorize the nine positions in your feed reader. Choose one answer to continue on the web, or follow the item title to play the separate daily set. 在阅读器里记住九个位置，点选编号继续作答；点标题进入当日正式题。热身不打卡。
+
 [Add a puzzle to your README](https://game.chcbz.net/embed-games/#memory-gif) · [给博客嵌入一道记忆题](https://game.chcbz.net/zh/embed-games/#memory-gif)
 
 ### Daily games · 每日挑战
@@ -347,6 +349,8 @@ systemctl --user start hugh-games-daily.service
 systemctl --user enable --now hugh-games-daily.timer
 systemctl --user list-timers hugh-games-daily.timer
 ```
+
+记忆小测复用上述定时器，从已部署的 recall.js、picture-rules.js 生成两种语言近 7 天的独立 RSS。发布时同步刷新脚本。回滚到不含 inboxCard 的旧版时，同步还原对应版本的 refresh-daily.mjs。运行 `node check-memory-feed.cjs` 验证 XML、选项、站内接题和正式题跳转。
 
 回滚到不支持 RSS 的版本前，先执行 `systemctl --user disable --now hugh-games-daily.timer`。本地可运行 `node refresh-daily.mjs dist`；刷新器遇到不匹配的页面模板会退出，不改写文件。
 
