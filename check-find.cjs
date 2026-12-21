@@ -153,6 +153,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "round robin",
       "单循环赛程",
       "double round robin",
+      "round robin standings table",
+      "分享积分榜",
       "双循环赛程",
       "excel",
       "积分表模板",

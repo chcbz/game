@@ -250,6 +250,9 @@ const fs = require("node:fs");
         "start/coop",
         "share/coop",
       ]);
+      await page.goto(site + "zh/team-building-games/#table/v1/1/4/adbxxx");
+      await page.waitForSelector("#adopt-table");
+      await expectEvents("zh/team-building-games/invite", ["view/none"]);
       await page.goto(site + "visual-memory-test/?private=1#recall/513/2", {
         referer: "https://github.com/chcbz/game",
       });

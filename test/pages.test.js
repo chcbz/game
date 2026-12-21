@@ -399,21 +399,22 @@ test("localized game stills are visible, unique and mapped to the right question
       /<url><loc>([^<]+)<\/loc><image:image><image:loc>([^<]+)<\/image:loc><\/image:image><\/url>/g,
     ),
   ];
-  assert.equal(entries.length, games.length * 2 + 2);
-  assert.equal(new Set(entries.map((m) => m[2])).size, 26);
+  assert.equal(entries.length, games.length * 2 + 4);
+  assert.equal(new Set(entries.map((m) => m[2])).size, 28);
   const questions = new Set();
   for (const [, url, shot] of entries) {
     const path = new URL(url).pathname;
-    if (path.endsWith("/visual-memory-test/")) {
+    const league = path.endsWith("/team-building-games/");
+    if (league || path.endsWith("/visual-memory-test/")) {
       const html = read(path + "index.html");
       const meta = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
       const image =
-        "/rounds/" + (path.startsWith("/zh/") ? "zh" : "en") + "-memory.png";
+        "/rounds/" + (path.startsWith("/zh/") ? "zh" : "en") + (league ? "-standings.png" : "-memory.png");
       assert.equal(shot, "https://game.chcbz.net" + image);
-      assert.equal(meta.associatedMedia[0].contentUrl, shot);
+      assert.equal(meta.associatedMedia[league ? 4 : 0].contentUrl, shot);
       assert.ok(
         html.includes(
-          'src="' + image + '" alt="' + meta.associatedMedia[0].caption + '"',
+          'src="' + image + '" alt="' + meta.associatedMedia[league ? 4 : 0].caption + '"',
         ),
       );
       const png = readFileSync(dir + image);

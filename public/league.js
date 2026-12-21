@@ -1,5 +1,12 @@
 import { breakDeck, breakSlide } from "./break.js";
-import { fixtures, standings, leagueRoute, leaguePath } from "./round-robin.js";
+import {
+  fixtures,
+  standings,
+  leagueRoute,
+  leaguePath,
+  tableHash,
+  readTable,
+} from "./round-robin.js";
 import { start, share } from "./arena.js";
 import { games } from "./catalog.js";
 const $ = (id) => document.getElementById(id);
@@ -110,7 +117,7 @@ function update() {
       row.querySelector("button").focus({ preventScroll: true });
     };
   }
-  $("clear-league").disabled = !done;
+  $("league-card").disabled = $("clear-league").disabled = !done;
   $("fixtures")
     .querySelectorAll("select")
     .forEach((el, i) => {
@@ -348,3 +355,124 @@ play.disabled = fresh.disabled = send.disabled = false;
 selectSet(513);
 syncBreak();
 window.addEventListener("hashchange", syncBreak);
+
+// Shared standings are read-only until an explicit import. In particular,
+// merely opening a link must not overwrite the recipient's local competition.
+const preview = document.createElement("dialog");
+preview.id = "standings-preview";
+preview.setAttribute("aria-labelledby", "snapshot-title");
+document.body.append(preview);
+preview.onclose = () => {
+  if (!preview.open) preview.replaceChildren();
+};
+let request = 0;
+async function showTable(hash, incoming) {
+  const snapshot = readTable(hash);
+  const ticket = ++request;
+  if (!snapshot) {
+    $("league-status").textContent = L(
+      "Incomplete or invalid table. Check the full link.",
+      "积分链接无效或不完整，请检查链接。",
+    );
+    $("league").scrollIntoView();
+    return;
+  }
+  const { n, legs: format, results } = snapshot;
+  const url = base + hash;
+  try {
+    const { paintTable } = await import("./league-card.js");
+    if (
+      ticket !== request ||
+      panel.open ||
+      (incoming && location.hash !== hash)
+    )
+      return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    canvas.id = "standings-png";
+    canvas.setAttribute("role", "img");
+    const { title, summary, ranks } = paintTable(
+      canvas,
+      url,
+      snapshot,
+      L,
+      headers,
+    );
+    const next = results.indexOf(null);
+    preview.innerHTML = `<button class="exit" aria-label="${L("Close", "关闭")}">×</button>
+    <h2 id="snapshot-title">${title}</h2>
+    <div id="table-controls">
+    ${incoming ? `<button class="btn dark" id="adopt-table">${next < 0 ? L("Save results", "保存赛果") : L("Save & continue", "保存并续赛")}</button>` : ""}
+    <button class="btn" id="send-table">${L("Share link", "分享链接")}</button>
+    <button class="btn" id="download-table">${L("Save PNG", "下载图片")} ↓</button></div>
+    <output id="table-copy"></output>
+    <small>${L("Snapshot, not live. The link and QR contain team numbers and results. Opening a link does not change your scores.", "进度不实时同步。链接和二维码含队伍编号与赛果，仅打开不会修改本机成绩。")}</small>
+    <details><summary>${L("Rankings & match results", "查看排名与逐场赛果")}</summary>
+    <table class="draw-table"><thead><tr>${headers.map((h) => "<th>" + h + "</th>").join("")}</tr></thead>
+    <tbody>${ranks.map((p) => "<tr>" + [p.rank, "P" + p.id, p.w, p.d, p.l, p.pts].map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("")}</tbody></table>
+    <ol>${fixtures(n, format)
+      .map(
+        (f, i) =>
+          "<li>P" +
+          f.a +
+          " vs P" +
+          f.b +
+          " · " +
+          (result(f, results[i]) || L("Pending", "未赛")) +
+          "</li>",
+      )
+      .join("")}</ol></details>`;
+    preview.querySelector(".exit").onclick = () => preview.close();
+    $("table-controls").before(canvas);
+    $("send-table").onclick = () => share(url, summary, $("table-copy"), true);
+    $("download-table").onclick = () => {
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL();
+      a.download = "hugh-standings-" + n + "-" + format + ".png";
+      a.click();
+    };
+    if (incoming)
+      $("adopt-table").onclick = () => {
+        if (
+          !confirm(
+            L(
+              "Replace this device’s results for this team count and format with the shared table?",
+              "用这份积分榜替换本机相同队数和赛制的赛果？",
+            ),
+          )
+        )
+          return;
+        store.set(key(n, format), [...results]);
+        history.replaceState(null, "", leaguePath(n, format));
+        draw(n, format);
+        save(n, format);
+        preview.close();
+        $("standings").scrollIntoView({ block: "start" });
+      };
+    if (!preview.open) preview.showModal();
+    preview.scrollTop = 0;
+  } catch {
+    $("league-status").textContent =
+      L(
+        "Image unavailable. Copy the standings link: ",
+        "图片生成失败，可复制积分链接：",
+      ) + url;
+    $("league").scrollIntoView();
+  }
+}
+$("league-card").onclick = () =>
+  showTable(tableHash(size, legs, data(size)), false);
+function openTable() {
+  if (preview.open) preview.close();
+  if (location.hash.startsWith("#table/")) {
+    if (readTable(location.hash)) $("language").hash = location.hash;
+    showTable(location.hash, true);
+  } else if ($("language").hash.startsWith("#table/")) $("language").hash = "";
+}
+window.addEventListener("hashchange", openTable);
+document.querySelector('#league a[href^="#table/"]').onclick = (e) => {
+  if (!e.ctrlKey && !e.metaKey && e.currentTarget.hash === location.hash)
+    openTable();
+};
+openTable();

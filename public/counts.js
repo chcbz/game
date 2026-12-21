@@ -57,6 +57,7 @@ const source = () => {
       /^#league\/(?:double\/)?[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
     (page === "team-building-games" &&
       /^#break\/[1-9]\d{0,5}$/.test(location.hash)) ||
+    (page === "team-building-games" && /^#table\/v1\/[12]\/[3-8]\/[xabd]{3,56}$/.test(location.hash)) ||
     /^#cup\/[3-8]\/\d{1,10}\/\d{1,9}\/(?:-|[1-8]{1,7})$/.test(location.hash) ||
     location.hash.startsWith("#v1/") ||
     location.hash.startsWith("#ten/") ||

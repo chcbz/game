@@ -33,16 +33,16 @@ const origin = "https://game.chcbz.net",
 const out = process.argv[2] || "dist";
 mkdirSync(out, { recursive: true });
 cpSync("public", out, { recursive: true });
-function leagueKit(L, base, workbook, doubleBook) {
+function leagueKit(L, base, workbook, doubleBook, sample) {
   return `<section class="info" id="league">
  <h2>${L("Round robin schedule generator", "单循环与双循环赛程生成器")}</h2>
  <p>${L("Choose 3–8 players or teams. Choose one meeting or home and away. Use Play for one mini-game per match, or select a result manually for an event away from the screen. Change the result back to Pending to replay.", "选 3–8 人或队伍，单循环交手一次，双循环交换位置再赛一场。点「开赛」用一局小游戏决胜，也可以直接填入线下比赛的结果。改回「未赛」即可重玩。")}</p>
  <div class="league-tools"><label>${L("Players", "人数")} <select id="league-size">${[3, 4, 5, 6, 7, 8].map((n) => `<option ${n === 5 ? "selected" : ""}>${n}</option>`).join("")}</select></label>
  <label>${L("Format","赛制")} <select id="league-legs"><option value="1">${L("Single","单循环")}</option><option value="2">${L("Double","双循环")}</option></select></label>
- <button id="league-csv">${L("Download CSV", "下载 CSV")}</button><button id="league-share">${L("Share schedule", "分享赛程")}</button><button id="clear-league" disabled>${L("Reset scores", "清空比分")}</button></div>
+ <button id="league-csv">${L("Download CSV", "下载 CSV")}</button><button id="league-share">${L("Share schedule", "分享赛程")}</button><button id="league-card" disabled>${L("Share standings + QR","分享积分榜与二维码")}</button><button id="clear-league" disabled>${L("Reset scores", "清空比分")}</button></div>
  <strong id="league-format"></strong>
  <output id="league-link"></output><output id="league-status"></output>
- <small>${L("Win 3 · Draw 1 · Loss 0. Equal points share a rank. One score sheet per group size and format stays in this browser when storage is available. Share links carry only the schedule, not your results.", "胜 3 分，平 1 分，负 0 分。同分并列。本机浏览器允许存储时，按人数和赛制分别保存赛果。分享链接只含赛程，不含成绩。")}</small>
+ <small>${L("Win 3 · Draw 1 · Loss 0. Equal points share a rank. One score sheet per group size and format stays in this browser when storage is available. Share schedule sends no results. Share standings includes all recorded outcomes.", "胜 3 分，平 1 分，负 0 分。同分并列。本机浏览器允许存储时，按人数和赛制分别保存赛果。「分享赛程」不带成绩，「分享积分榜」包含已填赛果。")}</small>
  <details id="excel"><summary>${L("Excel template · Editable names and scores", "Excel 积分表模板 · 可改队名、填比分")}</summary>
  <h3>${L("Round robin schedule in Excel", "循环赛 Excel 赛程表怎么用？")}</h3>
  <p>${L("Choose the tab for 3–8 teams. Rename teams in yellow, then enter both scores for each match. A 0–0 score counts as a draw; leave unplayed scores blank. Points and ranks update automatically.", "按队数选择工作表，在黄色格中修改队名，逐场填写双方比分。0 比 0 算平局，未赛请留空。积分和名次会自动更新。")}</p>
@@ -50,6 +50,9 @@ function leagueKit(L, base, workbook, doubleBook) {
  <a href="${workbook}" id="league-book" download>${L("Single round robin Excel (.xlsx)", "单循环 Excel 模板（.xlsx）")} ↓</a><br>
  <a href="${doubleBook}" id="double-book" download>${L("Double round robin Excel (.xlsx)", "双循环 Excel 模板（.xlsx）")} ↓</a></details>
  <div class="league-grid"><div id="standings"><strong id="league-progress" aria-live="polite"></strong><button id="league-next" hidden></button><table class="draw-table"><thead><tr id="league-head"></tr></thead><tbody id="league-ranks"></tbody></table></div><div id="fixtures"></div></div>
+ <h2>${L("How can I share a round robin standings table?", "循环赛积分榜怎么发到群里？")}</h2>
+ <p>${L("Record at least one result, then choose Share standings + QR. Save the PNG for your group chat or send the link. Anyone with the link can preview the table and continue on their device. Each copy is independent. After corrections or another round, send a new snapshot.", "至少录入一场赛果后，选「分享积分榜与二维码」。保存 PNG 图片发到群里，或发送链接。收到的人可以先看排名，再选择是否保存到自己的浏览器继续比赛。各份进度不实时同步，改分或打完新一轮后请重新分享。")}</p>
+ <a href="#table/v1/1/4/adbxxx"><img class="table-example" src="${sample.src}" alt="${sample.alt}" loading="lazy" width="1080" height="1350">${L("Preview a four-team table after three games","示例：四队打完三场后的积分榜")} ↗</a>
  <h2>${L("How many matches in a 5-team single round robin?", "5 队单循环赛要打几场？")}</h2>
  <p>${L("Five teams play 10 matches in five rounds. Each round has two games and one team resting. Six teams play 15 matches in five rounds with no byes. The total for n teams is n × (n − 1) ÷ 2.", "5 队共 10 场，分 5 轮，每轮 2 场、1 队轮空。6 队共 15 场，同样打 5 轮，无人轮空。总场次为队数乘以队数减一，再除以二。")}</p>
  <table class="draw-table"><thead><tr>${[L("Teams", "队数"), L("Rounds", "轮数"), L("Matches", "总场次"), L("Byes / round", "每轮轮空")].map((t) => `<th scope="col">${t}</th>`).join("")}</tr></thead><tbody>${[3, 4, 5, 6, 7, 8].map((n) => `<tr><th scope="row"><a href="#league/${n}">${n} ↗</a></th><td>${n - 1 + (n % 2)}</td><td>${(n * (n - 1)) / 2}</td><td>${n % 2}</td></tr>`).join("")}</tbody></table>
@@ -162,6 +165,11 @@ for (const zh of [false, true]) {
         ? L(item[2], item[3])
         : L("Party Arena", "聚会擂台");
     const league = group?.slug === "team-building-games";
+    const sample = {
+      src: "/rounds/" + (zh ? "zh" : "en") + "-standings.png",
+      alt: L("Four-team round robin standings after three matches with a QR code to continue", "四队单循环赛打完三场后的积分榜与续赛二维码"),
+    };
+    if (league) shots.set(origin + path, origin + sample.src);
     const party = group?.slug === "party-games";
     const worksheet = "/print/reaction-lab-" + (zh ? "zh" : "en") + ".pdf";
     const slides = "/print/team-break-" + (zh ? "zh" : "en");
@@ -290,7 +298,12 @@ for (const zh of [false, true]) {
           inLanguage: lang,
           contentUrl: origin + slides + "." + ext,
           isAccessibleForFree: true,
-        }))],
+        })), {
+          "@type": "ImageObject",
+          contentUrl: origin + sample.src,
+          caption: sample.alt,
+          width: 1080, height: 1350, inLanguage: lang,
+        }],
       }),
       ...(party && {
         associatedMedia: {
@@ -464,7 +477,7 @@ for (const zh of [false, true]) {
  <output id="break-link"></output>
  <p>${L("Use the arrow keys or on-screen buttons to reveal answers. Send the link to replay the same puzzles. The eight-slide downloads always use set 513. Present them offline without macros or student devices. Only the optional two-player QR games need internet.","用方向键或翻页按钮揭晓答案。分享链接可让其他人重玩同一套题。下载版固定为第 513 套，共 8 页，可离线放映，不含宏，参与者无需手机。只有扫码双人加赛需要联网。")}</p>
  <div class="actions"><a download id="break-pptx" href="${slides}.pptx">${L("Download PowerPoint (.pptx)","下载演示文稿（PPTX）")} ↓</a><a download id="break-pdf" href="${slides}.pdf">${L("Download PDF","下载 PDF")} ↓</a></div>
- </section>` + leagueKit(L, base, workbook, doubleBook) +
+ </section>` + leagueKit(L, base, workbook, doubleBook, sample) +
        `<div class="info"><a href="${origin + base}party-games/#print">${L("Hosting a team event? Print a 3–8 team bracket with byes", "主持团建？打印 3–8 队淘汰赛对阵表（含轮空）")} ↗</a></div>`
      : ""
  }

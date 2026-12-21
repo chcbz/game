@@ -106,3 +106,41 @@ test("double round robin: mirrored pairs, balanced byes, reversible deep links a
   ])
     assert.equal(leagueRoute(h), null);
 });
+
+import { tableHash, readTable } from "../public/round-robin.js";
+test("league snapshots round trip pending results, draws and winners at every size without embedded ranks", () => {
+  for (const n of [3, 4, 5, 6, 7, 8])
+    for (const legs of [1, 2]) {
+      const results = fixtures(n, legs).map((_, i) => [0, 1, null, -1][i % 4]);
+      const hash = tableHash(n, legs, results);
+      assert.deepEqual(readTable(hash), { n, legs, results });
+      assert.equal(readTable(hash + "a"), null);
+      assert.equal(readTable(hash.slice(0, -1)), null);
+      assert.throws(() =>
+        tableHash(
+          n,
+          legs,
+          results.map(() => null),
+        ),
+      );
+      assert.throws(() => tableHash(n, legs, [...results, 1]));
+    }
+  assert.deepEqual(readTable("#table/v1/1/4/adbxxx").results, [
+    0,
+    -1,
+    1,
+    null,
+    null,
+    null,
+  ]);
+  assert.throws(() => tableHash(3, 1, [0, 1, 2]));
+  for (const h of [
+    "#table/v2/1/3/aaa",
+    "#table/v1/1/3/xxx",
+    "#table/v1/1/3/aac",
+    "#table/v1/1/3/abd?x",
+    "#table/v1/1/9/abd",
+    "#table/v1/0/3/abd",
+  ])
+    assert.equal(readTable(h), null);
+});

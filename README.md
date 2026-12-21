@@ -110,6 +110,14 @@ Split into teams. Count odd numbers, find matching codes, then remember a six-di
 
 重新导出：另装可选开发工具 `pptxgenjs@4.0.1 jszip pdf-lib@1.17.1 @hyzyla/pdfium@3.0.1 pngjs jsqr playwright` 和 Chromium，设置 NODE_PATH 后执行 `node slides.mjs`（输出预览至 portal-out，需先创建此目录），然后 `npm run build`。生成时校验 PPTX 内图片、PDF 页面上的二维码与链接，`VERIFY_QR=1 node check-break.cjs` 检查下载、投屏、分享和断网重玩。
 
+### Share tournament standings · 分享循环赛积分榜
+
+<a href="https://game.chcbz.net/team-building-games/#table/v1/1/4/adbxxx"><img src="public/rounds/en-standings.png" width="240" alt="Four-team round robin standings after three matches"></a>
+
+[Preview a four-team table](https://game.chcbz.net/team-building-games/#table/v1/1/4/adbxxx) · [查看四队积分榜示例](https://game.chcbz.net/zh/team-building-games/#table/v1/1/4/adbxxx)
+
+Save a PNG for your group chat. Scan it to review each match or continue with a copy of the results. This is a snapshot, not a live leaderboard. 图片二维码和积分链接包含队伍编号与逐场赛果；打开只预览，确认保存才替换对应赛制和队数的本机成绩。
+
 ### Double round robin schedule generator · 双循环赛程生成器
 
 [6 teams · 30 games](https://game.chcbz.net/team-building-games/#league/double/6) · [5 队双循环 · 首场换边赛](https://game.chcbz.net/zh/team-building-games/#league/double/5/11) · [English Excel](https://game.chcbz.net/print/double-round-robin-en.xlsx) · [中文 Excel 积分表](https://game.chcbz.net/print/double-round-robin-zh.xlsx)
@@ -266,7 +274,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 
 ## 单循环与双循环赛
 
-3–8 人或队伍，每两方交手一次或两次，奇数队每轮轮空一队。可用小游戏决胜，也可手动录入赛果。按人数和赛制在当前浏览器分别保存积分表，分享链接只含赛程，需保留成绩时请下载 CSV。
+3–8 人或队伍，每两方交手一次或两次，奇数队每轮轮空一队。可用小游戏决胜，也可手动录入赛果。按人数和赛制在当前浏览器分别保存积分表，「分享赛程」只含赛程，「分享积分榜」可下载带进度二维码的 PNG，另可下载 CSV。
 
 模板在 public/print 下，正常构建无需额外依赖。更新赛程后，在仓库外安装生成和校验工具，重新生成两个语言版本。校验会读取成品、检查逐场链接，并将多组模拟比分的公式结果与游戏积分榜对照。
 

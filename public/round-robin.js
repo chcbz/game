@@ -67,3 +67,31 @@ export function leagueRoute(hash) {
 export function leagueSize(hash) {
   return leagueRoute(hash)?.n ?? null;
 }
+
+// v1 freezes fixture order and 3/1/0 scoring. One symbol per match; no names,
+// rankings or free text. Recompute the standings from validated results.
+const outcomes = [null, 0, 1, -1];
+const alphabet = "xabd";
+export function tableHash(n, legs, results) {
+  if (results.length !== fixtures(n, legs).length)
+    throw RangeError("fixture count");
+  const code = Array.from(results, (value) => {
+    const index = outcomes.indexOf(value);
+    if (index < 0) throw RangeError("outcome");
+    return alphabet[index];
+  }).join("");
+  if (!/[abd]/.test(code)) throw RangeError("empty table");
+  return "#table/v1/" + legs + "/" + n + "/" + code;
+}
+export function readTable(hash) {
+  const m = /^#table\/v1\/([12])\/([3-8])\/([xabd]{3,56})$/.exec(hash);
+  if (!m || !/[abd]/.test(m[3])) return null;
+  const legs = Number(m[1]),
+    n = Number(m[2]);
+  if (m[3].length !== fixtures(n, legs).length) return null;
+  return {
+    legs,
+    n,
+    results: Array.from(m[3], (c) => outcomes[alphabet.indexOf(c)]),
+  };
+}

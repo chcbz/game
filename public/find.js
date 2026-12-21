@@ -24,7 +24,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       terms +=
         " 2 player keyboard change keys 双键同按 改键";
     if (link.pathname.endsWith("/team-building-games/"))
-      terms += " team icebreakers for small groups 小团队破冰游戏 free team building games ppt powerpoint download brain break slides classroom games 团建破冰游戏 课间投屏游戏 double round robin schedule generator home and away 双循环赛程生成器 主客场循环赛 team tournament standings csv excel xlsx template 积分表模板 单循环赛程生成器 积分表 轮空 3 4 5 6 7 8";
+      terms += " team icebreakers for small groups 小团队破冰游戏 free team building games ppt powerpoint download brain break slides classroom games 团建破冰游戏 课间投屏游戏 round robin standings table share QR leaderboard 分享积分榜 扫码看排名 double round robin schedule generator home and away 双循环赛程生成器 主客场循环赛 team tournament standings csv excel xlsx template 积分表模板 单循环赛程生成器 积分表 轮空 3 4 5 6 7 8";
     if (link.pathname.endsWith("/party-games/"))
       terms += " editable tournament bracket maker save progress share bracket generator online 可编辑淘汰赛 手动录入胜者 扫码续赛 printable single elimination tournament brackets PDF team byes 3 4 5 6 7 8 player template 可打印 对阵表 模板 单败淘汰赛 轮空";
     if (link.pathname.endsWith("/offline-games/"))
