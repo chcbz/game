@@ -4,6 +4,18 @@ Show **one** card for five seconds. Click it or scan to answer without seeing th
 
 任选一张图，看 5 秒后点图或扫码答题。只有一部手机时，在 [Hugh Games 首页](https://game.chcbz.net/zh/)搜索井号加编号（如 **#513**）。第一轮直接答题，后两轮自动计时看新图，三轮共 9 分。
 
+## Printable classroom game · 课堂打印版
+
+[Free A4 worksheet](https://game.chcbz.net/print/memory-en.pdf) · [中文 A4 打印包](https://game.chcbz.net/print/memory-zh.pdf) · [Make a new set](https://game.chcbz.net/visual-memory-test/#worksheet) · [生成新题](https://game.chcbz.net/zh/visual-memory-test/#worksheet)
+
+Print single-sided. Show boards 1–3 for five seconds each, hand out page 4 and keep page 5 for checking. Cover each board before revealing the matching question row. A correct position is worth one point. Both QR codes open the full timed set after play, unlike the single-picture cards below.
+
+请单面打印。第 1–3 页每张看 5 秒，收起图板后再看对应问题。第 4 页答题纸每人一份，第 5 页供主持人核对，每答对一个位置得 1 分。题包二维码从第一轮计时看图开始，不同于下方跳过第一张图的单卡。
+
+To rebuild set #513, run `node memory-sheet.mjs` with Playwright Chromium available, then `npm run build`. Serve the output on port 18817 and run `node check-memory-sheet.cjs` for the online download and offline custom print checks.
+
+## Single cards · 单张挑战卡
+
 | English | 中文 |
 |---|---|
 | [![Answer card 513](../../public/rounds/en-memory.png)](https://game.chcbz.net/visual-memory-test/#card/513) | [![挑战卡 513](../../public/rounds/zh-memory.png)](https://game.chcbz.net/zh/visual-memory-test/#card/513) |

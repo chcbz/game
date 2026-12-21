@@ -18,6 +18,25 @@ export function toolPage({
     url = origin + path,
     image =
       origin + "/covers/" + lang.slice(0, 2) + "-" + slug.slice(0, -1) + ".png";
+  const media = [
+    illustration && {
+      "@type": "ImageObject",
+      caption: illustration.caption,
+      contentUrl: origin + illustration.path,
+      encodingFormat: "image/png",
+      inLanguage: lang,
+      width: 1080,
+      height: 1350,
+    },
+    worksheet && {
+      "@type": "MediaObject",
+      name: worksheet.name,
+      contentUrl: origin + worksheet.path,
+      encodingFormat: "application/pdf",
+      inLanguage: lang,
+      isAccessibleForFree: true,
+    },
+  ].filter(Boolean);
   const meta = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -29,27 +48,9 @@ export function toolPage({
     isAccessibleForFree: true,
     operatingSystem: "Web",
     applicationCategory: category,
-    ...(illustration && {
-      associatedMedia: {
-        "@type": "ImageObject",
-        caption: illustration.caption,
-        contentUrl: origin + illustration.path,
-        encodingFormat: "image/png",
-        inLanguage: lang,
-        width: 1080,
-        height: 1350,
-      },
-    }),
-    ...(worksheet && {
-      associatedMedia: {
-        "@type": "MediaObject",
-        name: worksheet.name,
-        contentUrl: origin + worksheet.path,
-        encodingFormat: "application/pdf",
-        inLanguage: lang,
-        isAccessibleForFree: true,
-      },
-    }),
+    ...(media.length
+      ? { associatedMedia: media.length === 1 ? media[0] : media }
+      : {}),
     isPartOf: {
       "@type": "WebSite",
       "@id": origin + "/#website",

@@ -223,3 +223,143 @@ main h1,
 #card-body .btn {
   margin: 8px;
 }
+#sheet-pages {
+  display: none;
+}
+#worksheet .btn {
+  margin: 6px 6px 6px 0;
+}
+#worksheet [hidden] {
+  display: none;
+}
+#worksheet output {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body:has(#sheet-pages) {
+    background: white;
+  }
+  body:has(#sheet-pages) > :not(#sheet-pages) {
+    display: none !important;
+  }
+  #sheet-pages {
+    display: block;
+    color: #211e2c;
+    font:
+      17px/1.42 Arial,
+      sans-serif;
+    print-color-adjust: exact;
+  }
+  .ms-page {
+    max-width: 186mm;
+    height: 269mm;
+    display: flex;
+    flex-direction: column;
+    gap: 3mm;
+    break-inside: avoid;
+  }
+  .ms-page + .ms-page {
+    break-before: page;
+  }
+  .ms-top,
+  .ms-note,
+  .ms-replay,
+  .ms-row,
+  .ms-guide {
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+  }
+  .ms-top {
+    justify-content: space-between;
+    border-bottom: 3px solid;
+    padding-bottom: 3mm;
+    font-size: 20px;
+  }
+  .ms-top b:first-child,
+  .ms-note b {
+    background: #ffda58;
+    border-radius: 10px;
+    border: 2px solid;
+    padding: 6px 12px;
+  }
+  .ms-title {
+    font-size: 36px;
+    font-weight: 900;
+  }
+  .ms-board {
+    margin: auto 0;
+  }
+  .ms-board svg {
+    width: 100%;
+    display: block;
+  }
+  .ms-guide {
+    padding: 4mm;
+    border-radius: 16px;
+    border: 2px solid;
+    background: #f3f0ff;
+  }
+  .ms-slots {
+    display: grid;
+    grid-template-columns: repeat(3, 11mm);
+    text-align: center;
+    border: 1px solid;
+  }
+  .ms-slots b {
+    border: 1px solid;
+    line-height: 11mm;
+    background: white;
+  }
+  .ms-row {
+    border: 2px solid;
+    border-radius: 16px;
+    padding: 2mm 4mm;
+    gap: 3mm;
+  }
+  .ms-row > b {
+    font-size: 19px;
+    width: 29mm;
+  }
+  .ms-item {
+    display: grid;
+    justify-items: center;
+    gap: 1mm;
+    width: 32mm;
+    font-size: 15px;
+  }
+  .ms-item svg {
+    width: 14mm;
+  }
+  .ms-item b {
+    width: 15mm;
+    height: 10mm;
+    border: 2px solid;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 22px;
+  }
+  .ms-note {
+    font-size: 18px;
+  }
+  .ms-replay {
+    margin-top: auto;
+    border-top: 2px solid;
+    padding-top: 3mm;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .ms-replay strong {
+    font-size: 19px;
+  }
+  .ms-replay svg {
+    width: 34mm;
+    height: 34mm;
+    flex: none;
+  }
+}

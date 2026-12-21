@@ -9,7 +9,12 @@ export function picturesPage({ origin, base, lang, L }) {
       "看图记忆挑战卡 513：九宫格中的九个图案和扫码答题入口",
     ),
   };
+  const worksheet = {
+    path: "/print/memory-" + lang.slice(0, 2) + ".pdf",
+    name: L("Printable visual memory worksheet with answer key", "看图记忆游戏打印题包（附答案）"),
+  };
   return toolPage({
+    worksheet,
     illustration,
     origin,
     base,
@@ -17,10 +22,10 @@ export function picturesPage({ origin, base, lang, L }) {
     L,
     name,
     title:
-      name + L(" – 5 Second Picture Memory Game", " · 5 秒看图记位置小游戏"),
+      name + L(" – 5 Second Game & Printable Worksheet", " · 5 秒看图记位置小游戏与打印题包"),
     description: L(
-      "Remember nine pictures in five seconds. Play solo or pass one phone between two players. Find 2, 3, then 4 hidden objects and compare scores out of nine.",
-      "5 秒记住九宫格，三轮找回 2、3、4 个图案。单人挑战或双人共用一部手机，满分 9 分。",
+      "Remember nine pictures in five seconds. Play solo or pass one phone between two players. Find 2, 3, then 4 objects or print a free worksheet with answers.",
+      "5 秒记住九宫格，三轮找回 2、3、4 个图案。单人挑战或双人共用一部手机，满分 9 分。也可免费下载带答案的打印题包。",
     ),
     category: "GameApplication",
     slug: "visual-memory-test/",
@@ -43,6 +48,11 @@ export function picturesPage({ origin, base, lang, L }) {
 </div></section>
 <details id="score-kit" class="info" hidden><summary>${L("Share your score card and QR","分享成绩卡与二维码")}</summary><div id="card-body"></div></details>
 <noscript>${L("Cover the example above. Which picture was in the middle? Enable JavaScript to play three rounds.", "遮住上面的示例图，中间是什么？开启 JavaScript 可以玩完整三轮。")}</noscript>
+<section class="info" id="worksheet"><h2>${worksheet.name}</h2>
+<p>${L("Play on paper with a class or family. Print single-sided: show each board on pages 1–3 for five seconds, give each player page 4 and keep page 5 as the answer key. Hide the questions until the board is covered. Score one point per correct position.", "课间和家庭聚会都能玩，不用手机。请单面打印：第 1–3 页图板每张展示 5 秒，第 4 页答题纸每人一份，第 5 页答案由主持人保管。先收起图板，再露出当轮问题，每答对一个位置得 1 分。")}</p>
+<a id="memory-pdf" class="btn" href="${worksheet.path}" download>${L("A4 PDF · Set #513","下载 A4 题包 · #513")} ↓</a>
+<button class="btn dark" id="print-set" hidden></button><output id="sheet-note"></output>
+<p>${L("For another worksheet, choose New puzzle above and print the current set or save as PDF. After the game, scan the sheet to replay all three rounds online.", "想换题？点上方「换一组」，再打印当前题组或另存为 PDF。游戏结束后扫答题纸上的二维码，可以在线重玩相同的三轮。")}</p></section>
 <section class="info"><h2>${L("How to play the picture memory game", "看图记忆游戏怎么玩？")}</h2>
 <p>${L("Study nine pictures for five seconds. When the board turns over, tap the original square of each picture in the order shown. You can also use 1–9, numbered left to right from the top. Undo a pick before checking. There’s no time limit for answering.", "每轮先看图 5 秒。翻面后，按提示顺序点出每个图案原来的位置。也可以按键盘 1–9，左上角是 1，右下角是 9。提交前可撤销，回答不限时。")}</p>
 <p>${L("Each correct position earns one point, up to nine across three different boards. For a memory trick, link the three pictures in each row into a tiny story. Compare your first attempts, not a memorized replay. This game is not a clinical assessment.", "每找对一个位置得 1 分，三轮的图案排列各不相同，共 9 分。试试把每行三个图案串成一句话。和朋友比第一次的成绩，重玩同一题可以练习。本游戏不是医学测评。")}</p>

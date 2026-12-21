@@ -76,3 +76,41 @@ test("a shared pair has no goal; both players must submit before scoring", () =>
   assert.deepEqual(duelResult(board, [wrong, right]).points, [0, 2]);
   assert.deepEqual(duelResult(board, [right, right]).points, [2, 2]);
 });
+
+test("printable sets contain the same three boards, nine prompts and host answers as the game", async () => {
+  const { memorySheets } = await import("../public/memory-sheet.js");
+  const { boardArt, pictures } = await import("../public/picture-rules.js");
+  for (const seed of [0, 513, 4294967295]) {
+    for (const zh of [false, true]) {
+      const parts = memorySheets(seed, zh)
+        .split('<section class="ms-page">')
+        .slice(1);
+      assert.equal(parts.length, 5);
+      const set = boards(seed);
+      set.forEach((b, i) => assert.ok(parts[i].includes(boardArt(b.cells))));
+      for (const i of [3, 4]) {
+        const items = [
+          ...parts[i].matchAll(/<span>([^<]+)<\/span><b>(\d?)<\/b>/g),
+        ];
+        assert.deepEqual(
+          items.map((m) => m.slice(1)),
+          set.flatMap((b) =>
+            b.asks.map((id) => [
+              pictures[id][Number(zh)],
+              i === 3 ? "" : String(b.cells.indexOf(id) + 1),
+            ]),
+          ),
+        );
+        assert.ok(
+          parts[i].includes(
+            'href="https://game.chcbz.net/' +
+              (zh ? "zh/" : "") +
+              "visual-memory-test/#pic/" +
+              seed +
+              '"',
+          ),
+        );
+      }
+    }
+  }
+});

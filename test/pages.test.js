@@ -106,7 +106,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             paths.includes(link[1].split("#")[0])) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|visual-memory-test\/#pair|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
+            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -117,6 +117,14 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             read(link[1].split("#")[0] + "index.html").includes(
               'id="battle"',
             )) ||
+          (p.endsWith("/visual-memory-test/") &&
+            link[1] ===
+              "/print/memory-" +
+                (p.startsWith("/zh/") ? "zh" : "en") +
+                ".pdf" &&
+            new URL(meta.associatedMedia[1].contentUrl).pathname === link[1] &&
+            meta.associatedMedia[1].encodingFormat === "application/pdf" &&
+            read(link[1]).startsWith("%PDF-")) ||
           (p.endsWith("/choice-reaction-time-test/") &&
             link[1] ===
               "/print/choice-lab-" +
@@ -368,10 +376,10 @@ test("localized game stills are visible, unique and mapped to the right question
       const image =
         "/rounds/" + (path.startsWith("/zh/") ? "zh" : "en") + "-memory.png";
       assert.equal(shot, "https://game.chcbz.net" + image);
-      assert.equal(meta.associatedMedia.contentUrl, shot);
+      assert.equal(meta.associatedMedia[0].contentUrl, shot);
       assert.ok(
         html.includes(
-          'src="' + image + '" alt="' + meta.associatedMedia.caption + '"',
+          'src="' + image + '" alt="' + meta.associatedMedia[0].caption + '"',
         ),
       );
       const png = readFileSync(dir + image);

@@ -41,6 +41,10 @@ $("solo-mode").onclick = () => {
 function show(next, task, action) {
   clearInterval(interval);
   stage = next;
+  $("print-set").hidden = !["ready", "done"].includes(next);
+  $("print-set").textContent = L("Print set #", "打印当前题组 #") + seed;
+  $("sheet-note").textContent = "";
+  $("sheet-pages")?.remove();
   $("pair").hidden = next !== "ready";
   $("points").hidden = true;
   $("points").replaceChildren();
@@ -91,7 +95,9 @@ function load() {
   restart();
   $("pair-mode").setAttribute("aria-pressed", String(pair));
   $("solo-mode").setAttribute("aria-pressed", String(!pair));
-  $("language").href = language + (invite || pair ? location.hash : "");
+  $("language").href =
+    language +
+    (invite || pair || location.hash === "#worksheet" ? location.hash : "");
   if (invite?.scan) {
     answer();
     $("progress").textContent = L("From card #", "挑战卡 #") + seed;
@@ -419,6 +425,26 @@ $("poster").onclick = async () => {
     );
   }
 };
+$("print-set").onclick = async () => {
+  const current = seed;
+  try {
+    const { memorySheets } = await import("./memory-sheet.js");
+    if (current !== seed || $("print-set").hidden) return;
+    $("sheet-pages")?.remove();
+    const host = document.createElement("div");
+    host.id = "sheet-pages";
+    host.innerHTML = memorySheets(current, zh);
+    document.body.append(host);
+    window.print();
+  } catch {
+    $("sheet-pages")?.remove();
+    $("sheet-note").textContent = L(
+      "Printing unavailable. Download the sample PDF instead.",
+      "无法打印，请下载示例 PDF。",
+    );
+  }
+};
+window.addEventListener("afterprint", () => $("sheet-pages")?.remove());
 window.addEventListener("hashchange", load);
 load();
 if ("serviceWorker" in navigator)

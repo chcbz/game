@@ -16,6 +16,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
+| [Printable visual memory worksheet](https://game.chcbz.net/visual-memory-test/#worksheet) | [看图记忆打印题包](https://game.chcbz.net/zh/visual-memory-test/#worksheet) | 3 boards, player sheet & key · [English PDF](https://game.chcbz.net/print/memory-en.pdf) · [中文 PDF](https://game.chcbz.net/print/memory-zh.pdf) |
 | [Two-player picture memory game](https://game.chcbz.net/visual-memory-test/#pair) | [同屏双人看图记忆](https://game.chcbz.net/zh/visual-memory-test/#pair) | Take turns on one phone. Each player gets five seconds per board. [Try the same set](https://game.chcbz.net/visual-memory-test/#pair/914) with a friend. |
 | [Visual memory test with pictures](https://game.chcbz.net/visual-memory-test/) | [五秒看图记忆挑战](https://game.chcbz.net/zh/visual-memory-test/) | Study nine objects and answer 2 → 3 → 4 prompts. [Six shareable cards · 中英挑战卡](docs/memory/) |
 | [Choice reaction time test](https://game.chcbz.net/choice-reaction-time-test/) | [选择反应时测试](https://game.chcbz.net/zh/choice-reaction-time-test/) | Try 2 or 4 keys. Beat [11/12 at 450 ms](https://game.chcbz.net/choice-reaction-time-test/#choice/4/11/450) or share your own score. |
