@@ -191,6 +191,120 @@ const fs = require("node:fs");
       }
       await page.reload();
       assert.equal(events.length, protectedBrowser ? 0 : 17);
+      events.length = 0;
+      const site = "https://game.chcbz.net/";
+      const duet =
+        site +
+        "zh/2-player-rhythm-game/?private=123#duet/100/llrbrrlbllrbrrlb/14";
+      await page.goto(duet);
+      await page.click("#privacy summary");
+      assert.equal(events.length, 0);
+      await page.click("#consent");
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "share", { value: async () => {} });
+        const click = (id) => document.getElementById(id).click();
+        click("send-pattern");
+        let now = 0,
+          tick;
+        performance.now = () => now;
+        window.requestAnimationFrame = (f) => {
+          tick = f;
+          return 1;
+        };
+        const tap = () => {
+          const event = new KeyboardEvent("keydown", { code: "KeyA" });
+          Object.defineProperty(event, "timeStamp", { value: now });
+          window.dispatchEvent(event);
+        };
+        click("start-duet");
+        now = 2400;
+        tap();
+        tap();
+        now = 11700;
+        tick();
+        click("start-duet");
+        now += 2400;
+        tap();
+        click("stop-duet");
+      });
+      const expectEvents = async (path, list) => {
+        await page.waitForTimeout(160);
+        assert.deepEqual(
+          events.map((e) => e[0]).sort(),
+          protectedBrowser
+            ? []
+            : list.map((e) => "/_counts/" + path + "/" + e + "/none").sort(),
+        );
+        for (const [, method, origin, ref] of events) {
+          assert.equal(method, "POST");
+          assert.equal(origin, site.slice(0, -1));
+          assert.equal(ref, site);
+        }
+        events.length = 0;
+      };
+      await expectEvents("zh/2-player-rhythm-game/invite", [
+        "view/none",
+        "start/coop",
+        "complete/coop",
+        "rematch/coop",
+        "start/coop",
+        "share/coop",
+      ]);
+      await page.goto(site + "visual-memory-test/#card/914");
+      await page.click("#grid button:enabled");
+      await expectEvents("en/visual-memory-test/invite", [
+        "view/none",
+        "start/solo",
+      ]);
+      await page.goto(site + "choice-reaction-time-test/", {
+        referer: "https://www.google.com/search?q=private",
+      });
+      await page.click("#begin");
+      await page.keyboard.press("f");
+      await expectEvents("en/choice-reaction-time-test/search", [
+        "view/none",
+        "start/solo",
+      ]);
+      await page.goto(site + "5-second-memory-challenge/#score/6");
+      await page.click("#skip");
+      for (const n of "12345678") await page.keyboard.press(n);
+      await page.click("#check");
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "share", {
+          value: async () => {
+            throw new DOMException("Cancelled", "AbortError");
+          },
+        });
+        document.getElementById("send").click();
+      });
+      await expectEvents("en/5-second-memory-challenge/invite", [
+        "view/none",
+        "start/solo",
+        "complete/solo",
+      ]);
+      await page.click("#privacy summary");
+      await page.click("#consent");
+      await page.goto(duet);
+      if (!protectedBrowser) {
+        await page.click("#privacy summary");
+        await page.click("#consent");
+        await expectEvents("zh/2-player-rhythm-game/invite", ["view/none"]);
+        // Same-origin storage events arrive in other open documents.
+        await page.evaluate(() => {
+          const sibling = document.createElement("iframe");
+          document.body.append(sibling);
+          sibling.contentWindow.localStorage.setItem("hugh-counts", "off");
+        });
+        await page.waitForFunction(
+          () => document.getElementById("consent").textContent === "开启统计",
+        );
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "share", { value: async () => {} });
+          document.getElementById("send-pattern").click();
+        });
+      }
+      await page.waitForTimeout(150);
+      assert.equal(events.length, 0);
       await page.close();
     }
     console.log("Default off, opt-in, origin, opt-out DNT and GPC passed");

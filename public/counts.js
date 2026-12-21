@@ -7,6 +7,15 @@ export let allowed = false;
 try {
   allowed = !protectedBrowser && localStorage.getItem(key) === "on";
 } catch {}
+window.addEventListener("storage", (e) => {
+  if (e.key !== key && e.key !== null) return;
+  try {
+    if (e.storageArea === localStorage)
+      allowed = !protectedBrowser && localStorage.getItem(key) === "on";
+  } catch {
+    allowed = false;
+  }
+});
 export function consent(yes) {
   allowed = !protectedBrowser && yes;
   try {
@@ -34,6 +43,16 @@ const source = () => {
   )
     return "widget";
   if (
+    (page === "2-player-rhythm-game" &&
+      /^#duet\/(80|100|120)\/(?:[lrb]{16}(?:\/(?:[0-9]|1[0-6]))?|[0-9]|1[0-6])$/.test(
+        location.hash,
+      )) ||
+    (page === "5-second-memory-challenge" &&
+      /^#score\/[0-8]$/.test(location.hash)) ||
+    (page === "visual-memory-test" &&
+      /^#(?:pair|card|pic)\/\d{1,10}(?:\/\d)?$/.test(location.hash)) ||
+    (page === "choice-reaction-time-test" &&
+      /^#choice\/[24]\/\d{1,2}\/\d{1,4}$/.test(location.hash)) ||
     (page === "team-building-games" &&
       /^#league\/[3-8](?:\/[1-9]\d?)?$/.test(location.hash)) ||
     (page === "team-building-games" &&

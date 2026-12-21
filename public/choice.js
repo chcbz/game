@@ -1,3 +1,4 @@
+import { newRun, firstInput, completeRun, shared } from "./play-counts.js";
 import {
   keys,
   trials,
@@ -151,6 +152,7 @@ function wait() {
 }
 function answer(key) {
   if (phase !== "wait" && phase !== "go") return;
+  if (key !== null && !lab) firstInput();
   const row = judge(expected, key, performance.now() - onset);
   phase = "feedback";
   clearTimeout(timer);
@@ -190,6 +192,7 @@ function comparison() {
   );
 }
 function finish() {
+  completeRun();
   stop();
   const s = score(rows);
   if (lab) {
@@ -231,6 +234,7 @@ function finish() {
   $("copy").onclick = async () => {
     try {
       await navigator.clipboard.writeText(link);
+      shared();
       invite.textContent = L("Copied", "已复制");
     } catch {
       invite.textContent = link;
@@ -250,6 +254,7 @@ $("begin").onclick = () => {
   if (phase !== "idle" || $("begin").hidden) return;
   for (const b of orders) b.disabled = true;
   $("end-lab").disabled = true;
+  newRun();
   rows = [];
   resetSteps();
   $("results").hidden = true;

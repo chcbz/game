@@ -263,6 +263,10 @@ NODE_PATH="$tools/node_modules" node league-book.cjs --check
 
 view 是授权后页面展示，setup 是选定比赛，start 是首次有效操作，complete 是有操作的比赛结束，rematch 是点击再来一场，share 是分享面板返回成功或复制链接。invite 和 share 区分挑战链接及普通分享；direct 包含缺失来源的访问。不能推算唯一人数、留存或确定对方已接收分享。不要用自动测试流量推算自然增长。
 
+使用 `node counts-report.js --sources` 按来源汇总保留期内事件，或 `node counts-report.js /var/log/hugh-games YYYY-MM-DD --sources` 限制起始日期。空表是没有可用样本，并非证明没有访问。按入口分类，带挑战的链接优先归入 invite；无来源的扫码、隐私浏览器和直接打开无法可靠区分。来源来自浏览器，不是搜索引擎提供的排名数据。
+
+合拍、看图记忆、五秒复原和选择反应单项的开局按首次有效输入计，复玩是同一页同一模式完赛后下一局的首次输入，不因重复按键、撤销、轮换答题而多次计算。选择反应实验区不计比赛。分享只计系统分享成功或复制挑战链接成功，不计取消、图片下载或离线 HTML 导出。单文件构建使用 standalone-counts.mjs 排除网页统计代码。
+
 ## 搜索抓取检查
 
 运行 `npm run build` 后用 `node crawl-report.js /var/log/hugh-games [YYYY-MM-DD]` 查看各爬虫声明的 robots、普通及视频 sitemap、成功请求的页面数（2xx 或 304）、未观察到成功请求的页面及最多 20 个错误样例。GitHub 引荐在玩家主动开启的匿名计数中单列为 github，邀请链接仍优先归类为 invite。
@@ -362,7 +366,7 @@ Run `node lab/choice-build.js` with esbuild and the zip command installed. Extra
 
 在桌面浏览器打开 hugh-duet.html，按 A/L 或两人分别点击轨道。网页编辑器下载的是当前草稿与所选 BPM，不含好友分数、本机纪录或输入历史。文件内的改谱只用于本次游戏，分享和成绩二维码指向在线同谱挑战。浏览器可能限制 file:// 持久存储。
 
-更新合拍页、样式、改键、成绩卡或相关模块后，用锁定依赖重新生成模板。主站直接使用已提交的 public/duet-kit.txt，普通构建不依赖 esbuild。GitHub Release 的 hugh-duet.html 与模板字节相同。
+更新合拍页、样式、改键、成绩卡或相关模块后，用锁定依赖重新生成模板。主站直接使用已提交的 public/duet-kit.txt，普通构建不依赖 esbuild。GitHub Release 的 hugh-duet.html 与对应发布标签下的模板字节相同。
 
 ```sh
 npm ci

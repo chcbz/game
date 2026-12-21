@@ -513,6 +513,7 @@ test("duet HTML kit is precached, bilingual and has no external assets", () => {
   const kit = read("/duet-kit.txt");
   assert.ok(read("/sw.js").includes('"/duet-kit.txt"'));
   assert.equal(kit.split('data-start="auto"').length, 2);
+  assert.doesNotMatch(kit, /hugh-counts|\/_counts\/|fetch\(|serviceWorker/);
   assert.ok(kit.includes("default-src 'none'"));
   assert.doesNotMatch(kit, /<script src=|<link rel="stylesheet"|<img src=/);
   for (const lang of ["en", "zh"]) {

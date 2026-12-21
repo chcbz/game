@@ -1,3 +1,4 @@
+import { newRun, firstInput, completeRun, shared } from "./play-counts.js";
 import {
   boards,
   invitation,
@@ -21,6 +22,7 @@ let pair, player, turns, scores, roundResult;
 const playerName = (n) => L("P", "玩家 ") + (n + 1);
 const duelScore = () => scores.join(" : ");
 function restart() {
+  newRun();
   total = index = player = 0;
   turns = [];
   scores = [0, 0];
@@ -231,6 +233,7 @@ function pick(slot) {
     picks.length === board().asks.length
   )
     return;
+  firstInput(pair ? "duel" : "solo");
   picks.push(slot);
   promptPick();
 }
@@ -303,6 +306,7 @@ function duelCheck() {
   if (final) scoreKit();
 }
 function scoreKit() {
+  completeRun(pair ? "duel" : "solo");
   const anchor = document.createElement("span");
   const wrapper = document.createElement("p");
   wrapper.append(anchor);
@@ -417,12 +421,13 @@ $("send").onclick = async () => {
     ? path + "#pair/" + seed
     : path + "#pic/" + seed + (stage === "done" ? "/" + total : "");
   try {
-    if (navigator.share) {
-      await navigator.share({ title: document.title, url });
-      return;
+    const mode = pair ? "duel" : "solo";
+    if (navigator.share) await navigator.share({ title: document.title, url });
+    else {
+      await navigator.clipboard.writeText(url);
+      $("note").textContent = L("Link copied", "链接已复制");
     }
-    await navigator.clipboard.writeText(url);
-    $("note").textContent = L("Link copied", "链接已复制");
+    shared(mode);
   } catch (e) {
     if (e.name !== "AbortError") $("note").textContent = url;
   }

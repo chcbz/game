@@ -1,3 +1,4 @@
+import { newRun, firstInput, completeRun, shared } from "./play-counts.js";
 import { bonusBoard, pictures, iconArt, boardArt } from "./picture-rules.js";
 
 const $ = (id) => document.getElementById(id);
@@ -39,6 +40,7 @@ board.forEach(
         picks.length >= 8
       )
         return;
+      firstInput();
       picks.push(i);
       render();
     }),
@@ -126,6 +128,7 @@ function answer() {
   $("still")?.remove();
   intro.hidden = true;
   panel.hidden = false;
+  newRun();
   score = null;
   solution = false;
   picks.length = 0;
@@ -141,7 +144,8 @@ $("undo").onclick = () => {
   }
 };
 $("check").onclick = () => {
-  if (picks.length !== 8) return;
+  if (picks.length !== 8 || score !== null) return;
+  completeRun();
   score = picks.filter((slot, i) => cells[slot] === order[i]).length;
   render();
   $("question").focus({ preventScroll: true });
@@ -162,6 +166,7 @@ $("send").onclick = async () => {
       await navigator.clipboard.writeText(text + "\n" + url);
       $("sent").textContent = L("Copied", "已复制");
     }
+    shared();
   } catch (e) {
     if (e.name !== "AbortError") $("sent").textContent = url;
   }

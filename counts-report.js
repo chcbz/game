@@ -1,9 +1,11 @@
-// node counts-report.js [directory] [first YYYY-MM-DD]
+// node counts-report.js [directory] [first YYYY-MM-DD] [--sources]
 import { readdirSync, createReadStream } from "node:fs";
 import { createGunzip } from "node:zlib";
 import { createInterface } from "node:readline";
-const dir = process.argv[2] || "/var/log/hugh-games",
-  since = process.argv[3] || "";
+const bySource = process.argv.includes("--sources");
+const [dir = "/var/log/hugh-games", since = ""] = process.argv
+  .slice(2)
+  .filter((arg) => arg !== "--sources");
 const rows = new Map();
 for (const f of readdirSync(dir).filter((f) =>
   /^counts\.log([.-]\d+)?(\.gz)?$/.test(f),
@@ -16,7 +18,7 @@ for (const f of readdirSync(dir).filter((f) =>
     const [date, path] = line.split(" ");
     if (date < since || !path?.startsWith("/_counts/")) continue;
     const [, , lang, page, source, event] = path.split("/");
-    const key = [date, lang, page, source].join(",");
+    const key = bySource ? source : [date, lang, page, source].join(",");
     if (!rows.has(key))
       rows.set(key, {
         view: 0,
@@ -30,6 +32,9 @@ for (const f of readdirSync(dir).filter((f) =>
     if (Object.hasOwn(row, event)) row[event]++;
   }
 }
-console.log("date,lang,page,source,view,setup,start,complete,rematch,share");
+console.log(
+  (bySource ? "" : "date,lang,page,") +
+    "source,view,setup,start,complete,rematch,share",
+);
 for (const [key, row] of [...rows].sort())
   console.log(key + "," + Object.values(row).join(","));

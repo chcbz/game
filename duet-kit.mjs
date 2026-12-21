@@ -1,3 +1,4 @@
+import { omitCounts } from "./standalone-counts.mjs";
 // Rebuild the standalone release and the site's offline export template together.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
@@ -28,6 +29,7 @@ const result = await build({
     resolveDir: process.cwd() + "/public",
   },
   bundle: true,
+  plugins: [omitCounts],
   define: { __DUET_FILE__: "true" },
   minify: true,
   format: "iife",

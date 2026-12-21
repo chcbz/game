@@ -257,6 +257,12 @@ function privacyLabel() {
 }
 if (!portable) {
   privacyLabel();
+  window.addEventListener("storage", () => {
+    privacyLabel();
+    const toggle = $("#consent");
+    if (toggle) toggle.textContent = allowed
+      ? L("Turn off", "关闭统计") : L("Turn on", "开启统计");
+  });
   const finder = $("#finder");
   let loading, pendingSearch;
   const openFinder = async () => {

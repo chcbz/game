@@ -43,6 +43,19 @@ assert.equal((await visitCount("10-second-challenge")).status,204);
 assert.notEqual((await visitCount("not-published")).status,204);
 assert.match(readFileSync(dir+"/counts.log","utf8").trim(),/^\d{4}-\d\d-\d\d \/_counts\/zh\/10-second-challenge\/invite\/view\/none\/none$/);
 assert.equal((await visitCount("pause-at-10")).status,204);
+for (const slug of ["2-player-rhythm-game","visual-memory-test","choice-reaction-time-test","5-second-memory-challenge"]) {
+  assert.equal((await visitCount(slug)).status,204);
+}
+const coop = "http://127.0.0.1:18998/_counts/en/2-player-rhythm-game/invite/start/coop/none";
+const options = {method:"POST",headers:{Origin:"https://game.chcbz.net"}};
+assert.equal((await fetch(coop+"?ignored=1",options)).status,204);
+assert.equal((await fetch(coop,{method:"POST"})).status,403);
+assert.notEqual((await fetch(coop+"/12",options)).status,204);
+const records = readFileSync(dir+"/counts.log","utf8").trim().split("\n");
+assert.equal(records.length,7);
+assert.ok(records.at(-1).endsWith(" /_counts/en/2-player-rhythm-game/invite/start/coop/none"));
+const traffic=execFileSync(process.execPath,["counts-report.js",dir,"--sources"],{encoding:"utf8"});
+assert.deepEqual(traffic.trim().split("\n"),["source,view,setup,start,complete,rematch,share","invite,6,0,1,0,0,0"]);
 const log=readFileSync(dir+"/crawl.log","utf8").trim().split("\n");
 assert.deepEqual(reportPaths(),paths.slice().sort(),"Missing or unexpected public crawler routes");
 function reportPaths(){return log.filter(s=>s.includes(" google ")).map(s=>s.split(" ").at(-1)).sort()}

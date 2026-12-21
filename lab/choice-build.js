@@ -1,3 +1,4 @@
+import { omitCounts } from "../standalone-counts.mjs";
 // Bundle the same game and rules used online. No server or remote script required.
 import { build } from "esbuild";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -10,6 +11,7 @@ const js = (
   await build({
     entryPoints: ["public/choice.js"],
     bundle: true,
+    plugins: [omitCounts],
     write: false,
     minify: true,
     format: "iife",

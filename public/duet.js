@@ -1,3 +1,4 @@
+import { newRun, firstInput, completeRun, shared } from "./play-counts.js";
 import {
   tempos,
   chart as standard,
@@ -121,6 +122,7 @@ $("send-pattern").onclick = async () => {
         "谱面链接已复制",
       );
     }
+    shared("coop");
   } catch (e) {
     if (e.name !== "AbortError") $("pattern-link").textContent = url;
   }
@@ -263,7 +265,10 @@ function mode(on) {
   }
 }
 function press(i, time) {
-  if (active && strike(run, i, time - zero)) lit[i] = performance.now() + 95;
+  if (active && strike(run, i, time - zero)) {
+    lit[i] = performance.now() + 95;
+    firstInput("coop");
+  }
 }
 pads.forEach((p, i) => {
   p.onpointerdown = (e) => {
@@ -330,6 +335,7 @@ function tick() {
 $("start-duet").onclick = () => {
   reset();
   mode(true);
+  newRun();
   run = makeRun(bpm, chart);
   scored = 0;
   notes = [];
@@ -366,6 +372,7 @@ function finish({ hits, best, duos, marks }) {
     );
     return;
   }
+  completeRun("coop");
   $("lanes").hidden = true;
   const verdict =
     goal === null
@@ -458,6 +465,7 @@ function finish({ hits, best, duos, marks }) {
         await navigator.clipboard.writeText(text + "\n" + url);
         $("notice").textContent = L("Copied", "已复制");
       }
+      shared("coop");
     } catch (e) {
       if (e.name !== "AbortError") $("notice").textContent = url;
     }

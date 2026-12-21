@@ -23,6 +23,7 @@ function privacyLabel() {
 }
 $("privacy").hidden = false;
 privacyLabel();
+window.addEventListener("storage", privacyLabel);
 $("consent").onclick = () => {
   consent(!allowed);
   privacyLabel();
