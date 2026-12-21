@@ -169,11 +169,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .readFileSync("dist/sitemap.xml", "utf8")
           .matchAll(/<loc>([^<]+)/g),
       ].map((x) => new URL(x[1]).pathname);
-      assert.equal(links.length, 58);
+      assert.equal(links.length, 60);
       assert.equal(
         links.filter(
           (p) =>
-            !p.endsWith("/2-player-rhythm-game/") && !p.endsWith("/visual-memory-test/") && !p.endsWith("/choice-reaction-time-test/") && !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
+            !p.endsWith("/keyboard-ghosting-test/") && !p.endsWith("/2-player-rhythm-game/") && !p.endsWith("/visual-memory-test/") && !p.endsWith("/choice-reaction-time-test/") && !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
         ).length,
         48,
       );
@@ -184,6 +184,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           await page.locator('link[rel="canonical"]').getAttribute("href"),
           "https://game.chcbz.net" + path,
         );
+        if (path.endsWith("/keyboard-ghosting-test/")) {
+          await page.waitForSelector("#board .goal");
+          continue;
+        }
         if (path.endsWith("/2-player-rhythm-game/")) {
           await page.waitForSelector("#start-duet:enabled");
           continue;

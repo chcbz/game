@@ -11,6 +11,11 @@ const assert = require("node:assert/strict");
     });
     fs.mkdirSync("public/covers", { recursive: true });
     const art = fs.readFileSync("public/duo.svg", "utf8");
+    const rolloverOnly=process.argv.includes("--rollover");
+    const rolloverArt=`<svg viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="8" y="12" width="484" height="312" rx="30" fill="#211e2c"/>
+    ${["QWERT","ASDFG","ZXCVB"].map((row,r)=>[...row].map((k,i)=>`<g transform="translate(${30+i*88} ${32+r*66})"><rect width="80" height="59" rx="10" fill="${"WD".includes(k)?"#ffda58":"#fffaf1"}"/><text x="40" y="42" font-size="34" text-anchor="middle">${k}</text></g>`).join("")).join("")}
+    <rect x="85" y="232" width="330" height="68" rx="14" fill="#ffda58"/><text x="250" y="276" font-size="32" text-anchor="middle">SPACE</text></svg>`;
     const duetOnly=process.argv.includes("--duet");
     const duetArt=`<svg viewBox="0 0 500 360" xmlns="http://www.w3.org/2000/svg">
       <rect x="12" y="14" width="474" height="330" rx="35" fill="#211e2c"/>
@@ -31,7 +36,7 @@ const assert = require("node:assert/strict");
     </svg>`;
     const pickerOnly = process.argv.includes("--picker");
     const { wheelSVG, selection } = await import("./public/wheel.js");
-    for (const size of pickerOnly || choiceOnly || memoryOnly || duetOnly
+    for (const size of pickerOnly || choiceOnly || memoryOnly || duetOnly || rolloverOnly
       ? []
       : [192, 512]) {
       const icon = fs.readFileSync("public/arena.svg", "utf8");
@@ -48,6 +53,8 @@ const assert = require("node:assert/strict");
     );
     let rendered = 0;
     for (const u of urls) {
+      const rollover = u.endsWith("/keyboard-ghosting-test/");
+      if (rolloverOnly && !rollover) continue;
       const duet = u.endsWith("/2-player-rhythm-game/");
       if (duetOnly && !duet) continue;
       const memory = u.endsWith("/visual-memory-test/");
@@ -66,7 +73,7 @@ const assert = require("node:assert/strict");
         pick(/<title>(.*?) \| Hugh Games/).split(/ – | · /)[1] ||
         pick(/<div class="tag">(.*?)<\/div>/);
       await page.setContent(
-        `<!doctype html><html lang="${zh ? "zh" : "en"}"><style>body{color:#211e2c;margin:0;padding:56px;box-sizing:border-box;background:${html.includes('data-deck=""') ? "#ffda58" : "#a1e0c3"};border:14px solid;height:630px;font:800 36px system-ui}svg{position:absolute;right:22px;top:${picker || memory ? 50 : 140}px;width:535px;transform:rotate(-5deg)}h1{font-size:${title.length > 23 ? 57 : 74}px;line-height:1.02;letter-spacing:-.045em;margin:0;width:590px;text-wrap:balance}main{height:355px;display:flex;flex-direction:column;justify-content:center;gap:26px}small{font-size:29px;max-width:550px}b{display:inline-block;background:#211e2c;color:white;border-radius:18px;padding:14px 28px;font-size:26px}</style>⚡ Hugh Games<main><h1>${title}</h1><small>${caption}</small></main>${duet ? duetArt : picker ? wheelSVG(selection(4095), zh) : choice ? choiceArt : memory ? boardArt(boards(17)[0].cells) : art}<b>${zh ? "即点即玩" : "Play free"} ↗ game.chcbz.net</b></html>`,
+        `<!doctype html><html lang="${zh ? "zh" : "en"}"><style>body{color:#211e2c;margin:0;padding:56px;box-sizing:border-box;background:${html.includes('data-deck=""') ? "#ffda58" : "#a1e0c3"};border:14px solid;height:630px;font:800 36px system-ui}svg{position:absolute;right:22px;top:${picker || memory ? 50 : 140}px;width:535px;transform:rotate(-5deg)}h1{font-size:${title.length > 23 ? 57 : 74}px;line-height:1.02;letter-spacing:-.045em;margin:0;width:590px;text-wrap:balance}main{height:355px;display:flex;flex-direction:column;justify-content:center;gap:26px}small{font-size:29px;max-width:550px}b{display:inline-block;background:#211e2c;color:white;border-radius:18px;padding:14px 28px;font-size:26px}</style>⚡ Hugh Games<main><h1>${title}</h1><small>${caption}</small></main>${rollover ? rolloverArt : duet ? duetArt : picker ? wheelSVG(selection(4095), zh) : choice ? choiceArt : memory ? boardArt(boards(17)[0].cells) : art}<b>${zh ? "即点即玩" : "Play free"} ↗ game.chcbz.net</b></html>`,
       );
       await page.evaluate(() => document.fonts.ready);
       assert.ok(

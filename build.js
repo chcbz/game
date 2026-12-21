@@ -1,3 +1,4 @@
+import {rollover} from "./rollover.js";
 import {duet} from "./duet.js";
 import {badges} from "./public/badges.js";
 import {badgeArt} from "./badge-art.js";
@@ -121,7 +122,7 @@ for (const zh of [false, true]) {
   videos.push(rebuild.video);
   mkdirSync(out+rebuild.path,{recursive:true});
   put(rebuild.path+"index.html",rebuild.html);
-  for(const tool of [publisher,picker,choice,picturesPage,duet]){
+  for(const tool of [publisher,picker,choice,picturesPage,duet,rollover]){
   const builder=tool({origin,base,lang,L});
   mkdirSync(out+builder.path,{recursive:true});
   put(builder.path+"index.html",builder.html);
@@ -515,6 +516,7 @@ for (const zh of [false, true]) {
  ${
    keyboard
      ? `<section class="info" id="keyboard-test"><h2>${L("Can two players press keys at the same time?", "两人同时按键，为什么有时只有一个人能动？")}</h2>
+ <a href="${base}keyboard-ghosting-test/">${L("Keyboard ghosting test · Try three to six keys together","在线键盘冲突测试 · 三键到六键同按")} ↗</a>
  <p>${L("Open the two-key test above. Hold A, then press L before releasing A. If both light up together, the browser received that pair. Repeat in reverse. If only one lights up, try F + J or W + ↑, then use the pair that works in your game.", "打开上方双键测试，按住 A 不放，再按 L。两个色块同时打勾，说明浏览器收到了这组按键。换个顺序再试。若只能识别一个，换 F + J 或 W + ↑，选中可用组合后直接开玩。")}</p>
  <p>${L("A missed key can come from keyboard rollover limits or a system shortcut. This checks one pair, not every possible combination or input latency. Change keys before any arena round. Touch controls and solo test tools stay the same.", "漏键可能来自键盘冲突或系统快捷键。这里只验证所选两键，不测全键无冲或输入延迟。每局准备时都能改键，不影响触屏和单人测速工具。")}</p></section>`
      : ""
@@ -599,9 +601,11 @@ for (const zh of [false, true]) {
  ${item?.[0]==="echo" ? `<section class="info"><a href="${base}5-second-memory-challenge/">${L("5 second memory video challenge · Rebuild the 3×3 grid","五秒记忆视频挑战 · 复原九宫格")} ↗</a></section>` : ""}
  ${item?.[0]==="match" ? `<section class="info"><a href="${base}visual-memory-test/">${L("Visual memory test · Remember nine pictures in five seconds","看图记忆挑战 · 给你 5 秒，能记住九张图的位置吗？")} ↗</a></section>` : ""}
  ${reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
+ ${cps || item?.[0]==="beat" ? `<section class="info"><a href="${base}keyboard-ghosting-test/">${L("Missing inputs? Test keyboard rollover and find a working pair","两人同按会漏键？测试键盘冲突，找到可用键位")} ↗</a></section>` : ""}
  ${reaction ? groupKit(L) : ""}
  ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
  ${!group && !item ? `<div class="title" id="mixes"><h2>${L("Play your way", "按场景选游戏")}</h2></div><section class="routes">
+ <a href="${base}keyboard-ghosting-test/">${L("Keyboard ghosting test","键盘冲突测试")} ↗</a>
  <a href="${base}visual-memory-test/">${L("Visual memory test","看图记忆测试")} ↗</a>
  <a href="${base}choice-reaction-time-test/">${L("Choice reaction time test","选择反应时测试")} ↗</a>
  ${presets}</section>` : ""}
@@ -667,4 +671,4 @@ put(
   `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
     worker,
 );
-console.log((urls.length-10) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + " + videos.length + " watch pages");
+console.log((urls.length-12) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + 2 rollover pages + " + videos.length + " watch pages");

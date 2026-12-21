@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 32);
+    assert.equal(await p.locator("#find-list a").count(), 33);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -161,14 +161,14 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/team-building-games/",
       );
     }
-    for (const query of ["keyboard rollover", "键盘冲突测试", "改键"]) {
+    for (const query of ["keyboard rollover", "键盘冲突测试", "keyboard ghosting", "改键"]) {
       await p.fill("#query", query);
       assert.equal(
         await p
           .locator("#find-list a")
           .first()
           .evaluate((a) => a.pathname),
-        "/zh/same-keyboard-games/",
+        query === "改键" ? "/zh/same-keyboard-games/" : "/zh/keyboard-ghosting-test/",
       );
     }
     for (const query of [
@@ -242,7 +242,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 32 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 33 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

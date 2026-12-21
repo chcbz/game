@@ -1,5 +1,5 @@
 // Only a preset ID is saved. No key history, layout lookup or server calls.
-const pairs = {
+export const pairs = {
   AL: ["KeyA", "KeyL"],
   FJ: ["KeyF", "KeyJ"],
   QP: ["KeyQ", "KeyP"],

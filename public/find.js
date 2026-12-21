@@ -22,7 +22,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       terms += " reaction time tracker progress history 反应速度趋势记录 成绩曲线 auditory reaction time test audio reaction time test sound reaction time test beep visual vs auditory reaction time experiment worksheet classroom activity offline reaction time test 课堂反应 小组汇总 视听对比 实验记录单 听觉反应速度测试 声音反应测试 视觉反应";
     if (link.pathname.endsWith("/same-keyboard-games/"))
       terms +=
-        " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";
+        " 2 player keyboard change keys 双键同按 改键";
     if (link.pathname.endsWith("/team-building-games/"))
       terms += " free team building games ppt powerpoint download brain break slides classroom games 团建破冰游戏 课间投屏游戏 round robin schedule generator team tournament standings csv excel xlsx template 积分表模板 单循环赛程生成器 积分表 轮空 3 4 5 6 7 8";
     if (link.pathname.endsWith("/party-games/"))
@@ -69,6 +69,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       "↗",
     );
   }
+  add(base+"keyboard-ghosting-test/",zh?"键盘冲突测试":"Keyboard ghosting test","keyboard test multiple keys anti ghosting online keyboard rollover test 6kro nkro space wasd 键盘冲突测试 按键检测 全键无冲 多键同按 空格键","⌨");
   add(base+"embed-games/",zh?"小游戏嵌入工具":"Game embed builder","free games to embed on my website html iframe generator wordpress shortcode plugin github readme game badges generator markdown profile 游戏徽章 短代码 插件 game widgets blog 网站小游戏嵌入工具 网页组件 博客代码","↗");
   add(base+"random-game-picker/",zh?"随机游戏转盘":"Random game picker wheel","random mini games picker wheel spinner what game should we play no repeats 随机游戏转盘 抽签 不重复 玩什么","◉");
   add(base+"choice-reaction-time-test/",zh?"选择反应时测试":"Choice reaction time test","two four 2 4 choice reaction time test online speed accuracy dfjk hick’s law hick's law hicks law experiment psychology worksheet csv 希克定律 席克定律 选择反应时实验 选择反应时测试 二选一 四选一 反应速度游戏","▣");

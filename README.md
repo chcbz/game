@@ -27,6 +27,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | [Offline rhythm game · HTML](https://github.com/chcbz/game/releases/download/duet-v1/hugh-duet.html) | [双人音游离线版](https://github.com/chcbz/game/releases/tag/duet-v1) | One file, two languages, one keyboard. [Save your own chart](https://game.chcbz.net/2-player-rhythm-game/#compose) · [自编谱下载](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) |
 | [Make a two-player beat pattern](https://game.chcbz.net/2-player-rhythm-game/#compose) | [自编 16 拍双人节奏谱](https://game.chcbz.net/zh/2-player-rhythm-game/#compose) | [Four-bar call and response](https://game.chcbz.net/2-player-rhythm-game/#duet/80/llrbrrlbllrbrrlb) · [挑战 120 BPM 合作拿 14 分](https://game.chcbz.net/zh/2-player-rhythm-game/#duet/120/llrbrrlbllrbrrlb/14) |
 | [2 player rhythm game](https://game.chcbz.net/2-player-rhythm-game/) | [双人节奏默契挑战](https://game.chcbz.net/zh/2-player-rhythm-game/) | Co-op on one phone or keyboard · [Try 12/16 at 100 BPM](https://game.chcbz.net/2-player-rhythm-game/#duet/100/12) |
+| [Keyboard ghosting test](https://game.chcbz.net/keyboard-ghosting-test/) | [键盘冲突测试](https://game.chcbz.net/zh/keyboard-ghosting-test/) | [Six-key rollover check](https://game.chcbz.net/keyboard-ghosting-test/#test/six) · [双人方向键同按](https://game.chcbz.net/zh/keyboard-ghosting-test/#test/race) · [Free test](https://game.chcbz.net/keyboard-ghosting-test/#test/free) |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
@@ -376,3 +377,10 @@ npm run build
 # 本地启动 dist 服务后，配置 PLAYWRIGHT_PATH 和 NODE_PATH（含 jsqr、pngjs）
 BASE=http://127.0.0.1:18817 KIT_FILE=portal-out/hugh-duet.html node check-duet-kit.cjs
 ```
+
+
+### Keyboard ghosting test · 多键冲突测试
+
+在测试区聚焦时，按住 W + D + 空格，或选择自由测试。页面只显示本次按住的键、峰值和预设通过状态；不监听输入框、不记录键序、不上传测试结果。链接只分享固定组合。两键预设要正反顺序分别测通，点击保存后才写入与游戏共用的预设 ID。测试表示浏览器收到的输入，不认证硬件无冲等级。
+
+`node check-rollover.cjs` 使用浏览器合成键盘事件验证界面、失焦清理、预设分享和断网游戏交接，不代替实体键盘测试。生成分享封面：构建后运行 `node covers.cjs --rollover` 并重新构建。
