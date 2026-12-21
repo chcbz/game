@@ -144,8 +144,8 @@ for (const zh of [false, true]) {
           )
         : cps
           ? L(
-              "CPS Test & Spacebar Counter – 1 to 60 Seconds",
-              "CPS 手速测试 · 1–60 秒鼠标左右键、空格键与触屏测速",
+              "CPS Test, Spacebar Counter & 2 Player Clicker Battle",
+              "CPS 手速测试 · 双人点击对战、鼠标与空格键测速",
             )
           : reaction
             ? L(
@@ -341,14 +341,15 @@ for (const zh of [false, true]) {
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
- <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Solo test", "单人测速")} ↗</button><button class="btn" id="battle" disabled>${L("2P click battle", "双人手速赛")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(cps ? [] : group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a>` : ""}
+ ${keyboard || item?.[0]==="tug" ? `<p><a href="${base}cps-test/#battle/5">${L("Race for 5 seconds · 2 player clicker battle", "双人同屏手速赛 · 比一比 5 秒能按几次")} ↗</a></p>` : ""}
  ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
  ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
  ${daily ? '<output id="daily-link"></output>' : ""}
  ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a> <a id="triple-jump" href="#blind3">${L("Blind timer ×3 ↗", "盲计时三连 ↗")}</a>` : ""}
- <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo · Tap on GO or on the beep", "单人测试 · 看到 GO 或听到提示音再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
+ <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("Solo: first press starts · 2P: wait for GO", "单人首次按下计时 · 双人等 GO 再按") : reaction ? L("Solo · Tap on GO or on the beep", "单人测试 · 看到 GO 或听到提示音再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${
    home
@@ -389,7 +390,15 @@ for (const zh of [false, true]) {
  }
  ${
    cps
-     ? `<section class="info" id="pace">
+     ? `<section class="info" id="click-battle">
+ <h2>${L("2 player clicker battle on one screen", "双人同屏手速赛怎么玩？")}</h2>
+ <p>${L("Pick 1, 5, 10, 30 or 60 seconds above. Choose 2P click battle. On a keyboard, use", "上方任选 1、5、10、30 或 60 秒，点「双人手速赛」。共用键盘时，分别按")} <kbd data-key-side="0">A</kbd> ${L("and","和")} <kbd data-key-side="1">L</kbd>${L(". On a multitouch screen, tap opposite sides with one finger each. Both players must use the same input type.", "。多点触屏设备上，每人用一根手指点自己一侧。双方须用相同的输入方式。")}</p>
+ <p>${L("Press once each to get ready. Wait for GO, then tap as often as you can. Readiness taps, early presses and held keys do not score. The orange and purple bar shows each player’s share of taps. Compare CPS and tap counts by interval. A shared link sets the duration, not a remote room.", "各按一次准备，等 GO 出现后尽快连按。准备、抢按和长按连发不计分。橙紫色条显示双方点击占比。赛后可对比双方 CPS 和各段次数。链接只设定比赛时长，不是联网房间。")}</p>
+ <button id="test-keys">${L("Check both keys or change controls","双键同按测试与改键")} ↗</button>
+ <p>${L("Prefer a mix of tapping games?","想轮换不同点击游戏？")}</p>
+ ${action("duel",L("Mixed duel","混合对战"))}
+ </section>
+ <section class="info" id="pace">
  <h2>${L("Can you keep a steady pace?", "你能保持匀速吗？")}</h2>
  <p>${L("Pick a target. The orange bar counts your presses; purple shows an even pace toward the target, not another player’s live taps. A positive gap means you’re ahead.", "选一个目标。橙条是你的实际次数，紫条是按目标匀速推进的次数，并非对方实时操作。差值为正表示领先。")}</p>
  <div id="pace-list">${[

@@ -54,7 +54,12 @@ export function intervals(run) {
   return groups;
 }
 
-export function installCps({ $, box, btn, L, count, share, data, save }) {
+export function battleDuration(hash) {
+  const match = /^#battle\/(1|5|10|30|60)$/.exec(hash);
+  return match ? Number(match[1]) : null;
+}
+
+export function installCps({ $, box, btn, L, count, share, data, save, keys }) {
   const names = {
     mouse: L("Left click", "鼠标左键"),
     right: L("Right click", "鼠标右键"),
@@ -90,8 +95,16 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
   }
   function loadGoal() {
     goal = readGoal(location.hash);
-    goalText.hidden = !goal;
-    language.href = base + (goal ? location.hash : "");
+    const battle = battleDuration(location.hash);
+    goalText.hidden = !goal && !battle;
+    language.href = base + (goal || battle ? location.hash : "");
+    $("#battle").classList.toggle("dark", !!battle);
+    start.classList.toggle("dark", !battle);
+    if (battle) {
+      choose(battle);
+      goalText.textContent =
+        L("2 player clicker battle · ", "双人手速赛 · ") + battle + " s";
+    }
     if (!goal) return;
     choose(goal.seconds);
     const clear = document.createElement("button");
@@ -117,9 +130,16 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
   window.addEventListener("hashchange", loadGoal);
   for (const b of choices)
     b.onclick = () => {
-      if (goal && +b.dataset.seconds !== seconds) reset();
+      if (
+        (goal || battleDuration(location.hash)) &&
+        +b.dataset.seconds !== seconds
+      )
+        reset();
       choose(+b.dataset.seconds);
     };
+  $("#battle").disabled = false;
+  $("#battle").onclick = () =>
+    battleGame({ $, box, btn, L, count, share, keys }, seconds);
   function raceTarget(hash) {
     history.replaceState(null, "", hash);
     loadGoal();
@@ -386,5 +406,238 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
         $("#cps-link"),
         true,
       );
+  }
+}
+
+// Both players see GO on the same frame, unlike solo tests which start on the
+// first hit. Ignore events queued before that frame and at the deadline.
+export function battleRound(seconds) {
+  const runs = [newRun(seconds), newRun(seconds)];
+  const ready = [false, false];
+  let input = null,
+    start = null;
+  return {
+    runs,
+    ready,
+    get input() {
+      return input;
+    },
+    get start() {
+      return start;
+    },
+    go(now) {
+      if (start !== null || !ready.every(Boolean)) return;
+      start = now;
+      for (const run of runs) {
+        run.input = input;
+        run.start = now;
+      }
+    },
+    press(side, kind, time) {
+      if (input && input !== kind) return false;
+      input = kind;
+      if (start === null) {
+        ready[side] = true;
+        return false;
+      }
+      return hit(runs[side], kind, time);
+    },
+  };
+}
+function battleGame(ui, seconds) {
+  const { $, box, btn, L, count, share, keys } = ui;
+  const round = battleRound(seconds);
+  const retry = () => battleGame(ui, seconds);
+  count("setup", "duel", "none");
+  box(`<strong id="battle-clock" tabindex="-1" aria-live="off">${seconds} s</strong>
+  <progress id="battle-balance" aria-label="${L("P1 share of taps", "P1 点击占比")}" max="2" value="1"></progress>
+  <div id="battle-pads">${[0, 1].map((i) => `<button type="button"><span>P${i + 1} · ${keys.name(i)}</span><b>0</b><small>${L("Ready?", "准备？")}</small></button>`).join("")}</div>
+  <p id="battle-help" role="status">${L("Each press your key or tap your side to get ready.", "分别按自己的键或点触自己一侧准备。")}</p>`);
+  const panel = $("#panel"),
+    balance = $("#battle-balance"),
+    area = $("#battle-pads"),
+    pads = [...area.children],
+    clock = $("#battle-clock"),
+    help = $("#battle-help");
+  const touches = [null, null];
+  let countdown = null,
+    frame;
+  const active = () => panel.open && area.isConnected;
+  const observer = new MutationObserver(() => {
+    if (!active()) cleanup();
+  });
+  observer.observe(panel, { childList: true });
+  const hidden = () => {
+    if (document.hidden) interrupt();
+  };
+  function cleanup() {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    window.removeEventListener("blur", interrupt);
+    document.removeEventListener("visibilitychange", hidden);
+    panel.removeEventListener("keydown", keydown);
+  }
+  function interrupt() {
+    cleanup();
+    if (!active()) return;
+    box(
+      `<h2>${L("Race interrupted", "比赛中断")}</h2>${btn("battle-retry", L("Retry", "重开"))}`,
+    );
+    $("#battle-retry").onclick = retry;
+  }
+  function tick() {
+    if (!active()) return cleanup();
+    if (document.hidden) return interrupt();
+    const now = performance.now();
+    if (round.start === null) {
+      const remaining = countdown - now;
+      if (remaining <= 0) {
+        round.go(now);
+        area.classList.add("racing");
+        help.textContent = L("GO! Tap now", "GO！快按");
+        for (const p of pads) p.querySelector("small").textContent = "GO";
+        count("start", "duel", "none");
+      } else clock.textContent = Math.ceil(remaining / 1000);
+    }
+    if (round.start !== null) {
+      const left = round.start + seconds * 1000 - now;
+      if (left <= 0) {
+        cleanup();
+        finish();
+        return;
+      }
+      const text = (Math.ceil(left / 100) / 10).toFixed(1) + " s";
+      if (clock.textContent !== text) {
+        clock.textContent = text;
+        const elapsed = (now - round.start) / 1000;
+        if (elapsed >= 0.5)
+          pads.forEach((p, i) => {
+            p.querySelector("small").textContent =
+              rate({ seconds: elapsed, taps: round.runs[i].taps }) + " CPS";
+          });
+      }
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function press(i, kind, time) {
+    if (!active()) return;
+    if (round.input && kind !== round.input) {
+      if (countdown === null)
+        help.textContent =
+          round.input === "touch"
+            ? L("Both use touch", "双方请用触屏")
+            : L("Both use keys", "双方请用键盘");
+      return;
+    }
+    if (round.press(i, kind, time)) {
+      pads[i].querySelector("b").textContent = round.runs[i].taps;
+      balance.max = round.runs[0].taps + round.runs[1].taps;
+      balance.value = round.runs[0].taps;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        pads[i].getAnimations().forEach((a) => a.cancel());
+        pads[i].animate(
+          [
+            { boxShadow: "inset 0 0 0 7px #fff9" },
+            { boxShadow: "inset 0 0 0 0 transparent" },
+          ],
+          { duration: 115 },
+        );
+      }
+    } else if (countdown === null) {
+      pads[i].querySelector("small").textContent = L("Ready ✓", "已准备 ✓");
+      if (round.ready.every(Boolean)) {
+        help.textContent = L("Wait for GO…", "等待 GO…");
+        countdown = performance.now() + 2000;
+        tick();
+      } else
+        help.textContent =
+          L("Waiting for ", "等待 ") +
+          "P" +
+          (2 - i) +
+          " · " +
+          (kind === "touch" ? L("Touch", "触屏") : keys.name(1 - i));
+    }
+  }
+  function keydown(e) {
+    const side = keys.side(e.code);
+    if (side < 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (!e.repeat) press(side, "key", e.timeStamp);
+  }
+  panel.addEventListener("keydown", keydown);
+  window.addEventListener("blur", interrupt);
+  document.addEventListener("visibilitychange", hidden);
+  pads.forEach((pad, i) => {
+    pad.oncontextmenu = (e) => e.preventDefault();
+    pad.onpointerdown = (e) => {
+      e.preventDefault();
+      if (e.pointerType !== "touch") {
+        if (!round.input)
+          help.textContent = L(
+            "Use a keyboard or multitouch screen",
+            "请使用键盘或多点触屏",
+          );
+        return;
+      }
+      // The other player's touch is normally non-primary.
+      if (touches[i] !== null) return;
+      touches[i] = e.pointerId;
+      press(i, "touch", e.timeStamp);
+    };
+    pad.onpointerup =
+      pad.onpointercancel =
+      pad.onlostpointercapture =
+        (e) => {
+          if (touches[i] === e.pointerId) touches[i] = null;
+        };
+  });
+  clock.focus({ preventScroll: true });
+  function finish() {
+    const [a, b] = round.runs;
+    const diff = a.taps - b.taps;
+    const played = a.taps + b.taps > 0;
+    if (played) count("complete", "duel", "none");
+    const title = !played
+      ? L("No taps", "无人点击")
+      : !diff
+        ? L("Draw", "平局")
+        : (diff > 0 ? "P1" : "P2") +
+          L(" wins by ", " 领先 ") +
+          Math.abs(diff) +
+          L(" taps", " 次");
+    const [left, right] = round.runs.map(intervals);
+    box(`<small>${seconds} s · ${round.input === "key" ? L("Keyboard", "键盘") : L("Touch", "触屏")}</small>
+    <h2 id="battle-verdict">${title}</h2>
+    <div class="battle-scores">${[a, b].map((run, i) => `<strong>P${i + 1} · ${run.taps}<br>${rate(run)} CPS</strong>`).join("")}</div>
+    <p>${btn("battle-retry", L("Race again", "再比一次"))}${btn("battle-share", L("Share setup", "分享赛制"), "")}</p>
+    <output id="battle-link"></output>
+    <details id="battle-splits"><summary>${L("Tap counts by interval", "查看分段点击次数")}</summary>
+    <table class="draw-table"><thead><tr><th>s</th><th>P1</th><th>P2</th></tr></thead><tbody>${left.map((g, i) => `<tr><td>${g.from}–${g.to}</td><td>${g.taps}</td><td>${right[i].taps}</td></tr>`).join("")}</tbody></table></details>`);
+    const url = location.origin + location.pathname + "#battle/" + seconds;
+    const label = L("2 player clicker battle", "双人手速赛");
+    const anchor = $("#battle-link");
+    for (const b of [$("#battle-share"), $("#battle-retry")]) {
+      b.disabled = true;
+      setTimeout(() => (b.disabled = false), 500);
+    }
+    $("#battle-share").onclick = () =>
+      share(url, label + " · " + seconds + " s", anchor, true);
+    $("#battle-retry").onclick = () => {
+      count("rematch", "duel", "none");
+      retry();
+    };
+    if (played)
+      import("./score-card.js")
+        .then(({ offerCard }) =>
+          offerCard(anchor, url, L, {
+            title: label,
+            score: a.taps + " : " + b.taps,
+            detail:
+              seconds + " s  /  P1 " + rate(a) + "  /  P2 " + rate(b) + " CPS",
+            prompt: L("Play on one screen", "扫码同屏对战"),
+            file: "battle",
+          }),
+        )
+        .catch(() => {});
   }
 }

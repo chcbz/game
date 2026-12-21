@@ -49,8 +49,8 @@ export const collections = [
     name: ["Mouse / touch / space bar", "鼠标 / 触屏 / 空格键"],
     title: ["Click Speed Test (CPS)", "CPS 手速测试"],
     intro: [
-      "Test left or right clicks, phone taps or spacebar speed over 1, 5, 10, 30 or 60 seconds. See your CPS, race a target and challenge a friend.",
-      "测鼠标左键、右键、手机点按或空格键手速。任选 1、5、10、30 或 60 秒，查看平均 CPS、逐秒次数和本机最佳成绩。",
+      "Test mouse clicks, taps or spacebar speed in 1–60 seconds. Race a target solo or compare CPS in a two-player tapping game on one phone or keyboard.",
+      "测鼠标左右键、手机点按或空格键手速。单人挑战目标，也可两人共用手机或键盘对战，比较双方 CPS 和分段次数。",
     ],
     how: [
       "Choose a duration and start the test. The first press on the pad counts and starts the clock. Stick to one input: a left click, a right click, a single touch, a pen tip or a space bar press. Lift between presses. Holding Space does not repeat.",

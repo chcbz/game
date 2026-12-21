@@ -106,6 +106,11 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             read(link[1].split("#")[0] + "index.html").includes(
               'id="' + link[1].split("#")[1] + '"',
             )) ||
+          (link[1] ===
+            (p.startsWith("/zh/") ? "/zh/" : "/") + "cps-test/#battle/5" &&
+            read(link[1].split("#")[0] + "index.html").includes(
+              'id="battle"',
+            )) ||
           (p.endsWith("/reaction-time-test/") &&
             link[1] ===
               "/print/reaction-lab-" +

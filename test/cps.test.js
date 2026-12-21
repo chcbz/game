@@ -63,3 +63,40 @@ test("long tests preserve empty seconds and keep right clicks separate", () => {
     assert.equal(chunks[5].to, seconds);
   }
 });
+
+test("battle locks the first input, shares a GO frame and rejects early and late hits", async () => {
+  const { battleRound, battleDuration } = await import("../public/cps.js");
+  for (const n of [1, 5, 10, 30, 60]) {
+    assert.equal(battleDuration("#battle/" + n), n);
+    const round = battleRound(n);
+    assert.equal(round.press(0, "touch", 10), false);
+    assert.equal(round.press(1, "key", 20), false);
+    round.go(50);
+    assert.equal(round.start, null);
+    round.press(1, "touch", 100);
+    assert.equal(round.press(1, "touch", 200), false);
+    round.go(2020.5);
+    round.go(2222);
+    assert.equal(round.press(1, "touch", 2020.4), false);
+    assert.equal(round.press(0, "key", 2030), false);
+    for (const i of [0, 1]) {
+      assert.ok(round.press(i, "touch", 2020.5));
+      assert.ok(round.press(i, "touch", 2020.49 + n * 1000));
+      assert.equal(round.press(i, "touch", 2020.5 + n * 1000), false);
+      assert.equal(round.runs[i].taps, 2);
+      assert.equal(
+        intervals(round.runs[i]).reduce((sum, g) => sum + g.taps, 0),
+        2,
+      );
+    }
+  }
+  for (const hash of [
+    "#battle/0",
+    "#battle/01",
+    "#battle/60/3",
+    "#battle/600",
+    "#battle/2",
+    "#cps/5",
+  ])
+    assert.equal(battleDuration(hash), null);
+});

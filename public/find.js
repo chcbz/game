@@ -34,7 +34,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
         " challenge stopwatch timer blind timer three rounds 10 seconds 盲计时三连 秒表";
     if (link.pathname.endsWith("/cps-test/"))
       terms +=
-        " click speed test right click spacebar counter space bar 1 5 10 30 60 seconds 鼠标右键测速 空格键计数器 10秒 30秒 60秒";
+        " 2 player clicker battle 2 player clicking challenge tapping game 双人手速赛 双人点击对战 click speed test right click spacebar counter space bar 1 5 10 30 60 seconds 鼠标右键测速 空格键计数器 10秒 30秒 60秒";
     entries.push({ link, terms: normalize(terms), icon, id });
   };
   const base = zh ? "/zh/" : "/";

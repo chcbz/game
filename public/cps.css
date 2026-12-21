@@ -111,3 +111,95 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+#battle-clock {
+  font: 900 30px monospace;
+}
+#battle-pads,
+.battle-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0;
+}
+#battle-pads button,
+.battle-scores strong {
+  border: var(--line);
+  padding: 8px 3px;
+  background: var(--coral);
+  border-radius: 15px;
+}
+#battle-pads button {
+  display: grid;
+  align-content: center;
+  min-height: clamp(100px, 48dvh, 380px);
+  gap: 12px;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#battle-pads button + button,
+.battle-scores strong + strong {
+  background: var(--violet);
+}
+#battle-pads b {
+  font-size: clamp(26px, 10vw, 44px);
+}
+#battle-pads.racing small {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(14px, 4.3vw, 18px);
+  font-weight: 900;
+}
+#battle-splits summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+#battle-link {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 470px) {
+  .room:has(#battle-pads) {
+    padding-top: 12px;
+  }
+  #battle-pads button {
+    gap: 3px;
+    min-height: 41dvh;
+  }
+  #battle-pads b {
+    font-size: 27px;
+  }
+}
+
+#battle-clock:focus {
+  outline: 0;
+}
+#battle-balance {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 16px;
+  border: 2px solid;
+  border-radius: 12px;
+  background: var(--violet);
+  overflow: hidden;
+  margin-top: 8px;
+}
+#battle-balance::-webkit-progress-bar {
+  background: var(--violet);
+}
+#battle-balance::-webkit-progress-value {
+  background: var(--coral);
+}
+#battle-balance::-moz-progress-bar {
+  background: var(--coral);
+}
+@media (max-height: 470px) {
+  #battle-balance {
+    height: 9px;
+    margin-top: 2px;
+  }
+  #battle-help {
+    margin: 6px 0;
+  }
+}

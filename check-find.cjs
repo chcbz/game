@@ -102,6 +102,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "spacebar counter 10 seconds",
       "60 second right click",
       "空格键计数器",
+      "2 player clicker battle",
+      "双人手速赛",
     ]) {
       await p.fill("#query", query);
       assert.equal(

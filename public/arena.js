@@ -291,7 +291,7 @@ if ($("#ten"))
   );
 if ($("#cps"))
   import("./cps.js").then(({ installCps }) =>
-    installCps({ $, box, btn, L, count, share, data, save }),
+    installCps({ $, box, btn, L, count, share, data, save, keys }),
   );
 export async function share(link, text, field, includeText = false) {
   const copy = includeText ? text + "\n" + link : link;
