@@ -17,6 +17,8 @@ const path = location.origin + location.pathname;
 const label = (id) => pictures[id][zh ? 1 : 0];
 const icon = (id) =>
   `<svg viewBox="0 0 80 80" aria-hidden="true">${iconArt(id)}</svg>`;
+import { today, daySeed, showDays } from "./memory-days.js";
+let hits, fromCard;
 let seed, goal, set, index, total, stage, picks, interval;
 const board = () => set[index];
 let pair, player, turns, scores, roundResult;
@@ -24,6 +26,7 @@ const playerName = (n) => L("P", "玩家 ") + (n + 1);
 const duelScore = () => scores.join(" : ");
 function restart() {
   newRun();
+  hits = "";
   total = index = player = 0;
   turns = [];
   scores = [0, 0];
@@ -44,6 +47,18 @@ $("solo-mode").onclick = () => {
 function show(next, task, action) {
   clearInterval(interval);
   stage = next;
+  $("memory-days").hidden = !["ready", "done"].includes(next);
+  if (!$("memory-days").hidden)
+    showDays({
+      $,
+      L,
+      path,
+      shared,
+      entry:
+        !pair && !fromCard && seed === daySeed(today()) && next === "done"
+          ? hits
+          : null,
+    });
   $("memory-video").pause();
   $("video").hidden = !["ready", "done"].includes(next);
   $("print-set").hidden = !["ready", "done"].includes(next);
@@ -105,7 +120,8 @@ function show(next, task, action) {
 function load() {
   const first = recall(location.hash);
   const invite = first ? { ...first, scan: true } : invitation(location.hash);
-  const day = Number(new Date().toISOString().slice(0, 10).replaceAll("-", ""));
+  fromCard = Boolean(invite?.scan);
+  const day = daySeed(today());
   seed = invite?.seed ?? day;
   goal = invite?.goal ?? null;
   set = boards(seed);
@@ -346,6 +362,7 @@ function scoreKit() {
 function check() {
   if (pair) return duelCheck();
   const marks = evaluate(board(), picks);
+  hits += marks.map((m) => (m.hit ? "1" : "0")).join("");
   total += marks.filter((m) => m.hit).length;
   const done = index === 2;
   const verdict =
@@ -485,6 +502,15 @@ $("print-set").onclick = async () => {
 };
 window.addEventListener("afterprint", () => $("sheet-pages")?.remove());
 window.addEventListener("hashchange", load);
+document.addEventListener("visibilitychange", () => {
+  if (
+    !document.hidden &&
+    stage === "ready" &&
+    !location.hash &&
+    seed !== daySeed(today())
+  )
+    load();
+});
 load();
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});

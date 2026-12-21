@@ -413,3 +413,23 @@ main h1,
   font-size: 14px;
   white-space: pre-line;
 }
+
+#memory-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+#memory-week a {
+  text-align: center;
+  border: 2px solid;
+  border-radius: 12px;
+  padding: 8px 0;
+  font-size: 15px;
+  text-decoration: none;
+}
+#memory-week a:first-child { background: #b9a6ff; }
+#memory-week a:hover { background: #ffda58; }
+#memory-week strong, #memory-result { display: block; }
+#memory-result { white-space: pre-wrap; overflow-wrap: anywhere; }
+#memory-days[hidden], #memory-copy[hidden] { display: none; }

@@ -41,8 +41,8 @@ export function picturesPage({ origin, base, lang, L }) {
     title:
       name + L(" – 5 Second Game & Printable Worksheet", " · 5 秒看图记位置小游戏与打印题包"),
     description: L(
-      "Remember nine pictures in five seconds. Play solo or pass one phone between two players. Find 2, 3, then 4 objects or print a free worksheet with answers.",
-      "5 秒记住九宫格，三轮找回 2、3、4 个图案。单人挑战或双人共用一部手机，满分 9 分。也可免费下载带答案的打印题包。",
+      "Remember nine pictures in five seconds. Track your daily streak, challenge a friend on one phone or print a free visual memory worksheet with answers.",
+      "5 秒记住九宫格，三轮找回 2、3、4 个图案。每日挑战可查七天成绩、分享同题战报，也能双人共用一部手机或免费下载带答案的打印题包。",
     ),
     category: "GameApplication",
     slug: "visual-memory-test/",
@@ -63,6 +63,10 @@ export function picturesPage({ origin, base, lang, L }) {
 <label for="number">${L("Card #", "编号 #")}</label><input id="number" inputmode="numeric" autocomplete="off" size="10" maxlength="12">
 <button id="join">${L("Answer", "答题")} →</button><output id="error"></output></details>
 </div></section>
+<section class="info" id="memory-days"><h2>${L("Daily picture memory game","每日看图记忆挑战")}</h2>
+<b id="memory-streak"></b><div role="group" id="memory-week" aria-label="${L("Last seven puzzles","最近七天的题目")}"></div>
+<button class="btn" id="memory-copy" hidden>${L("Copy today’s spoiler-free score","复制今日战报（不含答案）")}</button><output id="memory-result"></output>
+<p>${L("A new grid set at midnight UTC. Your first full solo finish on today’s set counts, even at 0/9. Scores stay in this browser. Choose a date to practice; replays, past puzzles, card answers and two-player games don’t change your streak.", "每天北京时间早上 8 点换题。单人首次完成今日题的三轮即打卡，0 分也算，成绩只保存在本浏览器。点日期可练习旧题；重玩、补做、看卡答题和双人局不改变连续天数。")}</p></section>
 <details id="score-kit" class="info" hidden><summary>${L("Share your score card and QR","分享成绩卡与二维码")}</summary><div id="card-body"></div></details>
 <noscript>${L("Cover the example above. Which picture was in the middle? Enable JavaScript to play three rounds.", "遮住上面的示例图，中间是什么？开启 JavaScript 可以玩完整三轮。")}</noscript>
 <section class="info" id="video"><video id="memory-video" controls muted playsinline preload="none" width="720" height="1280" poster="${videoPath}.jpg" src="${videoPath}.mp4" aria-label="${video.name}"></video>

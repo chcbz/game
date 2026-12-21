@@ -96,6 +96,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     for (const query of [
       "visual memory test",
       "picture memory game",
+      "每日看图记忆挑战",
+      "daily picture memory game",
       "memory game for two players",
       "双人看图记忆",
       "看图记忆",

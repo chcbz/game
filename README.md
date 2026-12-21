@@ -14,6 +14,8 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 Your pick opens the next question. Count from the top left, 1–9. · 从左上到右下按 1–9 编号，点选带入第一格答案，进入下一题。
 
+[Daily picture memory game](https://game.chcbz.net/visual-memory-test/) · [每日看图记忆挑战](https://game.chcbz.net/zh/visual-memory-test/) — Track your first score each day and copy a spoiler-free challenge link. 每日首局成绩保存在本浏览器，可回看七天题目，复制不剧透的战报和同题链接。
+
 [Add a puzzle to your README](https://game.chcbz.net/embed-games/#memory-gif) · [给博客嵌入一道记忆题](https://game.chcbz.net/zh/embed-games/#memory-gif)
 
 ### Daily games · 每日挑战
