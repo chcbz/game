@@ -2,5 +2,9 @@
   "name": "chcbz-game",
   "private": true,
   "type": "module",
-  "scripts": {"test": "node --test"}
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test",
+    "check:browser": "node check-browser.cjs"
+  }
 }

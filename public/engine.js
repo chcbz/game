@@ -1,0 +1,195 @@
+import { games } from "./catalog.js";
+export function random(seed) {
+  let x = seed >>> 0;
+  return () => {
+    x = (Math.imul(1664525, x) + 1013904223) >>> 0;
+    return x / 4294967296;
+  };
+}
+export function shuffle(list, rng) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+export function newMatch(mode, n, seed) {
+  const order = shuffle(
+    Array.from({ length: n }, (_, i) => i),
+    random(seed),
+  );
+  const bye = mode === "cup" ? 2 ** Math.ceil(Math.log2(n)) - n : 0;
+  return {
+    mode,
+    seed,
+    score: Array(n).fill(0),
+    queue:
+      mode === "cup"
+        ? order.slice(bye)
+        : Array.from({ length: n }, (_, i) => i),
+    waiting: order.slice(0, bye),
+    champ: null,
+    turn: 0,
+  };
+}
+export function award(m, side) {
+  const [a, b] = m.queue,
+    w = side ? b : a,
+    l = side ? a : b;
+  m.turn++;
+  if (side < 0) return;
+  m.score[w]++;
+  if (m.mode === "cup") {
+    m.queue.splice(0, 2);
+    m.waiting.push(w);
+    if (!m.queue.length) {
+      m.queue = m.waiting;
+      m.waiting = [];
+    }
+    if (m.queue.length === 1) m.champ = w;
+  } else if (m.mode === "relay") {
+    if (m.score[w] === Math.max(3, m.score.length - 1)) m.champ = w;
+    else m.queue = [w, ...m.queue.slice(2), l];
+  } else if (m.score[w] === 2) m.champ = w;
+}
+export function round(m, fixed) {
+  const ids = games.map((g) => g[0]);
+  const id = fixed || shuffle(ids, random(m.seed))[m.turn % ids.length];
+  const rng = random((m.seed ^ Math.imul(m.turn + 1, 2654435761)) >>> 0);
+  const cue = 1300 + Math.floor(rng() * 2700),
+    count = 3 + Math.floor(rng() * 5);
+  const time = 2 + Math.floor(rng() * 4),
+    target = 25 + Math.floor(rng() * 51);
+  const values = shuffle([1, 2, 3, 4, 5, 6, 7, 8], rng);
+  const duration =
+    {
+      flash: cue + 2200,
+      reverse: cue + 2200,
+      bank: cue + 650,
+      echo: count * 420 + 3400,
+      odd: 5600,
+      match: 5600,
+      guard: 6000,
+      clock: time * 1000 + 2400,
+      beat: 4800,
+      dash: 7000,
+    }[id] || 5000;
+  return {
+    id,
+    cue,
+    count,
+    time,
+    target,
+    values,
+    duration,
+    p: [0, 1].map(() => ({ points: 0, tap: null, shield: false, slot: -1 })),
+    tick: 0,
+  };
+}
+export const dot = (t) => 100 - Math.abs(((t / 10) % 200) - 100);
+export const lit = (r, i) => r.values[i] % 2 === 1;
+export function advance(r, t) {
+  if (r.id === "guard")
+    while (r.tick < 6 && t >= (r.tick + 1) * 1000) {
+      for (const p of r.p) if (p.shield === lit(r, r.tick)) p.points++;
+      r.tick++;
+    }
+}
+export function press(r, side, t) {
+  if (t < 0 || t >= r.duration || r.end != null) return;
+  advance(r, t);
+  const p = r.p[side],
+    slot = Math.floor(t / 700);
+  if (p.tap !== null) return;
+  switch (r.id) {
+    case "flash":
+    case "reverse":
+      p.points = t < r.cue ? -1 : 1;
+      r.end = t < r.cue ? 1 - side : side;
+      break;
+    case "guard":
+      p.shield = !p.shield;
+      break;
+    case "tug":
+    case "dash":
+      p.points++;
+      if (r.id === "dash" && p.points === 20) r.end = side;
+      break;
+    case "echo":
+      if (t >= r.count * 420) p.points++;
+      break;
+    case "odd":
+    case "match":
+      if (p.slot !== slot) {
+        p.slot = slot;
+        p.points += lit(r, slot) ? 1 : -1;
+      }
+      break;
+    case "beat": {
+      const i = Math.floor(t / 600);
+      if (p.slot !== i) {
+        p.slot = i;
+        p.points += Math.abs((t % 600) - 300) <= 135 ? 1 : -1;
+      }
+      break;
+    }
+    default:
+      p.tap = t;
+      if (r.id === "stop")
+        p.points = 1000 - Math.round(Math.abs(dot(t) - r.target) * 10);
+      if (r.id === "bank") p.points = t < r.cue ? Math.floor(t) : 0;
+      if (r.id === "clock") p.points = -Math.round(Math.abs(t - r.time * 1000));
+      if (r.p.every((p) => p.tap !== null)) r.done = true;
+  }
+}
+export function result(r) {
+  if (r.end != null) return r.end;
+  const [a, b] = r.p.map((p) =>
+    r.id === "echo"
+      ? -Math.abs(p.points - r.count)
+      : r.id === "clock" && p.tap === null
+        ? -Infinity
+        : p.points,
+  );
+  return a === b ? -1 : a > b ? 0 : 1;
+}
+export function bot(r, seed) {
+  const rng = random(seed),
+    noise = () => rng() - 0.5;
+  switch (r.id) {
+    case "flash":
+    case "reverse":
+      return [r.cue + 260 + rng() * 260];
+    case "tug":
+    case "dash":
+      return Array.from({ length: 35 }, (_, i) => 240 + i * 195 + noise() * 95);
+    case "bank":
+      return [1100 + rng() * 1650];
+    case "clock":
+      return [r.time * 1000 + noise() * 950];
+    case "stop":
+      return [r.target * 10 + noise() * 300];
+    case "beat":
+      return Array.from({ length: 8 }, (_, i) => i * 600 + 300 + noise() * 440);
+    case "echo":
+      return Array.from(
+        { length: r.count + Math.round(noise() * 2) },
+        (_, i) => r.count * 420 + 350 + i * 300,
+      );
+    case "guard": {
+      let shield = false,
+        actions = [];
+      for (let i = 0; i < 6; i++)
+        if (shield !== lit(r, i) && rng() < 0.78) {
+          shield = !shield;
+          actions.push(i * 1000 + 450);
+        }
+      return actions;
+    }
+    default:
+      return r.values.flatMap((_, i) =>
+        lit(r, i) === rng() < 0.83 ? [i * 700 + 360] : [],
+      );
+  }
+}

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.4" fill="#252034" opacity=".2"/></pattern>
+<g id="eye" fill="#fff" stroke="#201d2c" stroke-width="6"><ellipse rx="25" ry="37"/><ellipse cx="10" cy="6" rx="9" ry="18" fill="#201d2c"/></g>
+</defs>
+<ellipse cx="262" cy="295" rx="210" ry="20" opacity=".16"/>
+<circle cx="265" cy="171" r="158" fill="url(#dots)"/>
+<g stroke="#211e2c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#ff754b" transform="rotate(-9 130 170)">
+<path d="M89 225q-32 35-70 30l-7 29h95l31-46M163 222l-4 58h88q-2-31-45-32l-5-28"/>
+<rect x="47" y="78" width="177" height="163" rx="48"/>
+<path d="M57 191q-51-13-49 23t56 8M206 194q-17-39 18-41t24 41q-9 26-42 0"/>
+<use href="#eye" x="127" y="145"/><use href="#eye" x="180" y="145"/>
+<path d="M101 99l46 24m-22 81q25 11 47-9" fill="none"/>
+<path d="M67 116q1-15 20-18" stroke="#ffbe92"/>
+</g>
+<g fill="#9973ff" transform="rotate(9 388 173)">
+<path d="M340 211l-10 37q-43 0-44 32h85l9-62m41-1 14 58h75q0-27-39-32l-9-36"/>
+<path d="M301 224q-34-18-12-65l50-85q32-49 73-4l67 86q35 60-15 77-70 18-163-9Z"/>
+<path d="M307 184q13-41-20-41t-20 41q9 23 40 0M469 188q44-20 43 18t-47 15"/>
+<g transform="translate(740 0) scale(-1 1)"><use href="#eye" x="403" y="145"/><use href="#eye" x="350" y="145"/></g>
+<path d="M414 98l-44 28m10 71q-20-13-39-4" fill="none"/>
+<path d="M360 78q12-14 28-1" stroke="#d9c7ff"/>
+</g>
+<path d="M256 13l-24 55 23-5-5 49 44-68-27 7 17-38Z" fill="#fff" stroke-width="6"/>
+<path d="M48 37v34M31 54h34m395-27v32m-16-16h32" stroke-width="6"/>
+</g></svg>

@@ -1,0 +1,129 @@
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
+const assert = require("node:assert/strict");
+const base = process.env.BASE || "http://127.0.0.1:18817";
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    {
+      let ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      let p = await ctx.newPage();
+      p.setDefaultTimeout(5000);
+      let errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("console", (e) => {
+        if (e.type() === "error") errors.push(e.text());
+      });
+      await p.goto(base + "/zh/");
+      await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+      await p.locator(".fav").first().click();
+      await p.reload();
+      await p.click("#filter");
+      assert.equal(await p.locator("article:visible").count(), 1);
+      await p.goto(base + "/zh/play/tug/");
+      await p.click("[data-mode=duel]");
+      await p.click("#start");
+      await p.waitForFunction(() =>
+        document.querySelector(".pad em")?.textContent.includes("连点"),
+      );
+      let cdp = await ctx.newCDPSession(p);
+      for (let points of [
+        [
+          { x: 156, y: 622, id: 1 },
+          { x: 174, y: 185, id: 2 },
+        ],
+        [{ x: 156, y: 622, id: 1 }],
+      ]) {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: points,
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      await p.waitForTimeout(150);
+      assert.deepEqual(await p.locator(".pad b").allTextContents(), ["2", "1"]);
+      await p.waitForSelector("#next", { timeout: 7000 });
+      await p.click("#next");
+      await p.click("#start");
+      await p.waitForFunction(() =>
+        document.querySelector(".pad em")?.textContent.includes("连点"),
+      );
+      await p.keyboard.press("a");
+      await p.waitForSelector("#poster", { timeout: 7000 });
+      console.log(
+        "touch + keyboard duel passed",
+        await p.locator("dialog h2").innerText(),
+      );
+      const dl = p.waitForEvent("download");
+      await p.click("#poster");
+      assert.equal((await dl).suggestedFilename(), "party-arena.png");
+      await p.goto(base + "/#v1/cup/5/789");
+      await p.click("#join");
+      await p.click("#start");
+      await p.keyboard.press("Escape");
+      await p.click("#resume");
+      await p.click(".exit");
+      await p.click("[data-mode=daily]");
+      await p.click("#start");
+      assert.equal(await p.locator(".pad:disabled").count(), 1);
+      await p.keyboard.press("Escape");
+      await p.click(".exit");
+      await p.click("[data-mode=relay]");
+      await p.selectOption("#size", "8");
+      await p.click("#begin");
+      assert.match(await p.locator(".room").innerText(), /Wins needed: 7/);
+      await ctx.setOffline(true);
+      await p.goto(base + "/play/dash/");
+      await p.click("[data-mode=solo]");
+      await p.click("#start");
+      assert.equal(await p.locator(".pad").count(), 2);
+      await ctx.setOffline(false);
+      console.log("challenge, pause, relay, CPU, offline and poster passed");
+      await p.goto(base + "/classic/");
+      await p.click("[data-game=tiles]");
+      assert.equal(await p.locator(".tile").count(), 16);
+      assert.deepEqual(errors, []);
+    }
+    {
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 800 },
+      });
+      page.setDefaultTimeout(3000);
+      let errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      const links = [
+        ...require("fs")
+          .readFileSync("dist/sitemap.xml", "utf8")
+          .matchAll(/<loc>([^<]+)/g),
+      ].map((x) => new URL(x[1]).pathname);
+      assert.equal(links.length, 26);
+      await page.clock.install();
+      for (const path of links) {
+        await page.goto(base + path);
+        assert.equal(
+          await page.locator('link[rel="canonical"]').getAttribute("href"),
+          "https://game.chcbz.net" + path,
+        );
+        await page.click("[data-mode=solo]");
+        await page.click("#start");
+        await page.clock.fastForward(2200);
+        await page.keyboard.press("a");
+        await page.clock.fastForward(8000);
+        assert.equal(await page.locator("#next").count(), 1, path);
+      }
+      assert.deepEqual(errors, []);
+      console.log("26 pages: bot, keyboard, canonical and scores passed");
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

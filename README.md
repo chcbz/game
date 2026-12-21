@@ -1,35 +1,43 @@
-# 像素街机 · CHCBZ GAME
+# CHCBZ Games · Party Arena
 
-[game.chcbz.net](https://game.chcbz.net/) 是一个免下载的静态游戏站，包含贪吃蛇、2048 和熄灯谜题。支持键盘和触屏。最高分只保存在当前浏览器，不需要账户或后端。
+[English](https://game.chcbz.net/) · [中文](https://game.chcbz.net/zh/) · [经典街机](https://game.chcbz.net/classic/)
 
-## 本地开发
+静态聚会游戏，Node 22 构建，无业务服务器、数据库、账号、广告或第三方统计。浏览器直接运行 ES 模块。每人用一个键（A/L）或一个触屏区域。双人、单人、每日挑战先得两分，守擂累计赢 max(3, 人数 − 1) 场，锦标赛首轮轮空后单败淘汰。平局加赛。局中可暂停并重开当前局。三至八人模式使用玩家编号，轮流使用同一设备。
+
+- public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
+- 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
+- HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
+- build.js 生成 26 个独立页面、canonical、互链语言标签、站点地图及离线清单。生产只暴露构建输出。旧版源码位于 public/classic/，旧收藏分数不迁移。
+
+## 测试和预览
 
 ```sh
 npm test
-python3.11 -m http.server 8080 --bind 127.0.0.1 --directory public
+npm run build
+python3.11 -m http.server 18817 --bind 127.0.0.1 --directory dist
 ```
 
-打开 <http://127.0.0.1:8080/>。直接修改 `public/`，没有构建步骤或运行时依赖；游戏逻辑的单元测试位于 `test/`。
+另起终端运行 npm run check:browser。测试要求可用的 Playwright 和 Chromium，PLAYWRIGHT_PATH 可指向本机安装位置，BASE 可设为 https://game.chcbz.net（末尾不要斜线）。只在测试浏览器中模拟触屏和键盘。切勿将仓库根目录设为 Web 根目录。
 
-## 生产发布
+## 发布
 
-在生产服务器上只发布从 Git 提交提取的 `public/`，不要指向工作树或暴露 `.git`。Nginx 站点配置保存在 `deploy/`；它使用服务器已有的泛域名证书，证书不入库。普通内容更新不需要重载 Nginx。
+在干净的已测试提交上运行以下 Bash 片段，先确保 GitHub main 与 HEAD 一致。站点沿用 deploy/game.chcbz.net.conf，普通更新无需重载 nginx。
 
-从包含目标提交的仓库执行：
-
-```sh
-set -eu
-set -o pipefail  # Bash
+```bash
+set -euo pipefail
+git fetch origin main
+revision=$(git rev-parse HEAD)
+test "$revision" = "$(git rev-parse origin/main)"
+test -z "$(git status --porcelain)"
 npm test
-revision=$(git rev-parse origin/main)
 site_dir=/home/isp/apps/game-site
-mkdir -p "$site_dir/releases"
 release=$(mktemp -d "$site_dir/releases/${revision:0:12}.XXXXXX")
-git archive "$revision" public | tar -x -C "$release"
+node build.js "$release/public"
 chmod 755 "$release"
+readlink -f "$site_dir/current"
 ln -s "$release" "$release.next"
 mv -Tf "$release.next" "$site_dir/current"
-curl -fsS https://game.chcbz.net/ > /dev/null
+curl -fsS https://game.chcbz.net/zh/ | grep -q '聚会擂台'
 ```
 
-请先 `git fetch origin`，并在目标版本的工作树中运行测试。回滚时以同样的方式将 `current` 指回上一个发布目录。只有站点配置变动时才需要安装该配置、校验 Nginx 并重载。
+记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
