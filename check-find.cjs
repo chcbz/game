@@ -53,6 +53,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     );
     for (const query of [
       "wordpress shortcode",
+      "github readme badges",
+      "游戏徽章",
       "插件",
       "iframe generator",
       "小游戏嵌入工具",
@@ -80,7 +82,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       "single file html games",
       "电脑离线",
       "pocket",
-      "github",
+      "github download",
     ]) {
       await p.fill("#query", query);
       assert.equal(await p.locator("#find-list a").count(), 1);

@@ -1,3 +1,4 @@
+import { presetBadge } from "../public/badges.js";
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -99,6 +100,10 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
     for (const link of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g))
       assert.ok(
         paths.includes(link[1]) ||
+          (p.endsWith("/embed-games/") &&
+            link[1] ===
+              presetBadge("ten", p.startsWith("/zh/") ? "zh" : "en").href &&
+            paths.includes(link[1].split("#")[0])) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
             /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(

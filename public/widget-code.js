@@ -6,13 +6,16 @@ export const widgets = {
 export const durations = [1, 5, 10, 30, 60];
 export function widgetConfig(hash) {
   const match =
-    /^#(ten|reaction|cps)\/(en|zh)(?:\/(1|5|10|30|60))?\/(320|520)$/.exec(hash);
+    /^#(ten|reaction|cps)\/(en|zh)(?:\/(1|5|10|30|60))?\/(320|520)(?:\/badge\/(0|2))?$/.exec(
+      hash,
+    );
   if (!match || (match[1] === "cps") !== Boolean(match[3])) return null;
   return {
     kind: match[1],
     lang: match[2],
     seconds: Number(match[3] || 5),
     width: +match[4],
+    ...(match[5] !== undefined ? { level: +match[5] } : {}),
   };
 }
 export function frameCode(kind, lang, seconds = 5, width = 520) {

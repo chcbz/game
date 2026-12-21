@@ -1,16 +1,18 @@
+import {presetBadge} from "./public/badges.js";
 import {toolPage} from "./tool-page.js";
 import { widgets, shortcode, frameCode, durations } from "./public/widget-code.js";
 export function publisher({ origin, base, lang, L }) {
   const slug = "embed-games/";
   const locale = lang.slice(0, 2);
+  const example = presetBadge("ten",locale);
   const title = L(
     "Free Games to Embed on Your Website – HTML iframe Generator",
     "免费网页小游戏嵌入代码 · HTML iframe 生成器",
   );
   const name = L("Game embed builder", "小游戏嵌入工具");
   const description = L(
-    "Choose a playable stopwatch, reaction test or click counter. Preview the game, copy HTML or generate a WordPress shortcode with our free plugin.",
-    "为博客、教学网页或个人网站选择秒表挑战、反应速度或手速测试。在线试玩，切换语言和宽度，复制自适应 HTML 或使用免费 WordPress 插件生成短代码。",
+    "Embed a stopwatch, reaction test or click counter with HTML or a WordPress shortcode. Make a GitHub README badge that links to a playable challenge.",
+    "为博客、教学网页或个人网站选择秒表挑战、反应速度或手速测试。在线试玩，切换语言和宽度，复制 HTML、WordPress 短代码或 GitHub README 挑战徽章。",
   );
   const info = {
     ten: L(
@@ -39,9 +41,20 @@ export function publisher({ origin, base, lang, L }) {
 <label hidden id="time-option">${L("Duration", "时长")}<select id="duration">${durations.map((n) => `<option value="${n}" ${n === 5 ? "selected" : ""}>${n} s</option>`).join("")}</select></label>
 </div>
 <label for="snippet">HTML</label><textarea readonly id="snippet" rows="5">${frameCode("ten", locale).html.replaceAll("<", "&lt;")}</textarea>
-<div class="buttons"><button class="btn dark" id="copy">${L("Copy code", "复制代码")}</button><button class="btn" id="example">${L("Download example", "下载示例网页")}</button><button class="btn" id="wp-jump">WordPress ↓</button></div><output id="status"></output></div>
+<div class="buttons"><button class="btn dark" id="copy">${L("Copy code", "复制代码")}</button><button class="btn" id="example">${L("Download example", "下载示例网页")}</button><button class="btn" id="wp-jump">WordPress ↓</button><button class="btn" id="md-jump">GitHub ↓</button></div><output id="status"></output></div>
 <div class="demo"><h2>${L("Play the preview", "试玩预览")}</h2><div id="stage"></div><p>${L("Changing the game, duration or language resets the preview.", "切换游戏、时长或语言会重置试玩。")}</p><button id="copy-link">${L("Copy setup link", "复制配置链接")} ↗</button> <output id="link-status"></output></div></section>
 <noscript>${L("Enable JavaScript to change games or preview.", "请启用 JavaScript 切换游戏和试玩。")}</noscript>
+<section class="info" id="readme">
+<h2>${L("GitHub README game badge generator","GitHub README 游戏徽章生成器")}</h2>
+<p>${L("Choose a game and language above, then set a target here. The click test uses the space bar and your selected duration. Preview the challenge by clicking the badge.", "在上方选择游戏和语言，再选择挑战目标。手速挑战使用空格键和上方所选时长。点击徽章可试玩。")}</p>
+<label for="difficulty">${L("Target level","目标难度")}</label>
+<select id="difficulty"><option value="0">${L("Warm-up","热身")}</option><option value="1" selected>${L("Standard","标准")}</option><option value="2">${L("Expert","进阶")}</option></select>
+<p><a id="md-preview" href="${example.href}" target="_blank" rel="noopener"><img width="${locale==="zh"?148:186}" height="30" src="${example.src}" alt="${example.title}"> <span>${example.label}</span></a></p>
+<label for="md-code">Markdown</label>
+<textarea readonly id="md-code" rows="4">${example.markdown}</textarea>
+<div class="buttons"><button class="btn dark" id="md-copy">${L("Copy Markdown","复制 Markdown")}</button><output id="md-status"></output></div>
+<p>${L("Paste into README.md on a GitHub profile or a Markdown blog. The badge is a linked image, not a game running inside GitHub. No API key or GitHub Action needed. To use a personal result, finish a solo test and open the Markdown option under its score card.", "粘贴到 GitHub 个人主页的 README.md 或支持 Markdown 的博客。徽章是图片链接，点击后在本站开玩，不在 GitHub 内运行。无需密钥或 GitHub Actions。想用自己的成绩？完成单人测试后，在成绩卡下展开 Markdown 选项。")}</p>
+</section>
 <section class="info" id="wordpress"><h2>${L("WordPress game plugin & shortcode", "WordPress 小游戏插件与短代码")}</h2>
 <p><a href="https://github.com/chcbz/game/releases/download/wordpress-v1/hugh-games.zip">${L("Download the free plugin (ZIP)", "下载免费插件（ZIP）")} ↗</a> · ${L("Requires plugin installation rights and a theme that calls wp_footer().", "需要安装插件的权限，主题须调用 wp_footer()。")}</p>
 <p>${L("Go to Plugins → Add Plugin → Upload Plugin. Install the ZIP and activate it. Paste the code below into a Shortcode block, then preview the post outside the editor.", "在「插件 → 安装插件 → 上传插件」中安装 ZIP 并启用。把下方代码粘贴到文章的「短代码」区块，再到编辑器外预览文章。")}</p>

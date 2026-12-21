@@ -1,3 +1,4 @@
+import { badge, copyCode } from "./badges.js";
 import { drawCode } from "./qr-code.js";
 
 // The same target as the text invitation; no local records or trial history.
@@ -56,4 +57,33 @@ export function offerCard(anchor, link, L, result) {
     a.href = canvas.toDataURL();
     a.click();
   };
+  if (result.file === "battle" || location.protocol === "file:") return;
+  const details = document.createElement("details");
+  details.id = "score-markdown";
+  const summary = document.createElement("summary");
+  summary.textContent = "GitHub README · Markdown";
+  const note = document.createElement("p");
+  note.textContent = L(
+    "Publishing this code shows this score and challenge link. Nothing is posted automatically.",
+    "发布这段代码会展示本轮成绩和挑战链接。不会自动发布。",
+  );
+  const field = document.createElement("textarea");
+  field.id = "score-code";
+  field.readOnly = true;
+  field.rows = 4;
+  field.setAttribute("aria-label", "Markdown");
+  field.value = badge(
+    result.file,
+    document.documentElement.lang.slice(0, 2),
+    new URL(link).hash,
+    result.score + " · " + result.detail,
+  ).markdown;
+  const button = document.createElement("button");
+  button.id = "score-copy";
+  button.className = "btn";
+  button.textContent = L("Copy Markdown", "复制 Markdown");
+  const status = document.createElement("output");
+  button.onclick = () => copyCode(field, status, L);
+  details.append(summary, note, field, button, status);
+  code.parentElement.append(details);
 }

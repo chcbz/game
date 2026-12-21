@@ -8,6 +8,12 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 [Play today’s match](https://game.chcbz.net/daily-challenge/#today) · [中文今日开局](https://game.chcbz.net/zh/daily-challenge/#today) · [Copy the live card for your README or blog](https://game.chcbz.net/daily-challenge/#daily-card) · [获取中文卡片](https://game.chcbz.net/zh/daily-challenge/#daily-card)
 
+[![Reaction time](https://game.chcbz.net/badges/en-reaction.svg) 300 ms · Median of 5](https://game.chcbz.net/reaction-time-test/#rt5/300) · [![Click speed](https://game.chcbz.net/badges/en-cps.svg) Space × 30 / 5 s](https://game.chcbz.net/cps-test/#cps/5/space/30) · [![10 秒挑战](https://game.chcbz.net/badges/zh-ten.svg) 9.900 s · 看表](https://game.chcbz.net/zh/10-second-challenge/#ten/visible/9900)
+
+[Make a GitHub README badge](https://game.chcbz.net/embed-games/#readme) · [生成游戏挑战徽章](https://game.chcbz.net/zh/embed-games/#readme)
+
+Click a badge to play. These are editable targets, not verified records. 单人测试结束后也可复制本轮成绩的 Markdown，不会自动发布。
+
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
 | [Random game picker wheel](https://game.chcbz.net/random-game-picker/) | [随机游戏转盘](https://game.chcbz.net/zh/random-game-picker/) | Choose 2–12 games, spin without repeats and share the same draw by QR. |

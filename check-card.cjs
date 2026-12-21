@@ -10,6 +10,34 @@ module.exports = async (page, url, name) => {
   const data = await fs.readFile(await download.path());
   assert.equal(data.readUInt32BE(16), 1080);
   assert.equal(data.readUInt32BE(20), 1350);
+  if (name === "battle" || page.url().startsWith("file:")) {
+    assert.equal(await page.locator("#score-markdown").count(), 0);
+  } else {
+    await page.click("#score-markdown summary");
+    const md = await page.inputValue("#score-code");
+    const lang = await page.evaluate(() =>
+      document.documentElement.lang.slice(0, 2),
+    );
+    assert.ok(
+      md.includes(
+        "https://game.chcbz.net/badges/" + lang + "-" + name + ".svg",
+      ),
+    );
+    const dest = new URL(url);
+    assert.ok(
+      md.endsWith("](https://game.chcbz.net" + dest.pathname + dest.hash + ")"),
+      md,
+    );
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    );
+    await page.click("#score-copy");
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#score-markdown output").textContent.length > 0,
+    );
+    await page.click("#score-markdown summary");
+  }
   if (process.env.VERIFY_QR) {
     const { PNG } = require("pngjs");
     const jsQR = require("jsqr");

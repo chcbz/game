@@ -1,15 +1,39 @@
+import { presetBadge, copyCode } from "./badges.js";
 import { shortcode, frameCode, widgetConfig, widgets } from "./widget-code.js";
 const $ = (id) => document.getElementById(id);
 const lang = document.documentElement.lang.slice(0, 2);
 const L = (en, cn) => (lang === "zh" ? cn : en);
 const buttons = document.querySelectorAll("[data-widget]");
 let kind;
+function showBadge() {
+  const data = presetBadge(
+    kind,
+    $("locale").value,
+    kind === "cps" ? Number($("duration").value) : 5,
+    Number($("difficulty").value),
+  );
+  const preview = $("md-preview");
+  const image = preview.querySelector("img");
+  preview.href = data.href;
+  image.src = data.src;
+  image.width = $("locale").value === "zh" ? 148 : 186;
+  image.alt = data.title;
+  preview.querySelector("span").textContent = data.label;
+  $("md-code").value = data.markdown;
+  $("md-status").textContent = "";
+}
+$("md-jump").onclick = () => $("difficulty").focus();
+$("md-copy").onclick = () => copyCode($("md-code"), $("md-status"), L);
+$("difficulty").onchange = () => render(true);
 function render(update) {
+  showBadge();
   const locale = $("locale").value,
     width = Number($("width").value);
   const seconds = kind === "cps" ? Number($("duration").value) : 5;
   const hash =
-    "#" + [kind, locale, ...(kind === "cps" ? [seconds] : []), width].join("/");
+    "#" +
+    [kind, locale, ...(kind === "cps" ? [seconds] : []), width].join("/") +
+    ($("difficulty").value === "1" ? "" : "/badge/" + $("difficulty").value);
   const code = frameCode(kind, locale, seconds, width);
   if (update) history.replaceState(null, "", hash);
   $("language").hash = hash;
@@ -49,6 +73,7 @@ function restore() {
   $("locale").value = c.lang;
   $("duration").value = c.seconds;
   $("width").value = c.width;
+  $("difficulty").value = c.level ?? 1;
   render(false);
 }
 for (const b of buttons)
@@ -63,21 +88,8 @@ window.addEventListener("online", () => render(false));
 window.addEventListener("offline", () => render(false));
 restore();
 $("wp-jump").onclick = () => $("wp-code").focus();
-$("copy").onclick = () => copyCode($("snippet"), $("status"));
-$("wp-copy").onclick = () => copyCode($("wp-code"), $("wp-status"));
-async function copyCode(field, status) {
-  try {
-    await navigator.clipboard.writeText(field.value);
-    status.textContent = L("Copied", "已复制");
-  } catch {
-    field.focus();
-    field.select();
-    status.textContent = L(
-      "Selected. Copy the code manually.",
-      "已选中，请手动复制。",
-    );
-  }
-}
+$("copy").onclick = () => copyCode($("snippet"), $("status"), L);
+$("wp-copy").onclick = () => copyCode($("wp-code"), $("wp-status"), L);
 $("example").onclick = () => {
   const locale = $("locale").value;
   const code = frameCode(

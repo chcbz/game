@@ -1347,3 +1347,17 @@ dialog.playing {
   margin: 0 0 14px;
   text-decoration: underline;
 }
+#score-markdown {
+  margin: 16px auto;
+  width: min(100%, 440px);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#score-markdown summary { cursor: pointer; }
+#score-code {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px auto;
+  padding: 8px;
+}

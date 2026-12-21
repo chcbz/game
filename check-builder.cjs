@@ -62,6 +62,38 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           );
           assert.ok(html.includes("max-width:320px"));
           const setup = p.url();
+          await p.click("#md-jump");
+          await p.selectOption("#difficulty", "2");
+          assert.equal(p.url(), setup + "/badge/2");
+          await p.click("#md-copy");
+          const md = await p.inputValue("#md-code");
+          assert.equal(await p.evaluate(() => window.clip), md);
+          const href = await p.getAttribute("#md-preview", "href");
+          assert.ok(md.endsWith("](https://game.chcbz.net" + href + ")"));
+          assert.ok(
+            href.endsWith(
+              {
+                ten: "#ten/visible/9990",
+                reaction: "#rt5/220",
+                cps: "#cps/10/space/80",
+              }[game],
+            ),
+          );
+          await p.locator("#md-preview img").evaluate((i) => i.decode());
+          assert.ok(
+            await p.evaluate(() => document.body.scrollWidth <= innerWidth),
+          );
+          if (
+            process.env.PREVIEW &&
+            game === "reaction" &&
+            lang === (zh ? "zh" : "en")
+          )
+            await p
+              .locator("#readme")
+              .screenshot({
+                path: process.env.PREVIEW + "badge-" + lang + ".png",
+              });
+          await p.selectOption("#difficulty", "1");
           await p.click("#wp-jump");
           await p.click("#wp-copy");
           assert.equal(p.url(), setup);
@@ -73,12 +105,14 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           assert.equal(await p.evaluate(() => window.clip), p.url());
         }
       }
+      await p.selectOption("#difficulty", "0");
       const config = p.url();
       await p.reload();
       assert.equal(await p.inputValue("#duration"), "10");
       await p.click("#language");
       await p.waitForSelector("#duration:visible");
-      assert.ok(p.url().endsWith("#cps/zh/10/320"));
+      assert.ok(p.url().endsWith("#cps/zh/10/320/badge/0"));
+      assert.equal(await p.inputValue("#difficulty"), "0");
       assert.equal(await p.inputValue("#locale"), "zh");
       const [d] = await Promise.all([
         p.waitForEvent("download"),
@@ -126,6 +160,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           () => !navigator.onLine && !document.querySelector("iframe"),
         );
       }
+      assert.ok((await p.inputValue("#md-code")).includes("#cps/10/space/40"));
       assert.ok((await p.inputValue("#snippet")).includes("#zh/10"));
       await p.context().setOffline(false);
       await p.click('[data-widget="reaction"]');
