@@ -1,4 +1,12 @@
-import { tempos, chart, invite, makeRun, strike, summary } from "./duet-rules.js";
+import {
+  tempos,
+  chart as standard,
+  validChart,
+  invite,
+  makeRun,
+  strike,
+  summary,
+} from "./duet-rules.js";
 import { controls } from "./keys.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,6 +26,7 @@ const labels = {
   split: L("Out of sync", "没合上"),
 };
 const query = invite(location.hash);
+let chart = query?.notes ?? standard;
 let bpm = query?.bpm ?? 100,
   goal = query?.goal ?? null,
   sound = false;
@@ -31,10 +40,83 @@ let run,
   lit = [0, 0];
 const welcome = $("guide").textContent;
 const origin = location.origin + location.pathname;
-const hash = () => "#duet/" + bpm + (goal === null ? "" : "/" + goal);
+function patternId(notes) {
+  return notes.join("") === standard.join("")
+    ? ""
+    : "/" + notes.join("").toLowerCase();
+}
+const hash = (score = goal, notes = chart) =>
+  "#duet/" + bpm + patternId(notes) + (score === null ? "" : "/" + score);
+let draft = [...chart];
+const cells = [...$("pattern").children];
+function renderDraft() {
+  cells.forEach((cell, i) => {
+    const n = draft[i];
+    cell.dataset.note = n;
+    cell.lastElementChild.textContent = names[n];
+    cell.setAttribute(
+      "aria-label",
+      L("Beat ", "第 ") + (i + 1) + L(": ", " 拍：") + names[n],
+    );
+  });
+  const valid = validChart(draft);
+  $("apply-pattern").disabled = $("send-pattern").disabled = !valid;
+  $("pattern-link").textContent = "";
+  $("pattern-state").textContent = valid
+    ? (patternId(draft) === patternId(chart)
+        ? L("In play", "当前谱面")
+        : L("Draft", "尚未应用")) +
+      " · " +
+      bpm +
+      " BPM · " +
+      names.B +
+      " × " +
+      draft.filter((n) => n === "B").length
+    : L(
+        "Use at least two of each: left, right and both.",
+        "左、右、合各需至少两拍。",
+      );
+}
+cells.forEach(
+  (cell, i) =>
+    (cell.onclick = () => {
+      draft[i] = { L: "R", R: "B", B: "L" }[draft[i]];
+      renderDraft();
+    }),
+);
+$("edit-pattern").onclick = () => {
+  $("compose").scrollIntoView();
+  cells[0].focus({ preventScroll: true });
+};
+function applyPattern(notes) {
+  chart = [...notes];
+  draft = [...chart];
+  selectTempo(bpm);
+  $("duet").scrollIntoView();
+  $("start-duet").focus({ preventScroll: true });
+}
+$("standard").onclick = () => applyPattern(standard);
+$("apply-pattern").onclick = () => applyPattern(draft);
+$("send-pattern").onclick = async () => {
+  const url = origin + hash(null, draft);
+  const text =
+    L("Play my rhythm duet", "试试我的双人节奏谱") + " · " + bpm + " BPM";
+  try {
+    if (navigator.share) await navigator.share({ text, url });
+    else {
+      await navigator.clipboard.writeText(text + "\n" + url);
+      $("pattern-link").textContent = L(
+        "Pattern link copied",
+        "谱面链接已复制",
+      );
+    }
+  } catch (e) {
+    if (e.name !== "AbortError") $("pattern-link").textContent = url;
+  }
+};
 const ticks = [...$("timeline").children];
 function personalBest(hits) {
-  const key = "hugh-duet-v1:" + bpm;
+  const key = "hugh-duet-v1:" + bpm + patternId(chart);
   try {
     const raw = localStorage.getItem(key);
     const previous = /^(?:[0-9]|1[0-6])$/.test(raw) ? Number(raw) : -1;
@@ -48,6 +130,11 @@ function personalBest(hits) {
   return "";
 }
 function reset() {
+  renderDraft();
+  $("edit-pattern").textContent =
+    (patternId(chart)
+      ? L("Custom pattern · Edit", "自编谱 · 编辑")
+      : L("Make a beat pattern", "自编节奏谱")) + " ↓";
   $("lanes").hidden = false;
   $("start-duet").textContent = L("Start duet", "开始合拍") + " ▶";
   for (const b of document.querySelectorAll("[data-bpm]"))
@@ -117,6 +204,7 @@ function soundtrack() {
 }
 function mode(on) {
   active = on;
+  $("pattern-bar").hidden = $("compose").hidden = on;
   $("duet").classList.toggle("running", on);
   $("settings").hidden = $("start-duet").hidden = $("target").hidden = on;
   $("stop-duet").hidden = !on;
@@ -200,7 +288,7 @@ function tick() {
 $("start-duet").onclick = () => {
   reset();
   mode(true);
-  run = makeRun(bpm);
+  run = makeRun(bpm, chart);
   scored = 0;
   notes = [];
   lit = [0, 0];
@@ -259,7 +347,9 @@ function finish({ hits, best, duos, marks }) {
   const stats =
     L("Double notes ", "合拍 ") +
     duos +
-    "/6 · " +
+    "/" +
+    run.notes.filter((n) => n === "B").length +
+    " · " +
     L("Best streak ", "最长连击 ") +
     best;
   $("guide").textContent = stats;
@@ -274,7 +364,8 @@ function finish({ hits, best, duos, marks }) {
     button.hidden = false;
     button.textContent =
       (direction > 0 ? L("Try ", "挑战 ") : L("Practice at ", "练习 ")) +
-      next + " BPM ▶";
+      next +
+      " BPM ▶";
     button.onclick = () => {
       selectTempo(next);
       $("start-duet").click();
@@ -313,8 +404,10 @@ function finish({ hits, best, duos, marks }) {
         `<tr><td>${i + 1}</td><td>${names[chart[i]]}</td>${run.taps[i].map((t) => `<td>${t === null ? "—" : Math.round(t)}</td>`).join("")}<td>${labels[mark]}</td></tr>`,
     )
     .join("");
-  const url = origin + "#duet/" + bpm + "/" + hits;
-  const title = L("Rhythm duet", "双人合拍");
+  const url = origin + hash(hits);
+  const title = patternId(chart)
+    ? L("Custom duet", "自编双人合拍")
+    : L("Rhythm duet", "双人合拍");
   $("share-duet").onclick = async () => {
     const text = title + " · " + bpm + " BPM · " + hits + "/16";
     try {

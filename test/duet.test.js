@@ -67,3 +67,32 @@ test("only supported tempos and whole team targets are accepted", () => {
   assert.deepEqual(invite("#duet/100"), { bpm: 100, goal: null });
   assert.throws(() => makeRun(0));
 });
+
+test("custom duet links preserve tempo, score and exactly 16 valid notes", () => {
+  const id = "llrbrrlbllrbrrlb";
+  const notes = [...id.toUpperCase()];
+  for (const bpm of tempos) {
+    const link = "#duet/" + bpm + "/" + id;
+    assert.deepEqual(invite(link), { bpm, notes, goal: null });
+    assert.deepEqual(invite(link + "/0"), { bpm, notes, goal: 0 });
+    const run = makeRun(bpm, notes);
+    notes.forEach((n, i) => {
+      if (n !== "R") strike(run, 0, i * run.step);
+      if (n !== "L") strike(run, 1, i * run.step);
+    });
+    assert.equal(summary(run).hits, 16);
+    assert.equal(summary(run).duos, 4);
+  }
+  for (const invalid of [
+    id + "l",
+    id.slice(1),
+    id.toUpperCase(),
+    "l".repeat(16),
+    "lr".repeat(8),
+    id + "/17",
+    id + "/01",
+    id + "/16/1",
+  ])
+    assert.equal(invite("#duet/100/" + invalid), null);
+  assert.throws(() => makeRun(80, ["B"]), RangeError);
+});

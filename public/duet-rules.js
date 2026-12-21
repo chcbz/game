@@ -18,13 +18,34 @@ export const chart = [
   "B",
   "B",
 ];
-export function invite(hash) {
-  const m = /^#duet\/(80|100|120)(?:\/([0-9]|1[0-6]))?$/.exec(hash);
-  return m ? { bpm: +m[1], goal: m[2] === undefined ? null : +m[2] } : null;
+export function validChart(notes) {
+  return (
+    Array.isArray(notes) &&
+    notes.length === 16 &&
+    notes.every((n) => ["L", "R", "B"].includes(n)) &&
+    ["L", "R", "B"].every((n) => notes.filter((x) => x === n).length >= 2)
+  );
 }
-export function makeRun(bpm) {
+export function invite(hash) {
+  const m = /^#duet\/(80|100|120)(?:\/([lrb]{16}))?(?:\/([0-9]|1[0-6]))?$/.exec(
+    hash,
+  );
+  if (!m) return null;
+  const result = { bpm: +m[1], goal: m[3] === undefined ? null : +m[3] };
+  if (m[2]) {
+    result.notes = [...m[2].toUpperCase()];
+    if (!validChart(result.notes)) return null;
+  }
+  return result;
+}
+export function makeRun(bpm, notes = chart) {
   if (!tempos.includes(bpm)) throw RangeError("Unknown tempo");
-  return { step: 60000 / bpm, taps: chart.map(() => [null, null]) };
+  if (!validChart(notes)) throw RangeError("Invalid rhythm");
+  return {
+    step: 60000 / bpm,
+    notes: [...notes],
+    taps: notes.map(() => [null, null]),
+  };
 }
 // Times relative to the first scoring beat. Assign each press to exactly
 // one beat, and ignore repeats on that side until the next beat.
@@ -38,7 +59,7 @@ export function strike(run, side, ms) {
 }
 export function judge(run, index) {
   const [left, right] = run.taps[index];
-  const kind = chart[index];
+  const kind = run.notes[index];
   if ((kind === "L" && right !== null) || (kind === "R" && left !== null))
     return "extra";
   const offsets = kind === "B" ? [left, right] : [kind === "L" ? left : right];
@@ -49,7 +70,7 @@ export function judge(run, index) {
   return "hit";
 }
 export function summary(run, count = chart.length) {
-  const marks = chart.slice(0, count).map((_, i) => judge(run, i));
+  const marks = run.notes.slice(0, count).map((_, i) => judge(run, i));
   let hits = 0,
     duos = 0,
     combo = 0,
@@ -57,7 +78,7 @@ export function summary(run, count = chart.length) {
   marks.forEach((m, i) => {
     if (m === "hit") {
       hits++;
-      if (chart[i] === "B") duos++;
+      if (run.notes[i] === "B") duos++;
       best = Math.max(best, ++combo);
     } else combo = 0;
   });
