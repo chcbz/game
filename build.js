@@ -348,7 +348,7 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Solo test", "单人测速")} ↗</button><button class="btn" id="battle" disabled>${L("2P click battle", "双人手速赛")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(cps ? [] : group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
- ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a>` : ""}
+ ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a> · <a href="#progress">${L("My progress","我的趋势")} ↓</a>` : ""}
  ${keyboard || item?.[0]==="tug" ? `<p><a href="${base}cps-test/#battle/5">${L("Race for 5 seconds · 2 player clicker battle", "双人同屏手速赛 · 比一比 5 秒能按几次")} ↗</a></p>` : ""}
  ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
@@ -512,7 +512,13 @@ for (const zh of [false, true]) {
  <button id="ten-triple" class="btn dark" disabled>${L("Play three rounds", "开始三连挑战")} ↗</button><p id="triple-best" hidden></p></section>`
      : ""
  }
- ${reaction ? `<section class="info" id="compare">
+ ${reaction ? `<section class="info" id="progress">
+ <h2>${L("Reaction time tracker", "反应速度趋势记录")}</h2>
+ <p>${L("Run five trials to add a point. Each bar shows one test’s median in milliseconds, newest first. Shorter is faster. Compare runs with the same device and input: switching from a mouse to a phone can change the result.", "每完成 5 次有效测试就新增一条记录。条形长度表示该轮中位数（毫秒），越短越快，最新一轮排在最上方。建议用相同设备和按键方式比较，换成手机可能会改变结果。")}</p>
+ <div id="trend-visual"></div><div id="trend-audio"></div>
+ <small>${L("Last 10 solo tests per mode, stored in this browser when available. No classroom comparisons or individual taps. Clearing a chart keeps your personal best and last result.", "浏览器允许时仅在本机保留每种模式最近 10 轮单人测试的日期和中位数。不记录课堂对比或单次按键。清空图表仍保留个人最佳和上次成绩。")}</small>
+ </section>
+ <section class="info" id="compare">
  <h2>${L("Visual vs auditory reaction time test", "视觉与听觉反应速度对比测试")}</h2>
  <p>${L("Which cue do you react to faster? Choose the order. Tap on GO for five trials and on a beep for five more, using the same hand, device and input. Only the ten valid trials in this run count.", "看到 GO 和听到短音，哪种反应更快？选择顺序，同一只手、同一设备、同一种按法各测 5 次。只比较本轮的 10 次有效成绩。")}</p>
  <div class="actions"><button id="visual-first" class="btn dark" disabled>${L("Sight → Sound", "先看 → 再听")}</button><button id="sound-first" class="btn" disabled>${L("Sound → Sight", "先听 → 再看")}</button></div>

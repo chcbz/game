@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summary, readTarget, soundTarget } from "../public/reaction.js";
+import {
+  recentTests,
+  summary,
+  readTarget,
+  soundTarget,
+} from "../public/reaction.js";
 test("target accepts only a five-trial median within the timer bounds", () => {
   assert.equal(readTarget("#rt5/0"), 0);
   assert.equal(readTarget("#rt5/257"), 257);
@@ -61,4 +66,22 @@ test("classroom compares matched differences, not unrelated group medians", asyn
     visual: 2,
     ties: 1,
   });
+});
+
+test("history keeps only the latest ten valid numeric medians and safe dates", () => {
+  const rows = Array.from({ length: 12 }, (_, ms) => ({
+    day: "2026-01-01",
+    ms,
+  }));
+  assert.deepEqual(recentTests(null), []);
+  assert.deepEqual(
+    recentTests([
+      ...rows,
+      null,
+      { day: "<img>", ms: 123 },
+      { ...rows[1], ms: "=1+1" },
+      { ...rows[1], ms: 60001 },
+    ]),
+    rows.slice(2),
+  );
 });

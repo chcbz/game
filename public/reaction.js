@@ -7,6 +7,20 @@ export function summary(times) {
   };
 }
 
+export function recentTests(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter(
+      (r) =>
+        typeof r?.day === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(r.day) &&
+        Number.isInteger(r.ms) &&
+        r.ms >= 0 &&
+        r.ms <= 60000,
+    )
+    .slice(-10);
+}
+
 export function readTarget(hash) {
   const match = /^#rt5\/(0|[1-9]\d{0,4})$/.exec(hash);
   return match && Number(match[1]) <= 60000 ? Number(match[1]) : null;
@@ -114,7 +128,7 @@ export function installTest({
       plain +
       (goal !== null ||
       selected ||
-      ["#embed", "#compare"].includes(location.hash)
+      ["#embed", "#compare", "#progress"].includes(location.hash)
         ? location.hash
         : "");
     if (goal === null) return;
@@ -136,7 +150,86 @@ export function installTest({
       reset,
     );
   }
+  function change(ms, last) {
+    const delta = ms - last;
+    return delta === 0
+      ? L("Same as last test", "与上次相同")
+      : (delta < 0
+          ? L("Faster than last test by ", "比上次快 ")
+          : L("Slower than last test by ", "比上次慢 ")) +
+          Math.abs(delta) +
+          " ms";
+  }
+  function charts() {
+    // Keep the scale shared: a shorter time must never look longer in the other mode.
+    const max = Math.max(
+      1,
+      ...recentTests(data.visualTrend).map((r) => r.ms),
+      ...recentTests(data.audioTrend).map((r) => r.ms),
+    );
+    chart(false, max);
+    chart(true, max);
+  }
+  function chart(audio, max) {
+    const id = audio ? "audio" : "visual";
+    const key = id + "Trend";
+    const root = $("#trend-" + id);
+    if (!root) return;
+    const rows = recentTests(data[key]).reverse();
+    const title = audio ? L("Sound", "听觉") : L("Visual", "视觉");
+    const startTest = audio ? listen : start;
+    root.innerHTML = `<h3 tabindex="-1">${title} · ${rows.length}/10</h3>`;
+    if (!rows.length) {
+      root.insertAdjacentHTML(
+        "beforeend",
+        btn(
+          id + "-practice",
+          L("Start " + title.toLowerCase() + " test", "开始" + title + "测试"),
+          "",
+        ),
+      );
+      $("#" + id + "-practice").onclick = () => startTest.click();
+      return;
+    }
+    const values = rows.map((r) => r.ms);
+    const best = Math.min(...values);
+    root.insertAdjacentHTML(
+      "beforeend",
+      `
+      ${rows.length > 1 ? `<b>${change(values[0], values[1])}</b>` : ""}
+      ${rows.map((r) => `<div class="trend-row"><time>${r.day}</time><progress aria-hidden="true" value="${r.ms}" max="${max}"></progress><b>${r.ms} ms</b></div>`).join("")}
+      ${btn(id + "-beat", L("Beat ", "挑战 ") + best + " ms")}
+      ${btn(id + "-csv", L("Export CSV", "导出 CSV"), "")}
+      ${btn(id + "-clear", L("Clear chart", "清空图表"), "")}`,
+    );
+    $("#" + id + "-beat").onclick = () => {
+      window.history.replaceState(
+        null,
+        "",
+        (audio ? "#sound/" : "#rt5/") + best,
+      );
+      refreshTarget();
+      startTest.click();
+    };
+    $("#" + id + "-csv").onclick = () =>
+      downloadCSV(
+        [
+          ["local_date", "mode", "median_ms"],
+          ...rows.map((r) => [r.day, id, r.ms]),
+        ],
+        "reaction-" + id + ".csv",
+      );
+    $("#" + id + "-clear").onclick = () => {
+      if (!window.confirm(L("Clear this chart? ", "清空这张图表？ ") + title))
+        return;
+      delete data[key];
+      save();
+      charts();
+      root.querySelector("h3").focus();
+    };
+  }
   if (!standalone) {
+    charts();
     refreshTarget();
     window.addEventListener("hashchange", refreshTarget);
   }
@@ -425,6 +518,18 @@ export function installTest({
     metric("complete");
     if (paired) return nextBlock();
     const { median, mean, best } = summary(times);
+    const key = sound ? "audioTrend" : "visualTrend";
+    const recent = recentTests(data[key]);
+    const date = new Date();
+    const day = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+    if (!standalone) {
+      data[key] = [...recent.slice(-9), { day, ms: median }];
+      charts();
+    }
     const record = sound ? "soundMedian" : "reactionMedian";
     data[record] = Math.min(data[record] ?? Infinity, median);
     const previous = sound ? data.lastVisual : data.lastSound;
@@ -445,12 +550,19 @@ export function installTest({
       <p>${L("Best median here", "本机最佳中位数")} ${Number(data[record])} ms</p>
       ${Number.isFinite(previous) ? `<p id="other-mode">${sound ? L("Last visual", "上次视觉") : L("Last sound", "上次听觉")} · ${previous} ms</p>` : ""}
       <p><small>${history()}</small></p>
+      ${recent.length ? `<small id="vs-last">${change(median, recent.at(-1).ms)}</small>` : ""}
       ${btn("repeat-test", L("Test again", "再测一次"))}
       ${btn("switch-test", sound ? L("Try visual", "测视觉") : L("Try sound", "测听觉"), "")}
       ${btn("send-score", L("Share result", "分享成绩"), "")}
       <p>${btn("send-target", L("Challenge friends", "挑战好友"), "")}</p>
       <small>${L("Challenge links include your median only.", "挑战链接仅附带本次中位数。")}</small>
-      <p><output id="result-link"></output></p>`);
+      <p><output id="result-link"></output></p>
+      ${standalone ? "" : btn("see-trend", L("View my progress", "查看我的趋势"), "")}`);
+    if (!standalone)
+      $("#see-trend").onclick = () => {
+        panel.close();
+        $(sound ? "#trend-audio h3" : "#trend-visual h3")?.focus();
+      };
     $("#switch-test").onclick = () => (sound ? start.onclick() : preview());
     const link = publicPage + (sound ? "#sound/" : "#rt5/") + median;
     const anchor = $("#result-link");

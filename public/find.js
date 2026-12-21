@@ -18,7 +18,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     link.href = url;
     link.textContent = title;
     if (link.pathname.endsWith("/reaction-time-test/"))
-      terms += " auditory reaction time test audio reaction time test sound reaction time test beep visual vs auditory reaction time experiment worksheet classroom activity offline reaction time test 课堂反应 小组汇总 视听对比 实验记录单 听觉反应速度测试 声音反应测试 视觉反应";
+      terms += " reaction time tracker progress history 反应速度趋势记录 成绩曲线 auditory reaction time test audio reaction time test sound reaction time test beep visual vs auditory reaction time experiment worksheet classroom activity offline reaction time test 课堂反应 小组汇总 视听对比 实验记录单 听觉反应速度测试 声音反应测试 视觉反应";
     if (link.pathname.endsWith("/same-keyboard-games/"))
       terms +=
         " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";

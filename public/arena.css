@@ -1255,3 +1255,27 @@ dialog.playing {
   padding: 10px 2px;
   white-space: nowrap;
 }
+#progress h3 {
+  margin: 20px 0 6px;
+}
+#progress .btn {
+  margin: 8px 4px 4px 0;
+}
+.trend-row {
+  display: grid;
+  grid-template-columns: auto 1fr 5em;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0;
+  text-align: right;
+}
+.trend-row progress {
+  width: 100%;
+  min-width: 0;
+  accent-color: #6744c5;
+}
+#trend-audio progress {
+  accent-color: #ce4b20;
+}

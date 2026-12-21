@@ -100,7 +100,12 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         await p.click(".exit");
         await p.reload();
         await p.evaluate(() => (window.AudioContext = undefined));
-        await p.click("#listen");
+        await p.click("#audio-beat");
+        assert.equal(p.url(), link);
+        assert.equal(await p.locator("#trend-visual .trend-row").count(), 0);
+        assert.ok(
+          await p.evaluate(() => document.body.scrollWidth <= innerWidth),
+        );
         await p.click("#sample");
         assert.ok(await p.isDisabled("#heard"));
         assert.ok(await p.innerText("#sound-status"));

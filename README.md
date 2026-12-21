@@ -176,6 +176,10 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 
 闪电抢拍和反向指令从开始显示 GO 或 STOP 的动画帧起算，2.2 秒内记录双方各自第一次输入，按四舍五入到毫秒的成绩判胜，相同则平局。抢跑直接判负；超时用「—」表示。盲计时也从显示 GO 的帧起算，电脑按下的时刻不会显示。这里的毫秒数包含显示和输入延迟，不代表硬件级检测。用 node check-timing.cjs 检查延迟帧、按键排队、模拟触摸以及正常浏览器计时下的两局对战和战绩卡。
 
+## [反应速度趋势记录](https://game.chcbz.net/zh/reaction-time-test/#progress) · [Reaction time tracker](https://game.chcbz.net/reaction-time-test/#progress)
+
+每种模式保存最近 10 轮单人测试的本地日期与中位数，最新在前，两张图共用毫秒刻度。可分别下载 CSV、清空图表或挑战近期最快中位数。图表不含课堂对比，清空后仍保留上次成绩和个人最佳。分享链接不附历史。使用 `node check-reaction.cjs` 和 `node check-sound.cjs` 检查。
+
 ## 视听反应对比
 
 课堂单文件版：在 `reaction-lab-v1` 对应的源码上运行 `npm ci && npm run lab`，输出 `portal-out/hugh-reaction-lab.html`，内嵌两份 PDF。设置 PLAYWRIGHT_PATH 后运行 `LAB_FILE=portal-out/hugh-reaction-lab.html node check-lab.cjs` 离线验证。小组汇总只在内存中记录主动加入的轮次顺序和两项中位数，可撤销、清空或下载 CSV。统计的是每轮差值的中位数，不是两个组中位数相减。切换语言、刷新或关闭页面前请先下载。

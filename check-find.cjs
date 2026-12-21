@@ -138,6 +138,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.keyboard.press("/");
     await p.waitForSelector("#find-list a");
     for (const query of [
+      "reaction time tracker",
+      "反应速度趋势",
       "auditory reaction time",
       "听觉反应",
       "视听对比",
