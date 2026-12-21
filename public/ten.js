@@ -7,7 +7,17 @@ export function seconds(ms) {
   return (ms / 1000).toFixed(3);
 }
 
-export function installTen({ $, box, btn, L, count, share, data, save }) {
+export function readTriple(hash) {
+  const match = /^#blind3(?:\/(0|[1-9]\d{0,4}))?$/.exec(hash);
+  if (!match || Number(match[1]) > 60000) return null;
+  return { goal: match[1] === undefined ? null : Number(match[1]) };
+}
+export function totalError(times) {
+  return times.reduce((sum, ms) => sum + errorMs(ms), 0);
+}
+
+export function installTen(ui) {
+  const { $, box, btn, L, count, share, data, save } = ui;
   const lang = $("#language"),
     base = lang.href,
     goal = $("#ten-goal");
@@ -29,7 +39,10 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
     target = readTarget(location.hash.replace(/^#widget\/ten\//, "#ten/"));
     lang.href =
       base +
-      (target || location.hash === "#embed" || location.hash === "#pause"
+      (target ||
+      readTriple(location.hash) ||
+      location.hash === "#embed" ||
+      location.hash === "#pause"
         ? location.hash
         : "");
     goal.hidden = !target;
@@ -139,6 +152,7 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
   }
   $("#ten").onclick = play;
   $("#ten").disabled = false;
+  if ($("#ten-triple")) installTriple(ui, reset);
 
   function play() {
     const kind = mode,
@@ -301,4 +315,141 @@ export function bindStopwatch(
     if (e.detail === 0) press(e);
   };
   pad.oncontextmenu = (e) => e.preventDefault();
+}
+
+// Three independent stops. Only the best completed total persists on this device.
+function installTriple({ $, box, btn, L, count, share, data, save }, reset) {
+  const trigger = $("#ten-triple");
+  const panel = $("#panel");
+  const best = $("#triple-best");
+  const title = L("10 seconds blind ×3", "10 秒盲计时三连");
+  const metric = (event) => count(event, "solo", "clock");
+  function refresh() {
+    best.hidden = !Number.isFinite(data.tenTriple);
+    if (!best.hidden)
+      best.textContent =
+        L("Best total error here: ", "本机最小总误差：") +
+        data.tenTriple +
+        " ms";
+  }
+  refresh();
+  function begin(goal = null) {
+    const times = [];
+    let started = false;
+    const targetLine =
+      goal == null
+        ? ""
+        : `<p>${L("Target total error: ", "目标总误差：")}${goal} ms</p>`;
+    metric("setup");
+    function attempt() {
+      box(`<strong>${title} · ${times.length + 1} / 3</strong>
+       ${targetLine}
+       <button id="ten-pad"><b aria-hidden="true">0.000</b><span>${L("Start", "开始")}</span></button>
+       <p>${L("Tap twice or press Space twice, 10 seconds apart. The three errors add up.", "点两次或按两次空格，间隔 10 秒。三次误差相加，越小越好。")}</p>`);
+      const pad = $("#ten-pad");
+      bindStopwatch(
+        pad,
+        panel,
+        "blind",
+        L,
+        () => {
+          if (!started) metric("start");
+          started = true;
+        },
+        () => {
+          box(
+            `<h2>${L("Round interrupted", "本轮已中断")}</h2><p>${L("Stay here and stop within 30 seconds. Your earlier rounds still count.", "请留在页面内，30 秒内停表。已完成的轮次保留。")}</p>${btn("triple-resume", L("Retry round", "重试本轮"))}`,
+          );
+          $("#triple-resume").onclick = attempt;
+        },
+        finish,
+      );
+      pad.focus({ preventScroll: true });
+    }
+    function finish(ms) {
+      times.push(ms);
+      const total = totalError(times);
+      const cells = times
+        .map(
+          (t) =>
+            `<div class="${t === 10000 ? "hit" : t < 10000 ? "early" : "late"}"><b>${seconds(t)}</b><small>${t > 10000 ? "+" : ""}${t - 10000} ms</small></div>`,
+        )
+        .join("");
+      const table = `<div id="triple-times">${cells}</div>`;
+      if (times.length < 3) {
+        box(
+          `<strong>${title} · ${times.length} / 3</strong>${table}<p>${L("Error so far: ", "累计误差：")}${total} ms</p>${targetLine}${btn("triple-next", L("Next round", "下一轮"))}`,
+        );
+        $("#triple-next").onclick = attempt;
+        return;
+      }
+      metric("complete");
+      data.tenTriple = Math.min(
+        total,
+        Number.isFinite(data.tenTriple) ? data.tenTriple : Infinity,
+      );
+      save();
+      refresh();
+      const comparison =
+        goal === null
+          ? ""
+          : goal === total
+            ? L("Draw", "平局")
+            : (goal > total
+                ? L("Closer by ", "领先 ")
+                : L("Behind by ", "落后 ")) +
+              Math.abs(goal - total) +
+              " ms";
+      box(`<small>${title} · ${L("Total error", "总误差")}</small><h2 id="triple-total">${total} ms</h2>
+       ${comparison ? `<strong id="triple-compare">${comparison}</strong>` : ""}
+       ${table}<p>${best.textContent}</p>
+       ${btn("triple-swap", L("Pass to a friend", "换人挑战"))}
+       ${btn("triple-again", L("Try again", "再来一次"), "")}
+       ${btn("triple-share", L("Share target", "分享目标"), "")}
+       <p><output id="triple-link"></output></p>`);
+      $("#triple-swap").onclick = () => {
+        metric("rematch");
+        begin(total);
+      };
+      $("#triple-again").onclick = () => {
+        metric("rematch");
+        begin(goal);
+      };
+      const link = location.origin + location.pathname + "#blind3/" + total;
+      const out = $("#triple-link");
+      $("#triple-share").onclick = () =>
+        share(
+          link,
+          title +
+            L(" · Total error: ", " · 总误差：") +
+            total +
+            " ms · Hugh Games",
+          out,
+          true,
+        );
+      import("./score-card.js")
+        .then(({ offerCard }) =>
+          offerCard(out, link, L, {
+            score: total + " ms",
+            title,
+            detail: L("Total error · 3 rounds", "三轮总误差"),
+            prompt: L("Can you get closer?", "你能更准吗？"),
+            file: "blind3",
+          }),
+        )
+        .catch(() => {});
+    }
+    attempt();
+  }
+  function launch() {
+    const invite = readTriple(location.hash);
+    if (invite && !panel.open) begin(invite.goal);
+  }
+  panel.addEventListener("close", () => {
+    if (!panel.open && readTriple(location.hash)) reset();
+  });
+  trigger.disabled = false;
+  trigger.onclick = () => begin();
+  window.addEventListener("hashchange", launch);
+  launch();
 }

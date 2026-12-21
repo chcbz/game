@@ -22,7 +22,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
         " pocket single file html games github download offline game pack 单文件 离线游戏 下载 电脑离线";
     if (link.pathname.endsWith("/10-second-challenge/"))
       terms +=
-        " pause video challenge stopwatch timer blind 10 seconds 暂停挑战 视频暂停 盲计时 秒表";
+        " pause video challenge stopwatch timer blind timer three rounds 10 seconds 暂停挑战 视频暂停 盲计时三连 秒表";
     if (link.pathname.endsWith("/cps-test/"))
       terms +=
         " click speed test right click spacebar counter space bar 1 5 10 30 60 seconds 鼠标右键测速 空格键计数器 10秒 30秒 60秒";

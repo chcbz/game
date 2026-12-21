@@ -1,0 +1,122 @@
+.spotlight {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 22px;
+  background: var(--ink);
+  color: #fffaf1;
+  margin-top: 24px;
+  border-radius: 18px;
+}
+.spotlight > span {
+  font: 900 29px monospace;
+  letter-spacing: -0.06em;
+  color: var(--sun);
+  border: 2px solid;
+  border-radius: 10px;
+  padding: 4px 9px;
+}
+.spotlight h2 {
+  font-size: 23px;
+}
+.spotlight p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.spot-play {
+  display: flex;
+  margin-left: auto;
+  gap: 12px;
+}
+.spot-play a {
+  text-align: center;
+  padding: 11px 15px;
+  background: var(--sun);
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.spot-play a:last-child {
+  background: white;
+}
+.spot-play a:is(:hover, :focus-visible) {
+  background: #a1e0c3;
+}
+@media (max-width: 920px) {
+  .spotlight p {
+    display: none;
+  }
+  .spotlight {
+    gap: 10px;
+    padding: 14px;
+  }
+  .spot-play a {
+    font-size: 15px;
+    padding: 11px;
+  }
+  .spotlight h2 {
+    font-size: 20px;
+  }
+  .spotlight > span {
+    font-size: 19px;
+  }
+}
+@media (max-width: 700px) {
+  .spotlight {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin-top: 17px;
+    gap: 10px 12px;
+  }
+  .spotlight > span {
+    font-size: 17px;
+    padding: 2px 6px;
+  }
+  .spot-play {
+    grid-column: 1/-1;
+    margin: 0;
+    gap: 8px;
+  }
+  .spot-play a {
+    flex: 1;
+    font-size: 14px;
+    padding: 11px 3px;
+  }
+  .spotlight h2 {
+    font-size: 18px;
+    letter-spacing: -0.03em;
+  }
+  .hero .duo {
+    height: min(34vw, 170px);
+  }
+}
+@media (max-width: 360px) {
+  .spotlight {
+    padding: 12px;
+    gap: 9px;
+  }
+  .spotlight h2 {
+    font-size: 16px;
+  }
+  .spot-play a {
+    font-size: 13px;
+  }
+  .hero .hint {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) and (max-height: 620px) {
+  .hero .duo {
+    height: min(26vw, 98px);
+  }
+  .hero .copy {
+    padding-top: 15px;
+  }
+  .hero h1 {
+    margin: 8px 0;
+  }
+  .hero .actions {
+    margin: 12px 0 10px;
+  }
+}

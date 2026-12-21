@@ -66,6 +66,7 @@ for (const zh of [false, true]) {
     const cps = group?.slug === "cps-test";
     const ten = group?.slug === "10-second-challenge";
     const test = reaction || cps || ten;
+    const home = !group && !item;
     const replayHelp = ["flash", "reverse"].includes(item?.[0])
       ? `<h2>${L("How to save a reaction replay", "如何保存双人反应回放？")}</h2><p>${L(
           "Choose Play 2P on this page. If both players respond in the final round, choose Make 6s replay and keep the page visible. Save the vertical clip to compare the two times in slow motion. The QR code starts the same challenge, not a live room. If video export is unavailable, save the score card instead.",
@@ -111,8 +112,8 @@ for (const zh of [false, true]) {
               : item
                 ? heading + " – " + L(...tips[item[0]])
                 : L(
-                    "Party Arena – Two player games on one device",
-                    "聚会擂台 · 双人同屏小游戏",
+                    "Free 2 Player Games – One Phone or Keyboard",
+                    "双人同屏小游戏 · 一部手机或一个键盘就能玩",
                   );
     const desc = group
       ? L(...group.intro)
@@ -228,23 +229,35 @@ for (const zh of [false, true]) {
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
- <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}
+ <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}${home ? '<link rel="stylesheet" href="/home.css">' : ""}
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
  <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${heading}</h1>
- <p>${item || group ? desc : L("One phone. Two rivals. Who’s staying on top?", "手机往桌上一放，面对面开战。谁能守住擂台？")}</p>
+ <p>${item || group ? desc : L("12 free games. Share one phone or keyboard.", "12 款免费游戏，双人共用一屏。")}</p>
  ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button><a href="#desktop"><strong>${L("Desktop HTML download", "电脑单文件下载")} ↓</strong></a></div>` : ""}
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${daily ? '<output id="daily-link"></output>' : ""}
- ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a>` : ""}
+ ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a> <a id="triple-jump" href="#blind3">${L("Blind timer ×3 ↗", "盲计时三连 ↗")}</a>` : ""}
  <div class="hint">${party ? L("3–8 players · Play in pairs using A and L or touch", "3–8 人轮流对战 · 按 A、L 或触屏") : daily ? L("Tap orange or press A · Daily reset at 00:00 UTC", "点橙色或按 A · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
+ ${
+   home
+     ? `<section class="spotlight" aria-labelledby="spot-title">
+ <span aria-hidden="true">10.000</span>
+ <div><h2 id="spot-title">${L("10 second challenge", "10 秒挑战")}</h2>
+ <p>${L("Stop at ten without looking, or pause the video on the exact frame.", "不看表默数十秒，或按暂停抓住正好 10 秒的那一帧。")}</p></div>
+ <div class="spot-play">
+ <a id="blind-entry" href="${base}10-second-challenge/#blind3">${L("Blind timer ×3", "盲计时三连")} ↗</a>
+ <a id="pause-entry" href="${base}10-second-challenge/#pause">${L("Pause video", "视频暂停挑战")} ↗</a>
+ </div></section>`
+     : ""
+ }
  ${
    party
      ? `<section class="info"><h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
@@ -334,6 +347,13 @@ for (const zh of [false, true]) {
  <small>${L("At 30 frames per second, 9.967 and 10.033 are one frame away. Playback lag can affect the result. This does not count toward your stopwatch best.", "原片每秒 30 帧，9.967 和 10.033 都只差一帧。播放延迟会影响结果，不计入秒表最佳纪录。")}</small><br>
  <a href="${new URL(pause.contentUrl).pathname}" download="hugh-games-pause-${lang}.mp4">${L("Download the 15s vertical video", "下载 15 秒竖屏视频")} ↓ MP4</a></div>
  </section>`
+     : ""
+ }
+ ${
+   ten
+     ? `<section class="info" id="blind3"><h2>${L("Blind timer: three tries at 10 seconds", "盲计时三连：连续三次挑战 10 秒")}</h2>
+ <p>${L("Start and stop without seeing the clock. Add the three absolute errors: 9.900, 10.050 and 10.020 seconds total 170 ms, not 30 ms. A smaller total wins. Send the target to a friend or swap players on the same device.", "不用看表，连续三次凭感觉停在 10 秒。三次误差相加，提前和超时不抵消。比如 9.900、10.050、10.020 秒，合计误差为 170 毫秒。总误差小的赢，可以分享给好友或轮流挑战。")}</p>
+ <button id="ten-triple" class="btn dark" disabled>${L("Play three rounds", "开始三连挑战")} ↗</button><p id="triple-best" hidden></p></section>`
      : ""
  }
  ${reaction || ten ? embedKit(origin, zh, ten) : ""}

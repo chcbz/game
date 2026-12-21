@@ -98,6 +98,11 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
     for (const link of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g))
       assert.ok(
         paths.includes(link[1]) ||
+          (paths.includes(link[1].split("#")[0]) &&
+            /^\/(zh\/)?10-second-challenge\/#(blind3|pause)$/.test(link[1]) &&
+            read(link[1].split("#")[0] + "index.html").includes(
+              'id="' + link[1].split("#")[1] + '"',
+            )) ||
           link[1] === "/classic/" ||
           (meta.video && link[1] === new URL(meta.video.contentUrl).pathname),
         link[1],

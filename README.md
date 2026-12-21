@@ -10,6 +10,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
+| [Blind timer ×3](https://game.chcbz.net/10-second-challenge/#blind3) | [盲计时三连](https://game.chcbz.net/zh/10-second-challenge/#blind3) | Stop at ten seconds three times. Pass the device or share the total error. |
 | [Pause the video at 10 seconds](https://game.chcbz.net/10-second-challenge/#pause) | [10 秒视频暂停挑战](https://game.chcbz.net/zh/10-second-challenge/#pause) | Stop on the one frame that reads 10.000, then try the blind timer. |
 | [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Measure bursts and endurance from 1 to 60 seconds. |
 | [10 second spacebar counter](https://game.chcbz.net/cps-test/#cps/10/space/60) | [10 秒空格键挑战](https://game.chcbz.net/zh/cps-test/#cps/10/space/60) | Can you beat 60 presses? |
@@ -89,6 +90,8 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。
 
 [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) 提供看表与盲计时，比较两次按下的事件时间戳之差，用四舍五入后的毫秒数计算离 10 秒的绝对误差，分别保留最佳成绩。挑战链接 #ten/visible/9970 或 #ten/blind/10030 携带模式和用时。用 node check-ten.cjs 验证计时、分享、触屏、键盘与断网重玩。
+
+首页的 10 秒挑战提供视频入口和盲计时三连。三连链接 #blind3 打开准备界面，玩家第一次按下才计时。每轮取实际停表时间与 10 秒之差的绝对值，相加得到总误差，越小越好。中断时重试当前轮。仅保存本机已完成三连的最佳总误差，不混入单局纪录。换人挑战以上一位的总误差为目标；分享链接 #blind3/170 只带总误差，不带逐轮成绩，目标可编辑。node check-home.cjs 检查首页首屏、离线三连、接力和分享。
 
 三款单人测试在结算时生成 1080×1350 PNG 成绩卡，二维码内容与「挑战好友」链接一致，不上传成绩、图片或个人历史。跨设备无法使用指定输入时，CPS 玩家可以改为自由练习，不与原目标比较。check-cps.cjs 与 check-reaction.cjs 会下载并检查图片；如已在测试环境安装 pngjs、jsqr，可设置 VERIFY_QR=1 逐张解码核对链接。
 
