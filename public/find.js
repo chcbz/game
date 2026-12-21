@@ -23,7 +23,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
   add(
     base,
     zh ? "聚会擂台" : "Party Arena",
-    "home party arena 聚会擂台 首页 daily 每日挑战 winner stays knockout cup 淘汰赛 轮换擂台",
+    "home party arena 聚会擂台 首页 winner stays knockout cup 淘汰赛 轮换擂台",
     "♛",
   );
   for (const a of document.querySelectorAll(".routes a[data-alias]")) {

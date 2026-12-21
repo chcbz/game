@@ -1,6 +1,25 @@
 // A collection is a playable preset. Keep its ID and game order stable for shared links.
 export const collections = [
   {
+    slug: "daily-challenge",
+    ids: "flash tug stop bank beat echo odd reverse match clock dash guard",
+    modes: ["daily"],
+    name: ["Daily challenge / Solo vs CPU", "每日挑战 / 人机对战"],
+    title: ["Daily Mini Games", "每日挑战小游戏"],
+    intro: [
+      "Play today’s free mini-game challenge against the CPU. Win two rounds first. Everyone gets the same starting lineup, with six past days to replay.",
+      "每天一组小游戏，和电脑比拼，先赢两局获胜。所有人开局顺序相同，还能重玩前六天的挑战。",
+    ],
+    how: [
+      "Tap the orange side or press A. The CPU plays purple. The first three games above are the opening order, not a checklist: a 2–0 win ends the match early, and ties can take you beyond three rounds.",
+      "点击橙色区域或按 A 键，电脑负责紫色。上方预告显示前三局顺序，并非都要玩完：2 比 0 就能结束，遇到平局也可能超过三局。",
+    ],
+    tip: [
+      "A new challenge starts at midnight UTC. Finish today’s match before the reset with at least one valid input to keep your streak, even if you lose. A win counts once per day. Replays are for practice and cannot fill missed days. Records stay in this browser.",
+      "每天 UTC 零点（北京时间早上 8 点）更新。更新前完成当天比赛且有有效操作，输赢都算连续挑战；每日获胜天数最多加一。历史回放只供练习，不能补签。记录只保存在当前浏览器。",
+    ],
+  },
+  {
     slug: "10-second-challenge",
     ids: "clock beat",
     modes: ["duel"],

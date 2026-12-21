@@ -223,3 +223,39 @@ export function bot(r, seed) {
       );
   }
 }
+
+// Date-only ISO strings and the v1 numeric seed always refer to UTC.
+export function dailyStreak(days, today) {
+  const completed = new Set(days);
+  const cursor = new Date(today);
+  if (!completed.has(today)) cursor.setUTCDate(cursor.getUTCDate() - 1);
+  let length = 0;
+  while (completed.has(cursor.toISOString().slice(0, 10))) {
+    length++;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+  return length;
+}
+
+export function recordDaily(data, match, today) {
+  if (
+    match.mode !== "daily" ||
+    match.champ == null ||
+    !match.started ||
+    match.seed !== Number(today.replaceAll("-", ""))
+  )
+    return;
+  if (!data.days.includes(today)) data.days.push(today);
+  if (match.champ === 0 && data.lastDailyWin !== today) {
+    data.dailyWins++;
+    data.lastDailyWin = today;
+  }
+  // Keep the best score of the day, never replace a win with a later loss.
+  const results = (data.dailyScores ??= {});
+  const [you, cpu] = match.score;
+  const previous = results[today];
+  if (!previous || you - cpu > previous[0] - previous[1])
+    results[today] = [you, cpu];
+  for (const old of Object.keys(results).sort().slice(0, -7))
+    delete results[old];
+}

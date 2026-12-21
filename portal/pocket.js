@@ -62,7 +62,7 @@ const output = await build({
     {
       name: "site-only",
       setup(b) {
-        b.onResolve({ filter: /^\.\/(find|cps|ten)\.js$/ }, (args) => ({
+        b.onResolve({ filter: /^\.\/(find|cps|ten|daily)\.js$/ }, (args) => ({
           path: args.path,
           namespace: "site-only",
         }));

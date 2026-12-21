@@ -12,6 +12,8 @@ import {
   lit,
   dot,
   beatAt,
+  recordDaily,
+  dailyStreak,
 } from "./engine.js";
 const $ = (s) => document.querySelector(s),
   panel = $("#panel");
@@ -145,14 +147,28 @@ panel.onclose = () => {
   stop();
   panel.replaceChildren();
 };
+const dailyPage =
+  "https://game.chcbz.net" + (zh ? "/zh/" : "/") + "daily-challenge/";
+if ($("#invite-today"))
+  $("#invite-today").onclick = () =>
+    share(
+      dailyPage + "#v1/daily/2/" + dailySeed(),
+      L(
+        "Play the same daily challenge against the CPU · ",
+        "来挑战同一组人机对决 · ",
+      ) +
+        day() +
+        " UTC · Hugh Games",
+      $("#daily-link"),
+      true,
+    );
+let refreshWeek;
+if ($("#week"))
+  import("./daily.js").then(({ mountWeek }) => {
+    refreshWeek = mountWeek({ $, data, L, day, title, start });
+  });
 $("#stats").onclick = () => {
-  const d = new Date();
-  if (!data.days.includes(day())) d.setUTCDate(d.getUTCDate() - 1);
-  let streak = 0;
-  while (data.days.includes(d.toISOString().slice(0, 10))) {
-    streak++;
-    d.setUTCDate(d.getUTCDate() - 1);
-  }
+  const streak = dailyStreak(data.days, day());
   const records = ["flash", "reverse", "clock", "tug"]
     .filter((id) => Number.isFinite(data.best[id]))
     .map(
@@ -161,6 +177,7 @@ $("#stats").onclick = () => {
     .join("");
   box(
     `<h2>${L("My stats", "我的记录")}</h2><p>${L("Completed matches", "已完成比赛")} · ${data.played}</p><p>${L("Daily wins (days)", "每日挑战获胜天数")} · ${data.dailyWins}</p><p>${L("Daily streak", "连续挑战天数")} · ${streak}</p>
+    ${!portable ? `<a class="recent" href="${zh ? "/zh" : ""}/daily-challenge/">${L("Daily games · last 7 days", "每日挑战 · 近 7 天")} ↗</a>` : ""}
     ${Number.isFinite(data.reactionMedian) ? `<a class="recent" href="${zh ? "/zh" : ""}/reaction-time-test/">${L("Best median · 5 attempts", "5 次反应测试 · 最佳中位数")} · ${data.reactionMedian} ms ↗</a>` : ""}
     ${records ? `<h3>${L("Best on this device", "本机最佳")}</h3>${records}` : ""}
     <h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${gameHref(id)}">${title(id)} ↗</a>`).join("") || "—"}`,
@@ -189,17 +206,32 @@ function privacyLabel() {
 if (!portable) {
   privacyLabel();
   const finder = $("#finder");
-  let loading;
+  let loading, pendingSearch;
   const openFinder = async () => {
     if (panel.open || finder.open) return;
-    $("#query").value = "";
+    const query = $("#query");
+    query.value = "";
+    pendingSearch = null;
+    // Keep the first Enter if the search module is still in flight.
+    if (!loading)
+      query.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          pendingSearch = query.value;
+        }
+      };
     finder.showModal();
     loading ??= import("./find.js").then(({ initFinder }) =>
       initFinder({ games, gameHref, zh, data, finder }),
     );
     try {
       const show = await loading;
-      if (finder.open) show();
+      if (finder.open) {
+        show();
+        if (pendingSearch && pendingSearch === query.value)
+          $("#find-list a")?.click();
+        pendingSearch = null;
+      }
     } catch {
       loading = null;
       finder.close();
@@ -275,7 +307,7 @@ function ready() {
   r = round(m, fixed, deck);
   const g = games.find((g) => g[0] === r.id);
   const waiting = m.queue.slice(2).concat(m.waiting);
-  box(`<small>${modeName(m.mode)} / ${L("Round", "回合")} ${m.turn + 1}</small>
+  box(`<small>${modeName(m.mode)}${m.mode === "daily" ? " · #" + m.seed + (m.seed !== dailySeed() ? L(" · Practice", " · 练习") : "") : ""} / ${L("Round", "回合")} ${m.turn + 1}</small>
  <h2>${g[1]} ${title(r.id)}</h2><p>${g[zh ? 5 : 4]}</p>
  ${m.mode === "relay" ? "<strong>" + L("Wins needed: ", "夺冠所需胜场：") + Math.max(3, m.score.length - 1) + "</strong>" : ""}
  <div class="pair">${m.queue
@@ -543,13 +575,8 @@ function finish() {
   if (m.champ != null && m.started) {
     count("complete", m.mode, m.started);
     data.played++;
-    if (m.mode === "daily" && m.seed === dailySeed()) {
-      if (!data.days.includes(day())) data.days.push(day());
-      if (m.champ === 0 && data.lastDailyWin !== day()) {
-        data.dailyWins++;
-        data.lastDailyWin = day();
-      }
-    }
+    recordDaily(data, m, day());
+    if (m.mode === "daily") refreshWeek?.();
   }
   save();
   const over = m.champ != null;
@@ -568,25 +595,44 @@ function finish() {
   $("#next").onclick = () => {
     if (over) {
       count("rematch", m.mode, r.id);
-      setup(m.mode);
+      if (m.mode === "daily") start("daily", 2, m.seed);
+      else setup(m.mode);
     } else ready();
   };
   if (!over) return;
+  const isDaily = m.mode === "daily";
   const link =
-    publicPage + "#v1/" + m.mode + "/" + m.score.length + "/" + m.seed;
-  const name = fixed ? title(fixed) : $("h1").textContent;
+    (isDaily ? dailyPage : publicPage) +
+    "#v1/" +
+    m.mode +
+    "/" +
+    m.score.length +
+    "/" +
+    m.seed;
+  const name = isDaily
+    ? modeName("daily") + " #" + m.seed
+    : fixed
+      ? title(fixed)
+      : $("h1").textContent;
   $("#share").onclick = () =>
     share(
       link,
-      name + " · " + heading + L(" Can you beat that?", " 你能赢吗？"),
-      $("output:not(#copied)"),
+      isDaily
+        ? name +
+            " · " +
+            L("Me vs CPU ", "我和电脑 ") +
+            m.score.join(":") +
+            L(" · Your turn!", " · 轮到你了！")
+        : name + " · " + heading + L(" Can you beat that?", " 你能赢吗？"),
+      $(".room output"),
+      isDaily,
     );
   const code = document.createElement("canvas");
   code.width = code.height = 336;
   code.id = "challenge-code";
   const prompt = L("Scan to replay this match", "扫码挑战同一场");
   code.setAttribute("aria-label", prompt);
-  const output = $("output:not(#copied)");
+  const output = $(".room output");
   const poster = $("#poster");
   poster.disabled = true;
   import("./qr-code.js")

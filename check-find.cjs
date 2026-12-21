@@ -4,6 +4,23 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
 (async () => {
   const browser = await chromium.launch();
   try {
+    const slow = await browser.newPage({ serviceWorkers: "block" });
+    slow.setDefaultTimeout(6000);
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await slow.route("**/find.js", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await slow.goto(base + "/");
+    await slow.click("#find");
+    await slow.fill("#query", "daily");
+    await slow.press("#query", "Enter");
+    release();
+    await slow.waitForURL(base + "/daily-challenge/");
+    await slow.close();
     const ctx = await browser.newContext({
       viewport: { width: 320, height: 640 },
       isMobile: true,
@@ -29,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 24);
+    assert.equal(await p.locator("#find-list a").count(), 25);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -61,7 +78,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 24 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 25 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

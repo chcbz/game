@@ -997,3 +997,48 @@ dialog.playing {
   display: block;
   margin-top: 12px;
 }
+#daily-link {
+  overflow-wrap: anywhere;
+}
+#today-lineup {
+  min-height: 2.7em;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+#week {
+  display: grid;
+  gap: 8px;
+}
+#week button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5em 1fr auto;
+  gap: 8px;
+  padding: 12px;
+  text-align: left;
+  border: 2px solid;
+  border-radius: 12px;
+  background: #fffaf1;
+  font-size: 16px;
+}
+#week button:first-child {
+  background: #ffda58;
+}
+#week button:hover {
+  background: #a1e0c3;
+}
+#week time {
+  font-variant-numeric: tabular-nums;
+}
+#week b::after {
+  content: " ↗";
+}
+@media (max-width: 420px) {
+  #week button {
+    grid-template-columns: 3.6em 1fr auto;
+    font-size: 14px;
+    padding: 10px 7px;
+    gap: 4px;
+  }
+}
