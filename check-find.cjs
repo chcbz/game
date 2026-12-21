@@ -46,7 +46,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.locator(".fav").nth(1).click();
     await p.tap("#find");
     await p.waitForSelector("#find-list a");
-    assert.equal(await p.locator("#find-list a").count(), 29);
+    assert.equal(await p.locator("#find-list a").count(), 30);
     assert.equal(
       await p.locator("#find-list a").first().getAttribute("href"),
       "/zh/play/tug/",
@@ -81,6 +81,18 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/choice-reaction-time-test/",
       );
     }
+    for (const query of [
+      "visual memory test",
+      "picture memory game",
+      "看图记忆",
+      "九宫格",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p.locator("#find-list a").getAttribute("href"),
+        "/zh/visual-memory-test/",
+      );
+    }
     for (const query of ["随机游戏转盘", "random game picker wheel"]) {
       await p.fill("#query", query);
       assert.equal(
@@ -88,6 +100,13 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/random-game-picker/",
       );
     }
+    await p.fill("#query", "＃５１３");
+    assert.equal(
+      await p.locator("#find-list a").getAttribute("href"),
+      "/zh/visual-memory-test/#card/513",
+    );
+    await p.fill("#query", "#4294967296");
+    assert.ok(await p.locator("#no-match").isVisible());
     await p.fill("#query", "never-transmit-query");
     assert.ok(await p.locator("#no-match").isVisible());
     for (const query of [
@@ -198,7 +217,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForSelector("#reaction-pad");
     assert.deepEqual(errors, []);
     console.log(
-      "320px header, 29 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
+      "320px header, 30 routes, local favorites, Chinese/English search, keyboard, offline handoff passed",
     );
   } finally {
     await browser.close();

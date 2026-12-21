@@ -16,6 +16,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
+| [Visual memory test with pictures](https://game.chcbz.net/visual-memory-test/) | [五秒看图记忆挑战](https://game.chcbz.net/zh/visual-memory-test/) | Study nine objects and answer 2 → 3 → 4 prompts. [Six shareable cards · 中英挑战卡](docs/memory/) |
 | [Choice reaction time test](https://game.chcbz.net/choice-reaction-time-test/) | [选择反应时测试](https://game.chcbz.net/zh/choice-reaction-time-test/) | Try 2 or 4 keys. Beat [11/12 at 450 ms](https://game.chcbz.net/choice-reaction-time-test/#choice/4/11/450) or share your own score. |
 | [Hick’s law experiment](https://game.chcbz.net/choice-reaction-time-test/#experiment) | [希克定律课堂实验](https://game.chcbz.net/zh/choice-reaction-time-test/#experiment) | Run 48 trials in either order, pool correct times and export CSV. [Offline ZIP · 离线课堂包](https://github.com/chcbz/game/releases/download/choice-lab-v1/hugh-choice-lab.zip) · [A4 worksheet](https://game.chcbz.net/print/choice-lab-en.pdf) · [中文实验单](https://game.chcbz.net/print/choice-lab-zh.pdf) |
 | [Random game picker wheel](https://game.chcbz.net/random-game-picker/) | [随机游戏转盘](https://game.chcbz.net/zh/random-game-picker/) | Choose 2–12 games, spin without repeats and share the same draw by QR. |

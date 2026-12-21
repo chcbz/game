@@ -1,5 +1,6 @@
 import {badges} from "./public/badges.js";
 import {badgeArt} from "./badge-art.js";
+import {picturesPage} from "./pictures.js";
 import {choice} from "./choice.js";
 import {picker} from "./picker.js";
 import {warmup} from "./quiz-kit.js";
@@ -115,11 +116,12 @@ for (const zh of [false, true]) {
       })),
     }),
   );
-  for(const tool of [publisher,picker,choice]){
+  for(const tool of [publisher,picker,choice,picturesPage]){
   const builder=tool({origin,base,lang,L});
   mkdirSync(out+builder.path,{recursive:true});
   put(builder.path+"index.html",builder.html);
   urls.push(origin+builder.path);
+  if(tool===picturesPage)shots.set(origin+builder.path,origin+"/rounds/"+lang.slice(0,2)+"-memory.png");
   }
   for (const entry of [null, ...games, ...collections]) {
     const group = entry?.slug ? entry : null,
@@ -572,6 +574,7 @@ for (const zh of [false, true]) {
  <p>${L("Select Sound test at a comfortable volume. Listen to the sample, then start. The pad stays the same color. Tap or press Space as soon as you hear the short beep. An early tap repeats the trial. No microphone is needed.", "调低音量，选「听觉测试」。听清示例音再开始。测试区不会变色，听到短音就点按或按空格键。抢跑需重测该次。无需麦克风。")}</p>
  <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>
  <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}
+ ${home || group?.slug==="family-games" || ["echo","match"].includes(item?.[0]) ? `<section class="info"><a href="${base}visual-memory-test/">${L("Visual memory test · Remember nine pictures in five seconds","看图记忆挑战 · 给你 5 秒，能记住九张图的位置吗？")} ↗</a></section>` : ""}
  ${home || reaction || item?.[0]==="flash" ? `<section class="info"><a href="${base}choice-reaction-time-test/">${L("Choice reaction time test · Can you hit the right key 12 times?","选择反应时测试 · 二选一或四选一，你能连续答对 12 次吗？")} ↗</a></section>` : ""}
  ${reaction ? groupKit(L) : ""}
  ${test ? embedKit(origin, zh, cps?"cps":ten?"ten":"reaction") : ""}
@@ -638,4 +641,4 @@ put(
   `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
     worker,
 );
-console.log((urls.length-6) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + " + videos.length + " watch pages");
+console.log((urls.length-8) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + " + videos.length + " watch pages");

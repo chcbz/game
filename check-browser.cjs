@@ -169,11 +169,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .readFileSync("dist/sitemap.xml", "utf8")
           .matchAll(/<loc>([^<]+)/g),
       ].map((x) => new URL(x[1]).pathname);
-      assert.equal(links.length, 54);
+      assert.equal(links.length, 56);
       assert.equal(
         links.filter(
           (p) =>
-            !p.endsWith("/choice-reaction-time-test/") && !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
+            !p.endsWith("/visual-memory-test/") && !p.endsWith("/choice-reaction-time-test/") && !p.endsWith("/embed-games/") && !p.endsWith("/random-game-picker/"),
         ).length,
         48,
       );
@@ -184,6 +184,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           await page.locator('link[rel="canonical"]').getAttribute("href"),
           "https://game.chcbz.net" + path,
         );
+        if (path.endsWith("/visual-memory-test/")) {
+          await page.waitForSelector("#go:enabled");
+          assert.equal(await page.locator("#grid svg").count(),1);
+          continue;
+        }
         if (path.endsWith("/choice-reaction-time-test/")) {
           await page.waitForSelector("#begin:enabled");
           assert.equal(await page.locator("#tiles button").count(),2);

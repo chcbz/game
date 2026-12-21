@@ -11,6 +11,7 @@ export function toolPage({
   asset,
   preload,
   worksheet,
+  illustration,
   body,
 }) {
   const path = base + slug,
@@ -28,6 +29,17 @@ export function toolPage({
     isAccessibleForFree: true,
     operatingSystem: "Web",
     applicationCategory: category,
+    ...(illustration && {
+      associatedMedia: {
+        "@type": "ImageObject",
+        caption: illustration.caption,
+        contentUrl: origin + illustration.path,
+        encodingFormat: "image/png",
+        inLanguage: lang,
+        width: 1080,
+        height: 1350,
+      },
+    }),
     ...(worksheet && {
       associatedMedia: {
         "@type": "MediaObject",

@@ -71,6 +71,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
   add(base+"embed-games/",zh?"小游戏嵌入工具":"Game embed builder","free games to embed on my website html iframe generator wordpress shortcode plugin github readme game badges generator markdown profile 游戏徽章 短代码 插件 game widgets blog 网站小游戏嵌入工具 网页组件 博客代码","↗");
   add(base+"random-game-picker/",zh?"随机游戏转盘":"Random game picker wheel","random mini games picker wheel spinner what game should we play no repeats 随机游戏转盘 抽签 不重复 玩什么","◉");
   add(base+"choice-reaction-time-test/",zh?"选择反应时测试":"Choice reaction time test","two four 2 4 choice reaction time test online speed accuracy dfjk hick’s law hick's law hicks law experiment psychology worksheet csv 希克定律 席克定律 选择反应时实验 选择反应时测试 二选一 四选一 反应速度游戏","▣");
+  add(base+"visual-memory-test/",zh?"视觉记忆力测试":"Visual memory test","visual memory test online picture game challenge 5 second grid spatial position 视觉记忆力测试 九宫格 看图记忆挑战 图片 5 秒 位置记忆","▦");
   const more = {
     flash: "2 player two player reaction time test 双人反应速度测试",
     beat: "100 bpm rhythm music 节奏 音乐",
@@ -96,7 +97,18 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     "▦",
   );
   function render() {
-    const words = normalize(input.value).trim().split(/\s+/);
+    const query = normalize(input.value).trim();
+    const card = /^#(0|[1-9]\d{0,9})$/.exec(query);
+    if (card && +card[1] <= 4294967295) {
+      const link = document.createElement("a");
+      link.href = base + "visual-memory-test/#card/" + card[1];
+      link.textContent = (zh ? "看图记忆挑战卡 " : "Picture memory card ") + query;
+      link.dataset.icon = "▦";
+      list.replaceChildren(link);
+      empty.hidden = true;
+      return;
+    }
+    const words = query.split(/\s+/);
     const results = entries.filter((item) =>
       words.every((w) => item.terms.includes(w)),
     );

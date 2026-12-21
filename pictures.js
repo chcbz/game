@@ -1,0 +1,54 @@
+import { toolPage } from "./tool-page.js";
+import { boards, boardArt } from "./public/picture-rules.js";
+export function picturesPage({ origin, base, lang, L }) {
+  const name = L("Visual Memory Test", "视觉记忆力测试");
+  const illustration = {
+    path: "/rounds/" + lang.slice(0, 2) + "-memory.png",
+    caption: L(
+      "Picture memory challenge 513: nine illustrated objects in a 3×3 grid with a QR code to answer",
+      "看图记忆挑战卡 513：九宫格中的九个图案和扫码答题入口",
+    ),
+  };
+  return toolPage({
+    illustration,
+    origin,
+    base,
+    lang,
+    L,
+    name,
+    title:
+      name + L(" – 5 Second Picture Memory Game", " · 5 秒看图记位置小游戏"),
+    description: L(
+      "Memorize nine pictures in five seconds. Find 2, 3, then 4 hidden objects in a 3×3 grid. Play the daily puzzle or send a scan-to-play card.",
+      "用 5 秒记住九宫格里的图片，三轮依次找回 2、3、4 个图案。每天一套新题，也能发张图片给朋友扫码作答。",
+    ),
+    category: "GameApplication",
+    slug: "visual-memory-test/",
+    asset: "pictures",
+    preload: "picture-rules",
+    body: `<section id="memory" class="ready" aria-label="${name}">
+<div id="grid"><noscript>${boardArt(boards(17)[0].cells)}</noscript></div>
+<div id="controls"><b id="progress"></b><h2 id="task" role="status">${L("Remember the positions", "记住图案的位置")}</h2>
+<div id="prompt"></div>
+<div id="buttons"><button id="go" class="btn dark" disabled>${L("Start · 5s", "开始 · 5 秒")}</button>
+<button id="undo" class="btn" hidden>${L("Undo", "撤销")}</button>
+<button id="fresh" class="btn" disabled>${L("New puzzle", "换一组")}</button></div>
+<div id="sharing" hidden><button id="send">${L("Share puzzle", "分享题目")}</button>
+<button id="poster">${L("Save picture challenge", "保存看图挑战卡")} ↓</button><output id="note"></output></div>
+<details id="lookup" hidden><summary>${L("Have a card number?", "输入挑战卡编号")}</summary>
+<label for="number">${L("Card #", "编号 #")}</label><input id="number" inputmode="numeric" autocomplete="off" size="10" maxlength="12">
+<button id="join">${L("Answer", "答题")} →</button><output id="error"></output></details>
+</div></section>
+<noscript>${L("Cover the example above. Which picture was in the middle? Enable JavaScript to play three rounds.", "遮住上面的示例图，中间是什么？开启 JavaScript 可以玩完整三轮。")}</noscript>
+<section class="info"><h2>${L("How to play the picture memory game", "看图记忆游戏怎么玩？")}</h2>
+<p>${L("Study nine pictures for five seconds. When the board turns over, tap the original square of each picture in the order shown. You can also use 1–9, numbered left to right from the top. Undo a pick before checking. There’s no time limit for answering.", "每轮先看图 5 秒。翻面后，按提示顺序点出每个图案原来的位置。也可以按键盘 1–9，左上角是 1，右下角是 9。提交前可撤销，回答不限时。")}</p>
+<p>${L("Each correct position earns one point, up to nine across three different boards. For a memory trick, link the three pictures in each row into a tiny story. Compare your first attempts, not a memorized replay. This game is not a clinical assessment.", "每找对一个位置得 1 分，三轮的图案排列各不相同，共 9 分。试试把每行三个图案串成一句话。和朋友比第一次的成绩，重玩同一题可以练习。本游戏不是医学测评。")}</p>
+<h2>${L("Send a five-second picture challenge", "怎样发起五秒看图挑战？")}</h2>
+<p>${L("Save the card before playing or after the final round. Give a friend five seconds to study it. Scanning the QR skips straight to the first question without showing the board again. Can’t scan? Enter the card number above. You can also share the puzzle link. It starts with a timed look at the same pictures.", "开局前或三轮结束后保存挑战卡，让朋友看 5 秒。扫码直接进入第一轮答题，不再展示原图。不能扫码时可以在上方输入挑战卡编号。也可以分享题目链接，打开后从同一组图片的计时看图开始。")}</p>
+<details id="sample"><summary>${L("Try a scan-to-play example · #513", "试一张扫码挑战卡 · #513")}</summary>
+<img src="${illustration.path}" alt="${illustration.caption}" width="1080" height="1350" loading="lazy">
+<button id="sample-play" class="btn dark">${L("Hide card and answer", "收起卡片，开始答题")}</button></details>
+<p>${L("The daily set changes at midnight UTC. A saved card or shared link keeps its original puzzles. New puzzle gives you a fresh set anytime.", "每日题在北京时间早上 8 点更新，已保存的图片和链接保留原题。想随时练习可点「换一组」。")}</p>
+<a href="${base}play/echo/">${L("Try two-player flash counting", "试试双人闪光记忆")} ↗</a> · <a href="${base}choice-reaction-time-test/">${L("Test your speed with four choices", "挑战四选一反应速度")} ↗</a></section>`,
+  });
+}

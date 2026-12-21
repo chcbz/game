@@ -39,7 +39,7 @@ test("embed is standalone, unindexed, and linked from both language editions", (
 });
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
   const pages = JSON.parse(read("/offline.json"));
-  assert.equal(Object.keys(pages).length, 57);
+  assert.equal(Object.keys(pages).length, 59);
   for (const [path, html] of Object.entries(pages)) {
     assert.equal(html, read(path + "index.html"));
     if (path !== "/classic/")
@@ -69,7 +69,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
   const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
     (x) => new URL(x[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 54);
+  assert.equal(new Set(paths).size, 56);
   const titles = new Set(),
     covers = new Set();
   for (const p of paths) {
@@ -171,8 +171,8 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         ),
       );
   }
-  assert.equal(titles.size, 54);
-  assert.equal(covers.size, 54);
+  assert.equal(titles.size, 56);
+  assert.equal(covers.size, 56);
 });
 test("each preset is reproducible, playable and has a distinct game set", () => {
   const ids = games.map(([id]) => id);
@@ -193,6 +193,11 @@ test("hero priority and module hints match the active tool only", () => {
   for (const path of Object.keys(JSON.parse(read("/offline.json")))) {
     if (path === "/classic/" || path.endsWith("/pause-at-10/")) continue;
     const html = read(path + "index.html");
+    if (path.endsWith("/visual-memory-test/")) {
+      assert.ok(html.includes('rel="modulepreload" href="/picture-rules.js"'));
+      assert.ok(html.includes('src="/pictures.js"'));
+      continue;
+    }
     if (path.endsWith("/choice-reaction-time-test/")) {
       assert.ok(html.includes('rel="modulepreload" href="/choice-rules.js"'));
       assert.ok(html.includes('src="/choice.js"'));
@@ -352,11 +357,29 @@ test("localized game stills are visible, unique and mapped to the right question
       /<url><loc>([^<]+)<\/loc><image:image><image:loc>([^<]+)<\/image:loc><\/image:image><\/url>/g,
     ),
   ];
-  assert.equal(entries.length, games.length * 2);
-  assert.equal(new Set(entries.map((m) => m[2])).size, 24);
+  assert.equal(entries.length, games.length * 2 + 2);
+  assert.equal(new Set(entries.map((m) => m[2])).size, 26);
   const questions = new Set();
   for (const [, url, shot] of entries) {
     const path = new URL(url).pathname;
+    if (path.endsWith("/visual-memory-test/")) {
+      const html = read(path + "index.html");
+      const meta = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
+      const image =
+        "/rounds/" + (path.startsWith("/zh/") ? "zh" : "en") + "-memory.png";
+      assert.equal(shot, "https://game.chcbz.net" + image);
+      assert.equal(meta.associatedMedia.contentUrl, shot);
+      assert.ok(
+        html.includes(
+          'src="' + image + '" alt="' + meta.associatedMedia.caption + '"',
+        ),
+      );
+      const png = readFileSync(dir + image);
+      assert.equal(png.readUInt32BE(16), 1080);
+      assert.equal(png.readUInt32BE(20), 1350);
+      assert.ok(!read("/sw.js").includes(image));
+      continue;
+    }
     const [, locale, id] = path.match(/^\/(zh\/)?play\/([a-z]+)\/$/);
     assert.equal(
       shot,
