@@ -16,7 +16,7 @@ import {
   readdirSync,
 } from "node:fs";
 import { refresh } from "./refresh-daily.mjs";
-import { createHash } from "node:crypto";
+import { buildWorker } from "./offline-build.js";
 import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
 import { cardHints, collections, tips } from "./content.js";
@@ -379,7 +379,7 @@ for (const zh of [false, true]) {
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${heading}</h1>
  <p>${item || group ? desc : `<a href="#games" id="choose-game">${L("Pick a game ↓", "自选游戏 ↓")}</a> · ${L("12 free games", "12 款免费同屏游戏")}`}</p>
- ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button><a href="#desktop"><strong>${L("Desktop HTML download", "电脑单文件下载")} ↓</strong></a></div>` : ""}
+ ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button><a href="#flight">${L("Playing on a plane?", "飞机上玩什么？")}</a><a href="#desktop"><strong>${L("Desktop HTML download", "电脑单文件下载")} ↓</strong></a></div>` : ""}
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
@@ -540,7 +540,13 @@ for (const zh of [false, true]) {
  }
  ${
    offline
-     ? `<section class="info" id="desktop"><h2>${L("Pocket v3: 12 offline games in one HTML file", "Pocket v3：12 款离线小游戏，单个 HTML 文件")}</h2>
+     ? `<section class="info" id="flight"><h2>${L("What can two people play on a plane without Wi-Fi?", "飞机上没网，两个人用一部手机玩什么？")}</h2>
+ <p>${L("Before boarding, wait for “Ready offline”. Turn on airplane mode, switch Wi-Fi off and try a round in the same browser. Save any videos or downloads separately.", "登机前先联网，等到显示「已可离线玩」。打开飞行模式、关闭 Wi-Fi，用同一浏览器试玩一局。视频和下载文件需要另存。")}</p>
+ <h3><a href="${base}visual-memory-test/#pair">${L("Pass the phone: Picture Memory", "轮流传手机：看图记忆")} →</a></h3>
+ <p>${L("Only one tray table free? Take turns memorizing a grid and tapping the pictures from memory. Look away during the other player’s turn.", "座位窄，不方便同时点屏幕？轮流记住九宫格里的图案，再凭记忆点出位置。对方玩时先移开视线。")}</p>
+ <h3><a href="${base}play/clock/">${L("Play quietly together: Blind Timer", "安静同屏对战：盲计时")} →</a></h3>
+ <p>${L("Choose two players. Watch for GO, count silently and tap your side once when you think the target time is up. The closer tap wins.", "选双人模式。看到 GO 后在心里默数，觉得到了目标时间，就点一下自己那半边屏幕。谁更接近谁赢。")}</p></section>
+ <section class="info" id="desktop"><h2>${L("Pocket v3: 12 offline games in one HTML file", "Pocket v3：12 款离线小游戏，单个 HTML 文件")}</h2>
  <p>${L("Download once while online. Open hugh-games.html in a modern desktop browser, even without Wi-Fi. No install, account or server. Play solo, share A and L with a friend, or pass the keyboard around for a 3–8 player cup.", "联网时下载一次，用新版桌面浏览器打开 hugh-games.html。无需安装、账号或服务器。可单人练习、用 A 和 L 双人同屏，或让 3–8 人轮换键盘打淘汰赛。")}</p>
  <p><a id="pocket" class="btn dark" href="${pocketURL}" rel="noreferrer">${L("Download HTML from GitHub ↓", "从 GitHub 下载 HTML ↓")}</a></p>
  <p>${L("The file works on its own. Your browser may restrict local saves. If your phone only previews HTML, use the offline browser option above.", "文件可独立运行。战绩能否保存取决于浏览器的本地文件权限。手机若只能预览 HTML，请使用上方的网页离线模式。")}</p>
@@ -654,25 +660,5 @@ const pages = Object.fromEntries(
     ]),
 );
 put("offline.json", JSON.stringify(pages));
-const files = entries
-  .filter(
-    (f) =>
-      f !== "sw.js" &&
-      !f.endsWith("/lineup.svg") &&
-      (/\.(js|css|svg)$/.test(f) ||
-        f.endsWith("app.json") ||
-        /^app-\d+\.png$/.test(f)),
-  )
-  .map((f) => "/" + f);
-files.push("/offline.json", "/duet-kit.txt");
-const worker = readFileSync("sw-template.js", "utf8");
-const hash = createHash("sha256").update(worker);
-// Refresh on-demand gameplay stills when their content changes, without precaching them.
-for (const path of shots.values()) hash.update(readFileSync(out + new URL(path).pathname));
-for (const path of files) hash.update(path).update(readFileSync(out + path));
-put(
-  "sw.js",
-  `const key="arena-${hash.digest("hex").slice(0, 16)}", files=${JSON.stringify(files)};\n` +
-    worker,
-);
+buildWorker(out,entries,shots);
 console.log((urls.length-14) + " game pages + 2 builder pages + 2 picker pages + 2 choice pages + 2 memory pages + 2 rhythm pages + 2 rollover pages + 2 touch pages + " + videos.length + " watch pages");

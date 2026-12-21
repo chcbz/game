@@ -126,6 +126,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     for (const query of [
       "single file html games",
       "电脑离线",
+      "games to play on a plane without wifi",
+      "飞机上可以玩的手机游戏",
       "pocket",
       "github download",
     ]) {

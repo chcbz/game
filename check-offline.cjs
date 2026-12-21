@@ -32,13 +32,17 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       );
     });
     assert.ok(requests.includes("/offline.json"));
+    assert.ok(requests.includes("/offline-assets.json"));
+    assert.ok(!requests.includes("/arena.js"));
     assert.ok(
       requests.every((p) => !p.endsWith("/") && !p.startsWith("/covers/")),
     );
     // A browser may discard cached data between visits without removing the worker.
     await page.evaluate(async () => {
       const key = (await caches.keys()).find((k) => k.startsWith("arena-"));
-      await (await caches.open(key)).delete("/offline.json");
+      const cache = await caches.open(key);
+      await cache.delete("/offline.json");
+      await cache.delete("/offline-assets.json");
     });
     await page.reload();
     await page.waitForFunction(() =>
@@ -59,9 +63,48 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .headers()
           ["content-security-policy"].includes("frame-ancestors 'none'"),
       );
+    const verified = await offline.evaluate(async () => {
+      const data = await (await caches.match("/offline-assets.json")).json();
+      const types = {
+        js: "application/javascript",
+        css: "text/css",
+        svg: "image/svg+xml",
+        json: "application/json",
+        txt: "text/plain",
+      };
+      for (const [path, expected] of Object.entries(data)) {
+        const res = await fetch(path);
+        if (
+          !res.ok ||
+          res.headers.get("content-type").split(";")[0] !==
+            types[path.split(".").pop()] ||
+          (await res.text()) !== expected
+        )
+          throw Error("Offline mismatch: " + path);
+        if (
+          location.protocol === "https:" &&
+          !res.headers
+            .get("content-security-policy")
+            ?.includes("frame-ancestors 'none'")
+        )
+          throw Error("No offline CSP: " + path);
+      }
+      return Object.keys(data).length;
+    });
+    console.log(
+      "Verified offline resource bodies and content types:",
+      verified,
+    );
     await offline.waitForFunction(() =>
       document.querySelector("#saved").innerText.includes("Ready offline"),
     );
+    await offline.click('#flight a[href$="visual-memory-test/#pair"]');
+    await offline.waitForSelector("#pair-mode[aria-pressed=true]");
+    await offline.click("#go");
+    await offline.waitForFunction(
+      () => document.querySelectorAll("#grid button svg").length === 9,
+    );
+    await offline.goto(base + "/offline-games/");
     await offline.click("[data-mode=duel]");
     await offline.click("#start");
     assert.equal(await offline.locator(".pad").count(), 2);

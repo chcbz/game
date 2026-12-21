@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { presetBadge } from "../public/badges.js";
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -533,5 +534,43 @@ test("duet HTML kit is precached, bilingual and has no external assets", () => {
     assert.ok(kit.includes('<template id="' + lang + '">'));
     assert.ok(kit.includes('href="https://game.chcbz.net' + base + '2-player-rhythm-game/"'));
     assert.ok(read(base + "2-player-rhythm-game/index.html").includes('id="save-duet"'));
+  }
+});
+
+test("offline assets match published modules, styles, icons and integrity manifest", () => {
+  const text = JSON.parse(read("/offline-assets.json"));
+  const manifest = JSON.parse(
+    read("/sw.js").split("\n")[0].split("digests}=")[1].slice(0, -1),
+  );
+  assert.deepEqual(manifest.assets, Object.keys(text));
+  assert.equal(manifest.bundle, "/offline-assets.json");
+  assert.deepEqual(Object.keys(manifest.digests).sort(), [
+    "/app-192.png",
+    "/app-512.png",
+    "/offline-assets.json",
+    "/offline.json",
+  ]);
+  for (const [path, integrity] of Object.entries(manifest.digests))
+    assert.equal(
+      integrity,
+      "sha256-" +
+        createHash("sha256")
+          .update(readFileSync(dir + path))
+          .digest("base64"),
+    );
+  for (const [path, body] of Object.entries(text)) {
+    assert.equal(body, read(path));
+    assert.doesNotMatch(
+      path,
+      /lineup\.svg|\/sw\.js|\/rounds\/|\/covers\/|\.mp4|\.gif/,
+    );
+  }
+  for (const page of Object.values(JSON.parse(read("/offline.json")))) {
+    for (const match of page.matchAll(
+      /(?:href|src)="(\/[^"]+\.(?:js|css|svg))"/g,
+    )) {
+      if (!match[1].endsWith("/lineup.svg"))
+        assert.ok(Object.hasOwn(text, match[1]), match[1]);
+    }
   }
 });

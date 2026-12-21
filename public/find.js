@@ -29,7 +29,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
       terms += " printable single elimination tournament brackets PDF team byes 3 4 5 6 7 8 player template 可打印 对阵表 模板 单败淘汰赛 轮空";
     if (link.pathname.endsWith("/offline-games/"))
       terms +=
-        " pocket single file html games github download html5 static site zip offline game pack 单文件 离线游戏 下载 电脑离线 静态网站 游戏压缩包";
+        " games to play on a plane without wifi airplane mode flight games 飞机上可以玩的手机游戏 飞行模式 无网络 pocket single file html games github download html5 static site zip offline game pack 单文件 离线游戏 下载 电脑离线 静态网站 游戏压缩包";
     if (link.pathname.endsWith("/10-second-challenge/"))
       terms +=
         " challenge stopwatch timer blind timer three rounds 10 seconds 盲计时三连 秒表";

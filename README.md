@@ -130,7 +130,7 @@ https://game.chcbz.net/party-games/#v1/cup/5/513
 
 在电脑浏览器打开文件，展开「离线打开挑战链接」，粘贴上面的地址即可无网开赛。支持官网 #v1/ 比赛链接，包括单项、每日挑战和 3–8 人聚会赛。不会同步得分，不含单人测速目标。也可粘贴五秒拔河 #pull/ 节奏、每日挑战 #today 链接，或直接加载「五秒 30 次」示例。
 
-Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
+[Playing on a flight?](https://game.chcbz.net/offline-games/#flight) · [飞机上玩什么？](https://game.chcbz.net/zh/offline-games/#flight) Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
 **[Make a 6-second reaction replay](https://game.chcbz.net/play/reverse/)** · [生成 6 秒竖屏回放](https://game.chcbz.net/zh/play/flash/) — Finish a quick duel with two valid taps in the last round. Make and save a vertical clip with the millisecond gap and a QR challenge. On supported browsers only; nothing is posted for you.
 
@@ -232,7 +232,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
-[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将站点地图内全部页面和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求、视频、视频海报和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
+[Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将站点地图内全部页面和经典街机合并为 offline.json，脚本、样式等文本合并为 offline-assets.json。两个包与两个图标共 4 个请求，按版本校验 SHA-256 后整批写入。用 `node check-pack.cjs [构建目录]` 在本地跑三次冷缓存测试（默认延迟 80 ms，HTTP/1.1，计时从注册到离线就绪，不是首屏耗时）。sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求、视频、视频海报和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
 
 ## 双人点击拔河
 
