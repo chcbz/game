@@ -15,7 +15,11 @@ export function consent(yes) {
 }
 const source = () => {
   if (location.hash === "#widget") return "widget";
-  if (location.hash.startsWith("#v1/") || location.hash.startsWith("#rt5/"))
+  if (
+    location.hash.startsWith("#v1/") ||
+    location.hash.startsWith("#rt5/") ||
+    location.hash.startsWith("#cps/")
+  )
     return "invite";
   if (location.hash === "#shared") return "share";
   if (!document.referrer) return "direct";

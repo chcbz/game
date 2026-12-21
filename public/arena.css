@@ -806,3 +806,74 @@ dialog.playing {
     font-size: 30px;
   }
 }
+#cps-best[hidden] {
+  display: none;
+}
+#cps-share:disabled,
+#cps-retry:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#cps-duration {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+#cps-duration button {
+  padding: 7px 14px;
+  border: var(--line);
+  border-radius: 14px;
+  background: white;
+}
+#cps-duration [aria-pressed="true"] {
+  background: var(--sun);
+  box-shadow: 2px 2px var(--ink);
+}
+#cps-goal {
+  margin-top: 14px;
+  font-size: 16px;
+}
+#cps-goal button {
+  text-decoration: underline;
+}
+#cps-pad {
+  width: 100%;
+  display: grid;
+  place-content: center;
+  min-height: min(42dvh, 320px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--sun);
+  border: var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 20px;
+  margin: 16px auto;
+}
+#cps-pad b {
+  font-size: clamp(50px, 12vw, 86px);
+  line-height: 1.15;
+}
+#cps-pad:active {
+  background: #a1e0c3;
+}
+#cps-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 28px;
+}
+.cps-bins {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin: 12px 0 16px;
+}
+.cps-bins span {
+  flex: 1;
+  max-width: 70px;
+  min-width: 0;
+  font-size: 14px;
+}
+.cps-bins meter {
+  display: block;
+  width: 100%;
+}

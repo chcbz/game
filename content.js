@@ -1,6 +1,29 @@
 // A collection is a playable preset. Keep its ID and game order stable for shared links.
 export const collections = [
   {
+    slug: "cps-test",
+    ids: "tug dash",
+    modes: ["duel"],
+    name: ["Mouse / touch / space bar", "鼠标 / 触屏 / 空格键"],
+    title: ["Click Speed Test (CPS)", "CPS 手速测试"],
+    intro: [
+      "Measure clicks per second in 1, 5 or 10 seconds. Test your mouse, tap on a phone, or use the space bar. See your pace each second and challenge a friend.",
+      "用鼠标、手机点按或键盘空格键测手速。任选 1 秒、5 秒或 10 秒，查看每秒点击次数、平均 CPS 和本机最佳成绩。",
+    ],
+    how: [
+      "Choose a duration and start the test. The first press on the pad counts and starts the clock. Stick to one input: a left click, a single touch, a pen tip or a space bar press. Lift between presses. Holding Space does not repeat.",
+      "选好时长并打开测试区。第一次按下就开始计时，也计入成绩。每局只接受第一种输入方式：鼠标左键、单指触屏、触控笔或空格键。每次按完都要松开，长按空格不会连发。",
+    ],
+    tip: [
+      "Divide the number of presses by the full test duration. For example, 37 clicks in 5 seconds is 7.4 CPS. One second measures a burst; ten seconds shows whether you can keep the pace. Compare runs on the same device, not with a supposed world ranking.",
+      "点击总数除以完整测试秒数就是 CPS。例如 5 秒内点了 37 次，平均就是 7.4 CPS。1 秒看爆发，10 秒看能否保持节奏。建议用同一设备对比，不以此判断世界排名。",
+    ],
+    challenge: [
+      "A challenge link carries only the duration, input type and click target. Open it on a device with the same input to try to beat the score. Sharing a screen instead? Play a two-player match of Power Pull and Sprint 20 using A and L or opposite sides of the phone.",
+      "挑战链接只附带时长、输入方式和目标次数。好友使用相同输入方式即可挑战。两人在一起时，点「双人开战」就能玩能量拔河和冲刺二十，分别按 A、L 或点手机两侧。",
+    ],
+  },
+  {
     slug: "offline-games",
     ids: "clock echo match stop flash tug",
     modes: ["duel", "solo"],

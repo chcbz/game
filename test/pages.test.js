@@ -34,7 +34,7 @@ test("embed is standalone, unindexed, and linked from both language editions", (
 });
 test("offline pack matches all published HTML, with localized home-screen shortcuts", () => {
   const pages = JSON.parse(read("/offline.json"));
-  assert.equal(Object.keys(pages).length, 43);
+  assert.equal(Object.keys(pages).length, 45);
   for (const [path, html] of Object.entries(pages)) {
     assert.equal(html, read(path + "index.html"));
     if (path !== "/classic/")
@@ -64,7 +64,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
   const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
     (x) => new URL(x[1]).pathname,
   );
-  assert.equal(new Set(paths).size, 42);
+  assert.equal(new Set(paths).size, 44);
   const titles = new Set(),
     covers = new Set();
   for (const p of paths) {
@@ -111,8 +111,8 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         ),
       );
   }
-  assert.equal(titles.size, 42);
-  assert.equal(covers.size, 42);
+  assert.equal(titles.size, 44);
+  assert.equal(covers.size, 44);
 });
 test("each preset is reproducible, playable and has a distinct game set", () => {
   const ids = games.map(([id]) => id);

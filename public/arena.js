@@ -188,6 +188,10 @@ function privacyLabel() {
 }
 if (!portable) privacyLabel();
 installTest({ $, box, btn, L, count, share, data, save });
+if ($("#cps"))
+  import("./cps.js").then(({ installCps }) =>
+    installCps({ $, box, btn, L, count, share, data, save }),
+  );
 async function share(link, text, field, includeText = false) {
   const copy = includeText ? text + "\n" + link : link;
   try {
