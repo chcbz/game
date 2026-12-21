@@ -120,6 +120,8 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     for (const query of [
       "auditory reaction time",
       "听觉反应",
+      "视听对比",
+      "reaction time experiment",
       "sound reaction",
     ]) {
       await p.fill("#query", query);

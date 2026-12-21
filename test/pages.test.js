@@ -100,10 +100,19 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         paths.includes(link[1]) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?10-second-challenge\/#(blind3|pause)$/.test(link[1]) &&
+            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare)$/.test(
+              link[1],
+            ) &&
             read(link[1].split("#")[0] + "index.html").includes(
               'id="' + link[1].split("#")[1] + '"',
             )) ||
+          (p.endsWith("/reaction-time-test/") &&
+            link[1] ===
+              "/print/reaction-lab-" +
+                (p.startsWith("/zh/") ? "zh" : "en") +
+                ".pdf" &&
+            new URL(meta.associatedMedia.contentUrl).pathname === link[1] &&
+            read(link[1]).startsWith("%PDF-")) ||
           (p.endsWith("/team-building-games/") &&
             link[1] ===
               "/print/round-robin-" +

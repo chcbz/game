@@ -127,6 +127,7 @@ for (const zh of [false, true]) {
         : L("Party Arena", "聚会擂台");
     const league = group?.slug === "team-building-games";
     const party = group?.slug === "party-games";
+    const worksheet = "/print/reaction-lab-" + (zh ? "zh" : "en") + ".pdf";
     const workbook = "/print/round-robin-" + (zh ? "zh" : "en") + ".xlsx";
     const pdf = "/print/brackets-" + (zh ? "zh" : "en") + ".pdf";
     const offline = group?.slug === "offline-games";
@@ -218,6 +219,16 @@ for (const zh of [false, true]) {
       image: cover,
       isAccessibleForFree: true,
       ...(pause && { video: pause }),
+      ...(reaction && {
+        associatedMedia: {
+          "@type": "MediaObject",
+          name: L("Visual vs auditory reaction time worksheet", "视觉与听觉反应时间实验记录单"),
+          encodingFormat: "application/pdf",
+          inLanguage: lang,
+          contentUrl: origin + worksheet,
+          isAccessibleForFree: true,
+        },
+      }),
       ...(league && {
         associatedMedia: {
           "@type": "MediaObject",
@@ -330,6 +341,7 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a>` : ""}
  ${party ? `<a id="print-jump" href="#print">${L("Printable brackets · A4 PDF ↓", "可打印对阵表 · A4 PDF ↓")}</a>` : ""}
  ${item?.[0] === "tug" ? `<a id="pull-jump" href="#pull-races">${L("Race a 30-tap pace ↓", "挑战五秒 30 次 ↓")}</a>` : ""}
  ${keyboard ? `<button id="test-keys">${L("Test two keys or change controls", "双键同按测试与改键")} ↗</button>` : ""}
@@ -441,7 +453,7 @@ for (const zh of [false, true]) {
    group
      ? `<section class="info"><h2>${daily ? L("How to play the daily challenge", "每日挑战怎么玩？") : ten ? L("How to play the 10 second game", "10 秒挑战怎么玩？") : cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${reaction ? `<a href="${base}play/flash/">${L("2 player reaction time test: compare both times on one screen", "双人反应速度测试：同屏比较两人的毫秒差距")} ↗</a>` : ""}${test ? `<h2>${ten ? L("How to get closer to 10.000", "10 秒挑战有什么诀窍？") : cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}${daily ? `<h2>${L("When does my streak count?", "怎样保持连续挑战？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${ten ? L("Who wins if one player stops early?", "提前和超时怎么比？") : cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
      : item
-       ? `<div class="info">${item[0] === "reverse" ? `<a href="${base}play/flash/">${L("Prefer tapping on GO? Try the 2 player reaction test", "想看到 GO 就按？试试双人闪电抢拍")} ↗</a>` : ""}${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("By default, player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "默认玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p>${replayHelp}<a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
+       ? `<div class="info">${item[0] === "reverse" ? `<a href="${base}play/flash/">${L("Prefer tapping on GO? Try the 2 player reaction test", "想看到 GO 就按？试试双人闪电抢拍")} ↗</a>` : ""}${item[0] === "clock" ? `<a href="${base}10-second-challenge/">${L("Solo: stop at 10 seconds", "单人挑战：停在 10 秒")} ↗</a>` : ""}${["tug", "dash"].includes(item[0]) ? `<a href="${base}cps-test/">${L("Measure your clicks per second", "测一测每秒能点几次")} ↗</a>` : ""}${item[0] === "flash" ? `<a href="${base}reaction-time-test/">${L("Solo: test your reaction time in 5 tries", "单人反应速度测试 · 测 5 次看中位数")} ↗</a>` : ""}<h2>${L("How to play", "玩法说明")}</h2><p>${L(...tips[item[0]].slice(2))}</p><p>${L("By default, player 1 uses A or the orange pad. Player 2 uses L or the violet pad. First to two wins. Ties score nothing. Play this game alone against the CPU or together.", "默认玩家一按 A 或橙色区域，玩家二按 L 或紫色区域。先赢两局，平局不计分，可与电脑或朋友对战。")}</p>${replayHelp}${["flash","reverse","beat"].includes(item[0])?`<p><a href="${base}reaction-time-test/#compare">${L("Compare your reaction to sound vs sight in 10 trials","听声和看画面哪个反应更快？做 10 次对比测试")} ↗</a></p>`:""}<a href="${base}">← ${L("All party modes", "全部派对模式")}</a></div>`
        : `<section class="modes">${["relay", "cup", "daily"].map((m, i) => `<button data-mode="${m}"><span aria-hidden="true">${["↻", "♛", "☀"][i]}</span><div><strong>${L(...modes[m].slice(0, 2))}</strong><small>${L(...modes[m].slice(2))}</small></div><b>↗</b></button>`).join("")}</section>`
  }
  ${
@@ -482,7 +494,14 @@ for (const zh of [false, true]) {
  <button id="ten-triple" class="btn dark" disabled>${L("Play three rounds", "开始三连挑战")} ↗</button><p id="triple-best" hidden></p></section>`
      : ""
  }
- ${reaction ? `<section class="info"><h2>${L("How to take the auditory reaction time test", "听觉反应速度怎么测？")}</h2>
+ ${reaction ? `<section class="info" id="compare">
+ <h2>${L("Visual vs auditory reaction time test", "视觉与听觉反应速度对比测试")}</h2>
+ <p>${L("Which cue do you react to faster? Choose the order. Tap on GO for five trials and on a beep for five more, using the same hand, device and input. Only the ten valid trials in this run count.", "看到 GO 和听到短音，哪种反应更快？选择顺序，同一只手、同一设备、同一种按法各测 5 次。只比较本轮的 10 次有效成绩。")}</p>
+ <div class="actions"><button id="visual-first" class="btn dark" disabled>${L("Sight → Sound", "先看 → 再听")}</button><button id="sound-first" class="btn" disabled>${L("Sound → Sight", "先听 → 再看")}</button></div>
+ <p>${L("Subtract the visual median from the sound median. A negative difference means a faster response to sound in this run. For example, 214 − 239 = −25 ms. Try the reverse order to check for practice effects.", "用听觉中位数减去视觉中位数，负数代表本轮听觉反应更快。例如 214 − 239 = −25 毫秒。调换顺序再测，观察练习是否影响结果。")}</p>
+ <p>${L("Download your results as CSV before closing. Comparison runs do not change personal bests. For a class, print one sheet per participant and alternate starting cues.", "关闭前可下载 CSV。对比测试不会改写个人纪录。课堂使用时，每人打印一张记录单，相邻两人选择不同的起始顺序。")}</p>
+ <a href="${worksheet}" id="lab-pdf" download>${L("Download reaction time experiment worksheet · A4 PDF", "下载视听反应时间实验记录单 · A4 PDF")} ↓</a>
+ <h2>${L("How to take the auditory reaction time test", "听觉反应速度怎么测？")}</h2>
  <p>${L("Select Sound test at a comfortable volume. Listen to the sample, then start. The pad stays the same color. Tap or press Space as soon as you hear the short beep. An early tap repeats the trial. No microphone is needed.", "调低音量，选「听觉测试」。听清示例音再开始。测试区不会变色，听到短音就点按或按空格键。抢跑需重测该次。无需麦克风。")}</p>
  <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>
  <p>${L("Try five of each on the same device with the same input. Compare the two medians, then reverse the order. Sound timing starts at the scheduled beep, not when it reaches your ears. Bluetooth buffering can add delay. Use speakers or wired headphones and treat this as a game, not a hearing test.", "在同一设备上用同一种按法各测 5 次，比较中位数，再调换顺序试试。听觉计时从浏览器预定发声时刻开始，并非声音到达耳朵的时刻。蓝牙缓冲可能增加延迟，建议用扬声器或有线耳机。这是游戏，不是听力检查。")}</p></section>` : ""}

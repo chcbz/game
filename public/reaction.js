@@ -57,7 +57,9 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
     targetBox.hidden = goal === null;
     language.href =
       plain +
-      (goal !== null || selected || location.hash === "#embed"
+      (goal !== null ||
+      selected ||
+      ["#embed", "#compare"].includes(location.hash)
         ? location.hash
         : "");
     if (goal === null) return;
@@ -81,7 +83,118 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
   }
   refreshTarget();
   window.addEventListener("hashchange", refreshTarget);
-  let target;
+  let target,
+    paired = null;
+  const cueLabel = (audio) => (audio ? L("Sound", "听觉") : L("Sight", "视觉"));
+  function compare(audioFirst, previous = null) {
+    paired = { audioFirst, previous, first: null };
+    sound = audioFirst;
+    if (sound) preview();
+    else begin();
+  }
+  for (const audioFirst of [true, false]) {
+    const button = $(audioFirst ? "#sound-first" : "#visual-first");
+    button.disabled = false;
+    button.onclick = () => compare(audioFirst);
+  }
+  function nextBlock() {
+    if (!paired.first) {
+      paired.first = times.slice();
+      box(`<small>1 / 2 · ${cueLabel(sound)}</small>
+        <h2>${L("Median", "中位数")} · ${summary(times).median} ms</h2>
+        <p>${history()}</p>
+        <p>${L("Keep the same hand and input.", "保持同一只手和相同按法。")}</p>
+        ${btn("next-block", L("Next: ", "下一组：") + cueLabel(!sound))}`);
+      $("#next-block").onclick = () => {
+        sound = !sound;
+        if (sound) preview();
+        else begin();
+      };
+      return;
+    }
+    const run = {
+      audioFirst: paired.audioFirst,
+      visual: sound ? paired.first : times.slice(),
+      audio: sound ? times.slice() : paired.first,
+    };
+    const runs = paired.previous ? [paired.previous, run] : [run];
+    const gap = (r) => summary(r.audio).median - summary(r.visual).median;
+    const diff = gap(run);
+    const signed = (d) => (d > 0 ? "+" : "") + d + " ms";
+    const order = (r) =>
+      cueLabel(r.audioFirst) + " → " + cueLabel(!r.audioFirst);
+    const verdict =
+      diff === 0
+        ? L("Same median", "两组中位数相同")
+        : cueLabel(diff < 0) +
+          L(" faster by ", "快了 ") +
+          Math.abs(diff) +
+          " ms";
+    const rows = [false, true]
+      .map((a) => {
+        const values = a ? run.audio : run.visual;
+        return `<p><strong>${cueLabel(a)} · ${summary(values).median} ms</strong><br><small>${values.join(" · ")} ms</small></p>`;
+      })
+      .join("");
+    box(`<small>${order(run)} · ${L("Medians", "中位数")}</small>
+    <h2 id="pair-verdict">${verdict}</h2>${rows}
+    <p>${L("Sound − Sight", "听觉 − 视觉")} · <b id="pair-gap">${signed(diff)}</b></p>
+    ${paired.previous ? `<p id="prior-gap">${L("Previous", "上轮")} · ${order(paired.previous)} · ${signed(gap(paired.previous))}</p>` : ""}
+    <small>${L("Device delays affect the result. CSV includes up to two runs.", "设备延迟会影响结果。CSV 最多保留最近两轮。")}</small>
+    <p>${btn("reverse-run", L("Reverse order", "反向复测"))}${btn("pair-csv", L("Save CSV", "下载 CSV"), "")}</p>
+    ${btn("share-pair", L("Share test without scores", "分享测试，不含成绩"), "")}
+    <output id="pair-link"></output>`);
+    $("#reverse-run").onclick = () => compare(!run.audioFirst, run);
+    const url = location.origin + location.pathname + "#compare";
+    $("#share-pair").onclick = () =>
+      share(
+        url,
+        L(
+          "Do you react faster to sight or sound?",
+          "你对画面和声音哪个反应更快？",
+        ),
+        $("#pair-link"),
+        true,
+      );
+    $("#pair-csv").onclick = () => {
+      const csv = [
+        [
+          L("Run", "轮次"),
+          L("Block", "组次"),
+          L("Cue", "信号"),
+          1,
+          2,
+          3,
+          4,
+          5,
+          L("Median (ms)", "中位数 (ms)"),
+          L("Sound minus sight (ms)", "听觉减视觉 (ms)"),
+        ],
+      ];
+      runs.forEach((r, i) =>
+        [r.audioFirst, !r.audioFirst].forEach((a, j) => {
+          const values = a ? r.audio : r.visual;
+          csv.push([
+            i + 1,
+            j + 1,
+            cueLabel(a),
+            ...values,
+            summary(values).median,
+            gap(r),
+          ]);
+        }),
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\uFEFF" + csv.map((row) => row.join(",")).join("\r\n")], {
+          type: "text/csv;charset=utf-8",
+        }),
+      );
+      a.download = "hugh-reaction-lab.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+  }
   const metric = (event) => count(event, "solo", "flash");
   const times = [];
   const history = () => times.map((t) => t + " ms").join(" · ");
@@ -90,11 +203,16 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
   const interrupted = L("Trial interrupted", "本次中断");
   function begin() {
     times.length = 0;
-    target = sound ? soundTarget(location.hash) : readTarget(location.hash);
+    target = paired
+      ? null
+      : sound
+        ? soundTarget(location.hash)
+        : readTarget(location.hash);
     metric("setup");
     trial();
   }
   start.onclick = () => {
+    paired = null;
     sound = false;
     begin();
   };
@@ -137,15 +255,22 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
       else begin();
     };
   }
-  listen.onclick = () => preview();
+  listen.onclick = () => {
+    paired = null;
+    preview();
+  };
   $("#panel").addEventListener("close", () => {
+    if (!$("#panel").open) {
+      paired = null;
+      times.length = 0;
+    }
     if (!$("#panel").open && ctx) {
       ctx.close().catch(() => {});
       ctx = null;
     }
   });
   function trial() {
-    box(`<b>${times.length + 1} / 5</b>
+    box(`<b>${paired ? cueLabel(sound) + " · " : ""}${times.length + 1} / 5</b>
       <button id="reaction-pad" aria-live="polite">${sound ? L("Listen for the beep…", "等待提示音…") : L("Wait for GO…", "等待 GO…")}</button>
       <p>${L("Tap the panel or press Space", "点按测试区或按空格键")}</p><small>${history()}</small>`);
     const pad = $("#reaction-pad");
@@ -175,6 +300,7 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
   }
   function finish() {
     metric("complete");
+    if (paired) return nextBlock();
     const { median, mean, best } = summary(times);
     const record = sound ? "soundMedian" : "reactionMedian";
     data[record] = Math.min(data[record] ?? Infinity, median);

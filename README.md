@@ -29,6 +29,12 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
+### Visual vs auditory reaction time experiment · 视听反应时间实验
+
+**[Play the comparison](https://game.chcbz.net/reaction-time-test/#compare)** · [English worksheet · A4 PDF](https://game.chcbz.net/print/reaction-lab-en.pdf) · **[中文对比测试](https://game.chcbz.net/zh/reaction-time-test/#compare)** · [中文实验单 · A4 PDF](https://game.chcbz.net/print/reaction-lab-zh.pdf)
+
+Use the same hand and input for five GO signals and five beeps. Compare the medians, rest, then reverse the order. Export the last two runs as CSV before closing. The sheet includes a QR code, a worked example and a table for 20 measurements. No microphone required.
+
 ### Round robin Excel template · 单循环赛自动积分表
 
 **[Download Excel (.xlsx)](https://game.chcbz.net/print/round-robin-en.xlsx)** · **[下载中文版 Excel](https://game.chcbz.net/print/round-robin-zh.xlsx)** · [Try match 7 of 10](https://game.chcbz.net/team-building-games/#league/5/7) · [打开五队赛第 7 场](https://game.chcbz.net/zh/team-building-games/#league/5/7)
@@ -136,6 +142,10 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 ## 双人反应时间
 
 闪电抢拍和反向指令从开始显示 GO 或 STOP 的动画帧起算，2.2 秒内记录双方各自第一次输入，按四舍五入到毫秒的成绩判胜，相同则平局。抢跑直接判负；超时用「—」表示。盲计时也从显示 GO 的帧起算，电脑按下的时刻不会显示。这里的毫秒数包含显示和输入延迟，不代表硬件级检测。用 node check-timing.cjs 检查延迟帧、按键排队、模拟触摸以及正常浏览器计时下的两局对战和战绩卡。
+
+## 视听反应对比
+
+对比模式只用本轮数据，不写入个人纪录。差值为听觉中位数减视觉中位数，包含设备延迟。切换顺序后最多保留两轮，关闭弹窗前可下载 CSV。更新实验单时设置 PLAYWRIGHT_PATH，运行 `node reaction-lab.mjs`，核对两份 PDF 的单页布局、超链接及二维码，再构建。用 `node check-lab.cjs` 检查两种顺序、下载、离线及成绩隔离。
 
 ## 单循环赛
 
