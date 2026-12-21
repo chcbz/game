@@ -6,6 +6,9 @@ import {
   readChallenge,
   judge,
   keys,
+  labOrder,
+  labCSV,
+  pool,
 } from "../public/choice-rules.js";
 test("choice errors never improve accuracy or enter median", () => {
   const errors = [
@@ -47,4 +50,22 @@ test("choice challenges round-trip and reject impossible results", () => {
     "2/7",
   ])
     assert.equal(readChallenge("#choice/" + tail), null);
+});
+test("guided experiment pools trials, not block medians; errors never supply times", () => {
+  assert.deepEqual(labOrder(4), [4, 2, 2, 4]);
+  assert.deepEqual(labOrder(2), [2, 4, 4, 2]);
+  assert.throws(() => labOrder(3));
+  const hit = (ms) => ({ status: "hit", key: "F", expected: "F", ms });
+  const missed = { status: "early", expected: null, key: "J" };
+  const blocks = [
+    { size: 2, rows: [hit(300), hit(500), hit(501)] },
+    { size: 4, rows: [missed] },
+    { size: 4, rows: [missed] },
+    { size: 2, rows: [missed, hit(900)] },
+  ];
+  assert.deepEqual(pool(blocks, 2), { correct: 4, median: 501 });
+  assert.deepEqual(pool(blocks, 4), { correct: 0, median: 0 });
+  assert.ok(
+    labCSV(blocks).endsWith("4,2,1,,J,early,\r\n4,2,2,F,F,hit,900\r\n"),
+  );
 });

@@ -567,6 +567,7 @@ for (const zh of [false, true]) {
  <p>${L("Download your results as CSV before closing. Comparison runs do not change personal bests. For a class, print one sheet per participant and alternate starting cues.", "关闭前可下载 CSV。对比测试不会改写个人纪录。课堂使用时，每人打印一张记录单，相邻两人选择不同的起始顺序。")}</p>
  <p><a href="#classroom">${L("Group results and offline classroom download", "小组汇总与课堂离线版下载")} ↓</a></p>
  <a href="${worksheet}" id="lab-pdf" download>${L("Download reaction time experiment worksheet · A4 PDF", "下载视听反应时间实验记录单 · A4 PDF")} ↓</a>
+ <p><a href="${base}choice-reaction-time-test/#experiment">${L("Next experiment: does having four choices slow you down? · Printable worksheet", "下一个实验：选项增加会变慢吗？附希克定律实验单")} ↗</a></p>
  <h2>${L("How to take the auditory reaction time test", "听觉反应速度怎么测？")}</h2>
  <p>${L("Select Sound test at a comfortable volume. Listen to the sample, then start. The pad stays the same color. Tap or press Space as soon as you hear the short beep. An early tap repeats the trial. No microphone is needed.", "调低音量，选「听觉测试」。听清示例音再开始。测试区不会变色，听到短音就点按或按空格键。抢跑需重测该次。无需麦克风。")}</p>
  <h3>${L("Is sound faster than sight?", "听声音和看画面，哪种反应更快？")}</h3>

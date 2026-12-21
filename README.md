@@ -17,6 +17,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
 | [Choice reaction time test](https://game.chcbz.net/choice-reaction-time-test/) | [选择反应时测试](https://game.chcbz.net/zh/choice-reaction-time-test/) | Try 2 or 4 keys. Beat [11/12 at 450 ms](https://game.chcbz.net/choice-reaction-time-test/#choice/4/11/450) or share your own score. |
+| [Hick’s law experiment](https://game.chcbz.net/choice-reaction-time-test/#experiment) | [希克定律课堂实验](https://game.chcbz.net/zh/choice-reaction-time-test/#experiment) | Run 48 trials in either order, pool correct times and export CSV. [Offline ZIP · 离线课堂包](https://github.com/chcbz/game/releases/download/choice-lab-v1/hugh-choice-lab.zip) · [A4 worksheet](https://game.chcbz.net/print/choice-lab-en.pdf) · [中文实验单](https://game.chcbz.net/print/choice-lab-zh.pdf) |
 | [Random game picker wheel](https://game.chcbz.net/random-game-picker/) | [随机游戏转盘](https://game.chcbz.net/zh/random-game-picker/) | Choose 2–12 games, spin without repeats and share the same draw by QR. |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
@@ -334,3 +335,8 @@ systemctl --user list-timers hugh-games-daily.timer
 ## 站内查找
 
 点击顶栏放大镜或按 `/` 查找游戏、工具和场景。支持中英文和键盘方向键；优先显示收藏、最近玩过的项目。搜索词仅用于本地匹配，不作为网络请求、URL 或访问统计。使用 `node check-find.cjs` 检查窄屏、离线和键盘导航。
+
+
+### Choice reaction classroom kit · 选择反应时课堂包
+
+Run `node lab/choice-build.js` with esbuild and the zip command installed. Extract `portal-out/hugh-choice-lab.zip` and open `choice-en.html` or `choice-zh.html` locally. Each page contains its own worksheet. Only the language switch needs the other HTML file. Save the CSV before leaving the page. Activity and score links open the online game. To regenerate the A4 sheets, run `node choice-lab.mjs` with Playwright Chromium before building. Test the extracted files with `CHOICE_DIR=portal-out/choice node check-choice-lab.cjs`.

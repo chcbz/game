@@ -106,7 +106,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             paths.includes(link[1].split("#")[0])) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
+            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -117,6 +117,13 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             read(link[1].split("#")[0] + "index.html").includes(
               'id="battle"',
             )) ||
+          (p.endsWith("/choice-reaction-time-test/") &&
+            link[1] ===
+              "/print/choice-lab-" +
+                (p.startsWith("/zh/") ? "zh" : "en") +
+                ".pdf" &&
+            new URL(meta.associatedMedia.contentUrl).pathname === link[1] &&
+            read(link[1]).startsWith("%PDF-")) ||
           (p.endsWith("/reaction-time-test/") &&
             link[1] ===
               "/print/reaction-lab-" +

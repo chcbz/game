@@ -69,7 +69,12 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/embed-games/",
       );
     }
-    for (const query of ["four choice reaction time test", "四选一"]) {
+    for (const query of [
+      "four choice reaction time test",
+      "四选一",
+      "hicks law experiment",
+      "希克定律",
+    ]) {
       await p.fill("#query", query);
       assert.equal(
         await p.locator("#find-list a").getAttribute("href"),

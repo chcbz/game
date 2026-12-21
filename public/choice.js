@@ -5,12 +5,21 @@ import {
   judge,
   compare,
   score,
+  labOrder,
+  pool,
+  labCSV,
 } from "./choice-rules.js";
 const $ = (id) => document.getElementById(id);
 const L = (en, zh) =>
   document.documentElement.lang.startsWith("zh") ? zh : en;
+const offlineFile = location.protocol === "file:";
+const publicPage = offlineFile
+  ? "https://game.chcbz.net/" + L("", "zh/") + "choice-reaction-time-test/"
+  : location.origin + location.pathname;
 const language = $("language").href;
 const modes = document.querySelectorAll("[data-size]");
+const orders = document.querySelectorAll("[data-first]");
+let lab = null;
 const labels = {
   early: L("Too soon", "抢跑"),
   late: L("Time up", "超时"),
@@ -30,12 +39,37 @@ function format(s) {
   return s.correct + "/" + trials + (s.correct ? " · " + s.median + " ms" : "");
 }
 function configure() {
+  lab = null;
+  rows = [];
+  $("orders").hidden = false;
+  $("lab").hidden = true;
+  $("report").replaceChildren();
+  prepare();
+}
+function prepare() {
   stop();
   ({ size, target } = readChallenge(location.hash) ?? {
     size: 2,
     target: null,
   });
-  $("language").href = language + (target ? location.hash : "#choice/" + size);
+  if (lab) {
+    size = lab.order[lab.blocks.length];
+    target = null;
+    $("block").textContent =
+      L("Block ", "第 ") +
+      (lab.blocks.length + 1) +
+      L(" of 4 · ", " / 4 局 · ") +
+      keys(size);
+  }
+  $("block").hidden = !lab;
+  $("tiles").classList.toggle("fixed", Boolean(lab) && size === 2);
+  $("language").href =
+    language +
+    (lab || location.hash === "#experiment"
+      ? "#experiment"
+      : target
+        ? location.hash
+        : "#choice/" + size);
   for (const b of modes)
     b.setAttribute("aria-pressed", +b.dataset.size === size);
   $("target").hidden = !target;
@@ -79,7 +113,9 @@ function stop() {
   clearTimeout(timer);
   cancelAnimationFrame(frame);
   phase = "idle";
-  for (const b of modes) b.disabled = false;
+  for (const b of modes) b.disabled = Boolean(lab);
+  for (const b of orders) b.disabled = false;
+  $("end-lab").disabled = false;
   for (const tile of tiles()) tile.disabled = true;
   clearTiles();
   $("begin").hidden = false;
@@ -156,6 +192,14 @@ function comparison() {
 function finish() {
   stop();
   const s = score(rows);
+  if (lab) {
+    lab.blocks.push({ size, rows });
+    $("cue").textContent = format(s);
+    $("begin").hidden = true;
+    showLab();
+    $("report").scrollIntoView({ block: "start" });
+    return;
+  }
   last[size] = s;
   const detail = size + L(" choices · Median", " 选一 · 中位数");
   const verdict = target
@@ -178,14 +222,7 @@ function finish() {
  <button id="switch" class="btn">${size === 2 ? L("Play 4 keys", "改玩四选一") : L("Play 2 keys", "改玩二选一")}</button></div>
  <p><button class="btn" id="copy">${L("Copy challenge", "复制挑战链接")}</button><output id="invite"></output></p>`;
   const link =
-    location.origin +
-    location.pathname +
-    "#choice/" +
-    size +
-    "/" +
-    s.correct +
-    "/" +
-    s.median;
+    publicPage + "#choice/" + size + "/" + s.correct + "/" + s.median;
   $("switch").onclick = () => {
     document.querySelector('[data-size="' + (6 - size) + '"]').click();
     $("begin").click();
@@ -210,7 +247,9 @@ function finish() {
   );
 }
 $("begin").onclick = () => {
-  if (phase !== "idle") return;
+  if (phase !== "idle" || $("begin").hidden) return;
+  for (const b of orders) b.disabled = true;
+  $("end-lab").disabled = true;
   rows = [];
   resetSteps();
   $("results").hidden = true;
@@ -239,11 +278,117 @@ document.addEventListener("keydown", (e) => {
     answer(key);
   }
 });
+function startBlock() {
+  $("advance").hidden = true;
+  prepare();
+  $("begin").click();
+}
+function showLab() {
+  const blocks = lab.blocks;
+  const report = $("report");
+  const list = document.createElement("ol");
+  for (const b of blocks) {
+    const li = document.createElement("li");
+    li.textContent = keys(b.size) + " · " + format(score(b.rows));
+    list.append(li);
+  }
+  report.replaceChildren(list);
+  $("csv").hidden = !blocks.length;
+  const next = $("advance");
+  next.hidden = blocks.length === 4;
+  if (blocks.length < 4) {
+    next.textContent =
+      L("Next block · ", "下一局 · ") + keys(lab.order[blocks.length]);
+    if (!blocks.length)
+      report.textContent = L(
+        "Complete a block above to see results.",
+        "完成上方一局后查看成绩。",
+      );
+    return;
+  }
+  const two = pool(blocks, 2),
+    four = pool(blocks, 4);
+  for (const [n, s] of [
+    [2, two],
+    [4, four],
+  ]) {
+    const line = document.createElement("div");
+    line.textContent =
+      n +
+      L(" keys · ", " 选一 · ") +
+      s.correct +
+      "/" +
+      2 * trials +
+      L(" · Median ", " · 中位数 ") +
+      (s.correct ? s.median + " ms" : "—");
+    report.append(line);
+  }
+  const diff = document.createElement("p");
+  diff.id = "difference";
+  if (!two.correct || !four.correct)
+    diff.textContent = L(
+      "No comparison: a mode had no hits.",
+      "有一种模式没有答对，无法比较。",
+    );
+  else {
+    const d = four.median - two.median;
+    diff.textContent =
+      L("4-key minus 2-key median: ", "四选一减二选一：") +
+      four.median +
+      " − " +
+      two.median +
+      " = " +
+      (d > 0 ? "+" : "") +
+      d +
+      " ms. " +
+      (two.correct !== four.correct
+        ? L(
+            "Accuracy differs. Compare hit counts before drawing conclusions.",
+            "两种模式的正确率不同，请结合答对次数解读。",
+          )
+        : d === 0
+          ? L("Equal medians.", "两种模式中位数相同。")
+          : d > 0
+            ? L("Four choices were slower.", "四选一更慢。")
+            : L("Four choices were faster.", "四选一更快。"));
+  }
+  report.append(diff);
+}
+for (const b of orders)
+  b.onclick = () => {
+    if (phase !== "idle" || lab) return;
+    history.replaceState(null, "", "#experiment");
+    lab = { order: labOrder(+b.dataset.first), blocks: [] };
+    $("orders").hidden = true;
+    $("lab").hidden = false;
+    showLab();
+    startBlock();
+  };
+$("advance").onclick = startBlock;
+$("end-lab").onclick = configure;
+$("csv").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([labCSV(lab.blocks)], { type: "text/csv;charset=utf-8" }),
+  );
+  a.download = "hugh-choice-" + lab.order.join("") + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+$("copy-lab").onclick = async () => {
+  const url = publicPage + "#experiment";
+  try {
+    await navigator.clipboard.writeText(url);
+    $("link-state").textContent = L("Copied", "已复制");
+  } catch {
+    $("link-state").textContent = url;
+  }
+};
 window.addEventListener("blur", interrupt);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) interrupt();
 });
 window.addEventListener("hashchange", configure);
 configure();
-if ("serviceWorker" in navigator)
+if (!offlineFile && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});

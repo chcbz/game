@@ -30,3 +30,22 @@ export function score(rows) {
 export function compare(a, b) {
   return Math.sign(a.correct - b.correct || b.median - a.median);
 }
+
+export function labOrder(first) {
+  if (first !== 2 && first !== 4) throw new RangeError("Invalid first block");
+  return [first, 6 - first, 6 - first, first];
+}
+export function pool(blocks, size) {
+  return score(blocks.filter((b) => b.size === size).flatMap((b) => b.rows));
+}
+export function labCSV(blocks) {
+  const lines = ["block,choices,trial,signal,response,status,correct_ms"];
+  blocks.forEach(({ size, rows }, i) =>
+    rows.forEach((r, j) => {
+      lines.push(
+        [i + 1, size, j + 1, r.expected, r.key, r.status, r.ms].join(","),
+      );
+    }),
+  );
+  return lines.join("\r\n") + "\r\n";
+}

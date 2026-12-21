@@ -134,3 +134,47 @@ main h1,
   margin-top: 6px;
   font-variant-numeric: tabular-nums;
 }
+#experiment {
+  background: #e7faf2;
+  overflow-wrap: anywhere;
+}
+#experiment [hidden] {
+  display: none;
+}
+#experiment .btn {
+  margin: 6px 8px 6px 0;
+  padding: 10px 14px;
+}
+#experiment button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+#end-lab,
+#copy-lab {
+  display: block;
+  text-decoration: underline;
+  margin-top: 12px;
+}
+#report {
+  padding: 12px;
+  background: #fff;
+  border: var(--line);
+  border-radius: 14px;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+#report ol {
+  padding-left: 24px;
+}
+#block {
+  margin-top: 12px;
+  font-weight: 800;
+}
+#tiles.fixed:before,
+#tiles.fixed:after {
+  content: "";
+  flex: 1;
+  border: 2px dashed #847a9d;
+  border-radius: 16px;
+  max-width: 205px;
+}
