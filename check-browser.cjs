@@ -60,6 +60,16 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "touch + keyboard duel passed",
         await p.locator("dialog h2").innerText(),
       );
+      await p.evaluate(() =>
+        Object.defineProperty(navigator, "share", {
+          value: async ({ url }) => (window.testLink = url),
+        }),
+      );
+      await p.click("#share");
+      assert.match(
+        await p.evaluate(() => window.testLink),
+        /\/zh\/play\/tug\/#v1\/duel\/2\/\d+$/,
+      );
       const dl = p.waitForEvent("download");
       await p.click("#poster");
       assert.equal((await dl).suggestedFilename(), "party-arena.png");
@@ -102,7 +112,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           .readFileSync("dist/sitemap.xml", "utf8")
           .matchAll(/<loc>([^<]+)/g),
       ].map((x) => new URL(x[1]).pathname);
-      assert.equal(links.length, 26);
+      assert.equal(links.length, 38);
       await page.clock.install();
       for (const path of links) {
         await page.goto(base + path);
@@ -110,7 +120,34 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
           await page.locator('link[rel="canonical"]').getAttribute("href"),
           "https://game.chcbz.net" + path,
         );
-        await page.click("[data-mode=solo]");
+        const deck = await page.evaluate(() => document.body.dataset.deck);
+        const mode = (await page.locator("[data-mode=solo]").count())
+          ? "solo"
+          : (await page.locator("[data-mode=duel]").count())
+            ? "duel"
+            : "cup";
+        await page.click("[data-mode=" + mode + "]");
+        if (mode === "cup") await page.click("#begin");
+        if (deck)
+          assert.ok(
+            deck
+              .split(" ")
+              .includes(
+                await page.evaluate(
+                  () =>
+                    document.querySelector(".room h2").textContent &&
+                    [...document.querySelectorAll("article")].find((a) =>
+                      document
+                        .querySelector(".room h2")
+                        .textContent.includes(
+                          a.querySelector("strong").textContent,
+                        ),
+                    )?.dataset.card,
+                ),
+              ),
+            path,
+          );
+
         await page.click("#start");
         await page.clock.fastForward(2200);
         await page.keyboard.press("a");
@@ -118,7 +155,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         assert.equal(await page.locator("#next").count(), 1, path);
       }
       assert.deepEqual(errors, []);
-      console.log("26 pages: bot, keyboard, canonical and scores passed");
+      console.log("38 pages: bot, keyboard, canonical and scores passed");
     }
   } finally {
     await browser.close();

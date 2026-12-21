@@ -7,7 +7,14 @@
 - public/catalog.js：双语标题、玩法说明。public/engine.js：种子随机、赛程、规则及 CPU。public/arena.js：输入、页面与结算。
 - 本机 localStorage 保存收藏、最近游戏及完成记录，清理站点数据会重置。每日种子按 UTC 日期生成。挑战链接的片段 #v1/模式/人数/种子 是可重放的初始条件，不分享玩家成绩，不是实时房间，也不防作弊。改变随机序列或游戏顺序时需处理链接版本兼容。
 - HTTPS 下首次访问新站会缓存站内静态游戏资源，离线时回退到已缓存版本。存储空间和浏览器设置可能影响离线能力。
-- build.js 生成 26 个独立页面、canonical、互链语言标签、站点地图及离线清单。生产只暴露构建输出。旧版源码位于 public/classic/，旧收藏分数不迁移。
+- build.js 生成 38 个独立页面、canonical、双向语言标签、JSON-LD、站点地图及离线清单。content.js 定义六个场景的游戏池、赛制与中英攻略。每个组合都有固定网址，修改已上线组合顺序将影响挑战回放。旧版入口 /classic/ 不计入双语页数。
+- 站点预览图来自已有站点插画和标题。更改标题时先 npm run build，再用配置了 PLAYWRIGHT_PATH 的 node covers.cjs 重新截图并提交 public/covers，最后重新构建。预览图不预加载到离线缓存。
+
+## 匿名计数
+
+玩家须主动开启，DNT/GPC 优先，默认关闭。仅在正式域名使用同源 POST，Nginx 只记录日期和白名单分类路径，不记录 IP、请求参数、来源网址、挑战种子或浏览器标识。无第三方账户。须在服务器上配套安装 deploy/game.chcbz.net.conf 和 deploy/hugh-games.logrotate，/var/log/hugh-games 应在网站根目录外，按日轮转 28 份。用 node counts-report.js /var/log/hugh-games [YYYY-MM-DD] 输出按日、语言、页面及来源分组的 CSV。
+
+view 是授权后页面展示，setup 是选定比赛，start 是首次有效操作，complete 是有操作的比赛结束，rematch 是点击再来一场，share 是分享面板返回成功或复制链接。invite 和 share 区分挑战链接及普通分享；direct 包含缺失来源的访问。不能推算唯一人数、留存或确定对方已接收分享。不要用自动测试流量推算自然增长。
 
 ## 测试和预览
 

@@ -612,3 +612,127 @@ dialog.playing {
     padding: 10px 11px;
   }
 }
+.collection {
+  background: #a1e0c3;
+}
+.collection h1 {
+  font-size: clamp(32px, 4.3vw, 56px);
+}
+.collection .btn {
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.routes,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.routes a,
+.tools button {
+  border: 2px solid;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #fff;
+  text-decoration: none;
+  font-weight: 720;
+}
+.routes a:hover,
+.tools button:hover,
+.tools button[aria-pressed="true"] {
+  background: var(--sun);
+}
+.tools {
+  margin-top: 32px;
+  align-items: center;
+  font-size: 14px;
+}
+#copied:empty {
+  display: none;
+}
+#copied {
+  overflow-wrap: anywhere;
+}
+.info p {
+  max-width: 75ch;
+}
+.playing[data-rule="clock"] .bar,
+.playing[data-rule="bank"] .bar,
+.playing[data-rule="flash"] .bar,
+.playing[data-rule="reverse"] .bar,
+.playing[data-rule="echo"] .bar {
+  visibility: hidden;
+}
+.meter {
+  display: none;
+  position: relative;
+  width: 78%;
+  max-width: 500px;
+  height: 14px;
+  background: #fff9;
+  border-radius: 20px;
+  border: 2px solid;
+}
+.playing:is(
+    [data-rule="stop"],
+    [data-rule="beat"],
+    [data-rule="dash"],
+    [data-rule="tug"]
+  )
+  .meter:not([hidden]) {
+  display: block;
+}
+.meter i,
+.meter u {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  background: var(--ink);
+}
+.meter u {
+  width: 34px;
+  height: 34px;
+  border: 4px solid;
+  background: transparent;
+}
+[data-rule="beat"] .meter u {
+  width: 20px;
+  height: 20px;
+  background: #fff;
+}
+[data-rule="beat"] .meter {
+  background: linear-gradient(
+    90deg,
+    #fff9 27.5%,
+    #8ae6aa 27.5% 72.5%,
+    #fff9 72.5%
+  );
+}
+[data-rule="tug"] .meter i {
+  border-radius: 5px;
+}
+@media (max-width: 600px) {
+  .routes a {
+    font-size: 14px;
+    flex: 1 0 44%;
+    padding: 10px;
+  }
+  .collection .btn {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .playing .pad b {
+    font-size: clamp(26px, 9vw, 48px);
+  }
+}
+@media (max-height: 460px) {
+  .pad {
+    gap: 12px;
+  }
+  .pad b {
+    font-size: 30px;
+  }
+}

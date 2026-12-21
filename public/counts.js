@@ -1,0 +1,43 @@
+// The event URL consists only of categories. Never send the actual URL, seed or score.
+const { page } = document.body.dataset;
+const key = "hugh-counts";
+const protectedBrowser =
+  navigator.globalPrivacyControl || navigator.doNotTrack === "1";
+export let allowed = false;
+try {
+  allowed = !protectedBrowser && localStorage.getItem(key) === "on";
+} catch {}
+export function consent(yes) {
+  allowed = !protectedBrowser && yes;
+  try {
+    localStorage.setItem(key, allowed ? "on" : "off");
+  } catch {}
+}
+const source = () => {
+  if (location.hash.startsWith("#v1/")) return "invite";
+  if (location.hash === "#shared") return "share";
+  if (!document.referrer) return "direct";
+  const ref = new URL(document.referrer);
+  if (ref.origin === location.origin) return "internal";
+  return /(^|\.)(google|bing|duckduckgo|yahoo|baidu)\./.test(ref.hostname)
+    ? "search"
+    : "other";
+};
+const channel = source();
+export function count(event, mode = "none", game = "none") {
+  if (
+    !allowed ||
+    !navigator.onLine ||
+    navigator.webdriver ||
+    location.origin !== "https://game.chcbz.net"
+  )
+    return;
+  const lang = document.documentElement.lang === "en" ? "en" : "zh";
+  fetch("/_counts/" + [lang, page, channel, event, mode, game].join("/"), {
+    method: "POST",
+    credentials: "omit",
+    referrerPolicy: "origin",
+    keepalive: true,
+  }).catch(() => {});
+}
+count("view");

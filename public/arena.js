@@ -1,3 +1,4 @@
+import { allowed, consent, count } from "./counts.js";
 import { games, modes } from "./catalog.js";
 import {
   newMatch,
@@ -14,6 +15,9 @@ const $ = (s) => document.querySelector(s),
   panel = $("#panel");
 const zh = document.documentElement.lang === "zh-CN",
   L = (en, cn) => (zh ? cn : en);
+const deck = document.body.dataset.deck
+  ? document.body.dataset.deck.split(" ")
+  : undefined;
 const fixed = document.body.dataset.game;
 const modeName = (m) => modes[m][zh ? 1 : 0];
 const title = (id) => games.find((g) => g[0] === id)[zh ? 3 : 2];
@@ -70,6 +74,40 @@ $("#filter").onclick = (e) => {
 refresh();
 const btn = (id, t, c = "dark") =>
   `<button class="btn ${c}" id="${id}">${t}</button>`;
+let audio;
+function unlock() {
+  if (!data.sound || !window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+  } catch {}
+}
+function tone(hz) {
+  if (!data.sound || audio?.state !== "running") return;
+  const osc = audio.createOscillator(),
+    amp = audio.createGain(),
+    now = audio.currentTime;
+  osc.frequency.value = hz;
+  amp.gain.setValueAtTime(0.08, now);
+  amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+  osc.connect(amp).connect(audio.destination);
+  osc.start();
+  osc.stop(now + 0.1);
+}
+function audioLabel() {
+  $("#audio").textContent = data.sound
+    ? L("Sound: on", "音效：开")
+    : L("Sound: off", "音效：关");
+  $("#audio").setAttribute("aria-pressed", !!data.sound);
+}
+audioLabel();
+$("#audio").onclick = () => {
+  data.sound = !data.sound;
+  save();
+  unlock();
+  audioLabel();
+  tone(550);
+};
 function stop() {
   live = false;
   cancelAnimationFrame(raf);
@@ -101,6 +139,42 @@ $("#stats").onclick = () => {
 document
   .querySelectorAll("[data-mode]")
   .forEach((b) => (b.onclick = () => setup(b.dataset.mode)));
+$("#privacy").onclick = () => {
+  box(
+    `<h2>${L("Anonymous counts", "匿名统计")}</h2><p>${L("Optional: help us improve by counting page views, starts, finishes and shares by day, language, page, game, mode and source category. No IDs, IP addresses, scores or full URLs are saved in these counts. We keep up to five weeks on this server. Your choice stays on this device. Browser privacy signals take priority.", "可自愿开启本站统计，按天、语言、页面、玩法、模式和来源类别计数访问、开局、完赛和分享等操作。统计日志不保存身份标识、IP、成绩或完整网址，最多保留五周。偏好仅保存在本机，浏览器禁止追踪设置优先。")}</p>${btn("consent", allowed ? L("Turn off", "关闭统计") : L("Turn on", "开启统计"))}`,
+  );
+  $("#consent").onclick = () => {
+    consent(!allowed);
+    if (allowed) count("view");
+    panel.close();
+    privacyLabel();
+  };
+};
+function privacyLabel() {
+  $("#privacy").textContent = allowed
+    ? L("Counts: on", "统计：开")
+    : L("Counts: off", "统计：关");
+}
+privacyLabel();
+async function share(link, text, field) {
+  try {
+    if (navigator.share)
+      await navigator.share({ title: "Hugh Games", text, url: link });
+    else {
+      await navigator.clipboard.writeText(link);
+      field.textContent = L("Link copied", "链接已复制");
+    }
+    count("share");
+  } catch (e) {
+    if (e.name !== "AbortError") field.textContent = link;
+  }
+}
+$("#send").onclick = () =>
+  share(
+    location.origin + location.pathname + "#shared",
+    document.title,
+    $("#copied"),
+  );
 function setup(mode) {
   if (mode === "cup" || mode === "relay") {
     box(
@@ -111,6 +185,7 @@ function setup(mode) {
 }
 function start(mode, n, seed) {
   m = newMatch(mode, n, seed);
+  count("setup", mode, fixed || "none");
   ready();
 }
 const score = () =>
@@ -119,7 +194,7 @@ const score = () =>
     .map((i) => player(i) + " · " + m.score[i])
     .join("　:　");
 function ready() {
-  r = round(m, fixed);
+  r = round(m, fixed, deck);
   const g = games.find((g) => g[0] === r.id);
   const waiting = m.queue.slice(2).concat(m.waiting);
   box(`<small>${modeName(m.mode)} / ${L("Round", "回合")} ${m.turn + 1}</small>
@@ -138,16 +213,19 @@ function ready() {
   $("#start").onclick = play;
 }
 function play() {
+  unlock();
   panel.className = "playing";
+  panel.dataset.rule = r.id;
+  let lastCue = -4;
   panel.innerHTML = `<button class="exit" aria-label="${L("Pause", "暂停")}">Ⅱ</button>
- <button class="pad p0"><span></span><b></b><em></em></button>
+ <button class="pad p0"><span></span><b></b><div class="meter" aria-hidden="true"><i></i><u></u></div><em></em></button>
  <div class="axis"><small></small><div class="bar"><i></i></div></div>
- <button class="pad p1"><span></span><b></b><em></em></button>`;
+ <button class="pad p1"><span></span><b></b><div class="meter" aria-hidden="true"><i></i><u></u></div><em></em></button>`;
   $(".exit").onclick = pause;
   const pads = [...panel.querySelectorAll(".pad")];
   pads.forEach((pad, i) => {
     pad.disabled = i === 1 && solo();
-    if (r.id === "stop") pad.querySelector("b").className = "track";
+
     pad.querySelector("span").textContent =
       player(m.queue[i]) + " / " + (i ? (solo() ? "CPU" : "L") : "A");
     pad.onpointerdown = (e) => {
@@ -168,10 +246,41 @@ function play() {
     const t = performance.now() - origin;
     update(t);
     if (!live) return;
+    const cue = t < 0 ? Math.floor(t / 600) : 0;
+    if (cue !== lastCue) {
+      tone(cue < 0 ? 290 : 540);
+      lastCue = cue;
+    }
     $(".bar i").style.transform =
       "scaleX(" + (1 - Math.max(t, 0) / r.duration) + ")";
     pads.forEach((pad, i) => {
       const [signal, stat] = view(t, r.p[i]);
+      const meter = pad.querySelector(".meter"),
+        p = r.p[i];
+      meter.hidden = t < 0;
+      if (t >= 0 && ["stop", "beat", "dash", "tug"].includes(r.id)) {
+        const x =
+          r.id === "stop"
+            ? dot(p.tap ?? t)
+            : r.id === "beat"
+              ? Math.abs((t % 600) - 300) / 6
+              : r.id === "dash"
+                ? 5 * p.points
+                : 50 +
+                  Math.max(
+                    -48,
+                    Math.min(48, (p.points - r.p[1 - i].points) * 4),
+                  );
+        meter.firstChild.style.left = x + "%";
+        meter.lastChild.style.left =
+          (r.id === "stop"
+            ? r.target
+            : r.id === "beat"
+              ? 100 - x
+              : r.id === "dash"
+                ? 100
+                : 50) + "%";
+      }
       const b = pad.querySelector("b"),
         em = pad.querySelector("em");
       if (b.textContent !== String(signal)) b.textContent = signal;
@@ -226,22 +335,16 @@ function view(t, p) {
         p.tap !== null ? "✓ " + p.points : t < r.cue ? Math.floor(t) : "×",
         L("Bank before burst", "爆掉前锁定"),
       ];
-    case "stop": {
-      const x = Math.round(dot(p.tap ?? t) / 5),
-        y = Math.round(r.target / 5);
-      return [
-        Array.from({ length: 21 }, (_, i) =>
-          i === x ? "●" : i === y ? "◎" : "·",
-        ).join(""),
-        p.tap !== null ? "✓" : L("Stop on ◎", "停在 ◎"),
-      ];
-    }
     case "clock":
       return [p.tap != null ? "✓" : "GO", r.time + " s"];
-    case "beat": {
-      const i = Math.floor(Math.abs((t % 600) - 300) / 40);
-      return ["●" + "·".repeat(2 * i) + "●", p.points + " / 8"];
+    case "stop": {
+      return [
+        p.tap == null ? "◎" : p.points,
+        p.tap == null ? L("Stop on the ring", "停在目标圈") : "✓",
+      ];
     }
+    case "beat":
+      return [p.points + " / 8", L("Tap at the center", "两点相遇时按下")];
     case "match":
       return [
         ["◆", "●", "▲", "■"][v % 4] +
@@ -272,7 +375,27 @@ function input(i) {
   let t = performance.now() - origin;
   update(t);
   if (!live || t < 0) return;
+  const p = r.p[i],
+    before = p.points,
+    shield = p.shield,
+    tap = p.tap;
   press(r, i, t);
+  if (p.points !== before || p.shield !== shield || p.tap !== tap) {
+    if (!m.started) {
+      count("start", m.mode, r.id);
+      m.started = r.id;
+    }
+    const pad = $(".p" + i);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      pad.animate(
+        [
+          { boxShadow: "inset 0 0 0 9px #fff9" },
+          { boxShadow: "inset 0 0 0 0 transparent" },
+        ],
+        { duration: 130 },
+      );
+    tone(p.points < before && r.id !== "clock" ? 150 : i ? 490 : 390);
+  }
   update(t);
 }
 document.addEventListener("keydown", (e) => {
@@ -305,13 +428,21 @@ function finish() {
       side < 0
         ? L("Draw", "平局")
         : player(m.queue[side]) + L(" wins", " 获胜");
-  const detail =
-    r.id === "clock"
+  const detail = ["flash", "reverse"].includes(r.id)
+    ? r.p.map((p) =>
+        p.tap == null
+          ? "—"
+          : p.tap < r.cue
+            ? L("Early", "抢跑")
+            : Math.round(p.tap - r.cue) + " ms",
+      )
+    : r.id === "clock"
       ? r.p.map((p) => (p.tap == null ? "—" : Math.abs(p.points) + " ms"))
       : r.p.map((p) => p.points);
   award(m, side);
   data.recent = [r.id, ...data.recent.filter((x) => x !== r.id)].slice(0, 6);
   if (m.champ != null) {
+    if (m.started) count("complete", m.mode, m.started);
     data.played++;
     if (m.mode === "daily" && m.seed === dailySeed()) {
       if (!data.days.includes(day())) data.days.push(day());
@@ -323,14 +454,21 @@ function finish() {
   }
   save();
   const over = m.champ != null;
+  tone(over ? 880 : 660);
   const heading = over
     ? "♛ " + player(m.champ) + L(" wins!", " 夺冠！")
     : victor;
   box(`<small>${title(r.id)} · ${r.id === "clock" ? L("Timing error", "时间误差") : L("Round", "本局")} ${detail.join(" : ")} ${r.id === "echo" ? " / " + r.count : ""}</small>
  <h2>${heading}</h2><div class="stand">${m.score.map((s, i) => `<span>${player(i)} <b>${s}</b></span>`).join("")}</div>
+ ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + " · " + m.queue.slice(0, 2).map(player).join(" / ") + "</p>" : ""}
  <p>${btn("next", over ? L("New match", "再来一场") : L("Next round", "下一回合"))}</p>
  ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + "<p><output></output></p>" : ""}`);
-  $("#next").onclick = () => (over ? setup(m.mode) : ready());
+  $("#next").onclick = () => {
+    if (over) {
+      count("rematch", m.mode, r.id);
+      setup(m.mode);
+    } else ready();
+  };
   if (!over) return;
   const link =
     location.origin +
@@ -341,23 +479,7 @@ function finish() {
     m.score.length +
     "/" +
     m.seed;
-  $("#share").onclick = async () => {
-    try {
-      if (navigator.share)
-        await navigator.share({
-          title: "Hugh Games",
-          text: heading,
-          url: link,
-        });
-      else {
-        await navigator.clipboard.writeText(link);
-        $("output").textContent = L("Link copied", "挑战链接已复制");
-      }
-    } catch {
-      const field = $("output");
-      if (field) field.textContent = link;
-    }
-  };
+  $("#share").onclick = () => share(link, heading, $("output:not(#copied)"));
   $("#poster").onclick = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 960;
@@ -395,7 +517,7 @@ if (invite) {
   if (
     (["cup", "relay"].includes(mode) ? +n >= 3 : +n === 2) &&
     +seed <= 4294967295 &&
-    (!fixed || ["duel", "solo"].includes(mode))
+    document.querySelector(`[data-mode="${mode}"]`)
   ) {
     $("#language").href += location.hash;
     box(

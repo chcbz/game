@@ -53,8 +53,7 @@ export function award(m, side) {
     else m.queue = [w, ...m.queue.slice(2), l];
   } else if (m.score[w] === 2) m.champ = w;
 }
-export function round(m, fixed) {
-  const ids = games.map((g) => g[0]);
+export function round(m, fixed, ids = games.map((g) => g[0])) {
   const id = fixed || shuffle(ids, random(m.seed))[m.turn % ids.length];
   const rng = random((m.seed ^ Math.imul(m.turn + 1, 2654435761)) >>> 0);
   const cue = 1300 + Math.floor(rng() * 2700),
@@ -105,6 +104,7 @@ export function press(r, side, t) {
   switch (r.id) {
     case "flash":
     case "reverse":
+      p.tap = t;
       p.points = t < r.cue ? -1 : 1;
       r.end = t < r.cue ? 1 - side : side;
       break;

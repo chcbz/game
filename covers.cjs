@@ -1,0 +1,51 @@
+// Render the site's own HTML headings and existing SVG at social-preview size.
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1200, height: 630 },
+    });
+    fs.mkdirSync("public/covers", { recursive: true });
+    const art = fs.readFileSync("public/duo.svg", "utf8");
+    const urls = Array.from(
+      fs
+        .readFileSync("dist/sitemap.xml", "utf8")
+        .matchAll(/<loc>([^<]+)<\/loc>/g),
+      (m) => new URL(m[1]).pathname,
+    );
+    for (const u of urls) {
+      const html = fs.readFileSync("dist" + u + "index.html", "utf8");
+      const pick = (re) => html.match(re)[1];
+      const file = path.basename(pick(/property="og:image" content="([^"]+)"/));
+      const title = pick(/<h1>(.*?)<\/h1>/),
+        zh = u.startsWith("/zh/");
+      const caption =
+        pick(/<title>(.*?) \| Hugh Games/).split(/ – | · /)[1] ||
+        pick(/<div class="tag">(.*?)<\/div>/);
+      await page.setContent(
+        `<!doctype html><html lang="${zh ? "zh" : "en"}"><style>body{color:#211e2c;margin:0;padding:56px;box-sizing:border-box;background:${html.includes('data-deck=""') ? "#ffda58" : "#a1e0c3"};border:14px solid;height:630px;font:800 36px system-ui}svg{position:absolute;right:22px;top:140px;width:535px;transform:rotate(-5deg)}h1{font-size:${title.length > 23 ? 57 : 74}px;line-height:1.02;letter-spacing:-.045em;margin:0;width:590px;text-wrap:balance}main{height:355px;display:flex;flex-direction:column;justify-content:center;gap:26px}small{font-size:29px;max-width:550px}b{display:inline-block;background:#211e2c;color:white;border-radius:18px;padding:14px 28px;font-size:26px}</style>⚡ Hugh Games<main><h1>${title}</h1><small>${caption}</small></main>${art}<b>${zh ? "即点即玩" : "Play free"} ↗ game.chcbz.net</b></html>`,
+      );
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(
+        await page.evaluate(
+          () =>
+            document.querySelector("h1").getBoundingClientRect().top > 105 &&
+            document.querySelector("small").getBoundingClientRect().bottom <
+              480,
+        ),
+        file,
+      );
+      await page.screenshot({ path: "public/covers/" + file });
+    }
+    console.log("Rendered", urls.length, "cards");
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

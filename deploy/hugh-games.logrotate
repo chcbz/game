@@ -1,0 +1,10 @@
+/var/log/hugh-games/counts.log {
+ daily
+ rotate 28
+ maxage 28
+ missingok
+ ifempty
+ compress
+ delaycompress
+ copytruncate
+}

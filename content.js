@@ -1,0 +1,191 @@
+// A collection is a playable preset. Keep its ID and game order stable for shared links.
+export const collections = [
+  {
+    slug: "same-phone-games",
+    ids: "tug dash flash stop",
+    modes: ["duel", "solo"],
+    name: ["One phone", "一部手机"],
+    title: ["2 Player Games on One Phone", "一部手机双人游戏"],
+    intro: [
+      "Put your phone flat between you. Orange plays at the bottom, violet at the top. Both players can tap at once.",
+      "把手机平放在桌上，两人面对面坐。下方按橙色，上方按紫色，两侧能同时点击。",
+    ],
+    how: [
+      "Try Power Pull first. Each person taps with one finger for five seconds. If either score stays at zero, move your fingers away from the screen edges and try again.",
+      "先玩能量拔河。每人用一根手指连点五秒，如果一方始终是零分，试着把手指移到屏幕中间，避开边缘手势。",
+    ],
+    tip: [
+      "Rotate to landscape to play side by side instead. You share this screen, so there is no room code or second download.",
+      "想并排玩就把手机横过来。两人共用这块屏幕，不需要房间号，也不用另一人下载。",
+    ],
+  },
+  {
+    slug: "same-keyboard-games",
+    ids: "beat match odd guard",
+    modes: ["duel", "solo"],
+    name: ["One keyboard", "共用键盘"],
+    title: ["Two Player Games on One Keyboard", "同键盘双人小游戏"],
+    intro: [
+      "Share a laptop: A on the left, L on the right. These games reward timing, not key mashing.",
+      "两个人共用一台电脑，左边按 A，右边按 L。这组游戏比节奏和判断，不拼手速。",
+    ],
+    how: [
+      "Use the physical A and L positions on a QWERTY keyboard. Release between taps: holding a key does not repeat. Press Esc if you need to restart the round.",
+      "按标准键盘 A 和 L 所在的位置，每次都要松开再按，长按不会连发。需要重开本局时按 Esc。",
+    ],
+    tip: [
+      "In Beat Drop, watch the dots, not your opponent’s hand. In Shield Shift, check your current shield before switching.",
+      "节拍碰撞看两点的距离，不要跟着对手的手走。护盾切换先看自己的形状，已经匹配就不用按。",
+    ],
+  },
+  {
+    slug: "couples-games",
+    ids: "bank clock stop echo",
+    modes: ["duel", "solo"],
+    name: ["Couples", "情侣约会"],
+    title: ["Quick Games for Couples", "情侣约会小游戏"],
+    intro: [
+      "Waiting for your order? Try a quiet face-off in timing, memory and nerve. No frantic tapping or sound needed.",
+      "等餐时来一场安静的对决。比默契、记忆和胆量，不用开声音，也不用疯狂敲桌子。",
+    ],
+    how: [
+      "Pick Cash Out to see who plays it safe. Or start Blind Timer, count silently and compare how early or late each of you stopped.",
+      "先试见好就收，看看谁更敢等。也可以从盲计时开始，分别默数，再比较两人提前或延后了多少。",
+    ],
+    tip: [
+      "For a rematch, swap sides. Want to try apart? Share the challenge after the match to replay the same setup independently, not live.",
+      "再战时交换座位。想异地玩？赛后分享挑战，两人可以分别重玩相同开局，不是实时连线。",
+    ],
+  },
+  {
+    slug: "family-games",
+    ids: "echo match stop odd",
+    modes: ["duel", "relay"],
+    name: ["Family", "家庭"],
+    title: ["Family Games on One Screen", "家庭同屏小游戏"],
+    intro: [
+      "Mix memory, shapes, aim and numbers. Play a pair or pass the screen around a family group of three to eight.",
+      "把记忆、图形、瞄准和奇偶判断混在一起。两人直接对战，三到八人轮流上场。",
+    ],
+    how: [
+      "For a warm-up, open Echo Count and count the flashes aloud together. Wait for GO before entering your answers. Then replay silently.",
+      "热身时选闪光记忆，一起大声数闪光，看到 GO 再各自按出次数。第二次改成默数。",
+    ],
+    tip: [
+      "In rotation, give everyone a number first. The winner keeps the orange seat for the next match and the next challenger takes violet.",
+      "轮换时先给每人分配号码。胜者下一局坐橙色位，下一位挑战者用紫色位。",
+    ],
+  },
+  {
+    slug: "party-games",
+    ids: "reverse tug bank dash flash",
+    modes: ["relay", "cup"],
+    name: ["Game night", "朋友聚会"],
+    title: ["Party Games for 3–8 Friends", "3–8 人聚会游戏"],
+    intro: [
+      "One device runs the whole party. Keep the winner at the table or draw a single-elimination bracket.",
+      "用一台设备组织整场聚会。可以让胜者继续守擂，也可以随机抽签，打一场单败淘汰赛。",
+    ],
+    how: [
+      "Number everyone in seating order. For five players, a cup takes four decisive rounds. Three people skip the opening round; the winner joins them in the semifinals.",
+      "按座位给每个人编号。五人淘汰赛只需四场分出胜负的对局。首轮三人轮空，另外两人争夺最后一个半决赛名额。",
+    ],
+    tip: [
+      "Choose Winner stays for more turns. First to three wins for 3–4 people, or one less than the group size for 5–8. Draws do not eliminate anyone.",
+      "想多玩几次就选轮换擂台。三四人先赢三场，五到八人需要赢到总人数减一的场数。平局不淘汰。",
+    ],
+  },
+  {
+    slug: "team-building-games",
+    ids: "clock beat guard match reverse",
+    modes: ["cup", "relay"],
+    name: ["Team break", "团队破冰"],
+    title: ["Team Icebreakers for Small Groups", "小团队破冰游戏"],
+    intro: [
+      "Run a break for three to eight colleagues. Assign numbers, draw opponents and let the screen handle the score.",
+      "三到八位同事用一块屏幕就能开赛。先分编号，再抽取对手，由游戏自动计分。",
+    ],
+    how: [
+      "For eight people, start a cup: four opening matches, two semifinals and one final. Pick one host to call out the next pair from the waiting list.",
+      "八个人可以打四场首轮、两场半决赛和一场决赛。指定一人当主持，照着等候名单喊下一组上场。",
+    ],
+    tip: [
+      "For mixed experience levels, let everyone practise Blind Timer once. Finish with the downloadable score card, which uses player numbers rather than names.",
+      "新手多时先用盲计时热身一次。结束后下载战绩卡，记录的是玩家编号，不需要收集姓名。",
+    ],
+  },
+];
+export const tips = {
+  flash: [
+    "Two-player reaction test",
+    "双人反应速度测试",
+    "The countdown ending is not the signal. Wait through the dots. A negative result means a false start, not a faster reaction.",
+    "倒数结束不是抢拍信号。等省略号变成 GO。负数表示抢跑，不是反应更快。",
+  ],
+  tug: [
+    "5-second tapping race",
+    "五秒手速对决",
+    "Alternate quick presses with full releases. The knot shows the lead, but only the total at the five-second mark counts.",
+    "按下后要彻底松开，再连续按。绳结显示领先方向，最终只比五秒结束时的总次数。",
+  ],
+  stop: [
+    "Precision timing game",
+    "移动靶瞄准挑战",
+    "Watch the first pass to learn the speed. The dot returns from the edge, so you can wait for a better angle. A perfect stop earns 1,000 points.",
+    "先观察第一趟的速度。圆点到边缘会折返，可以等下一次靠近目标再按。正中靶心是 1000 分。",
+  ],
+  bank: [
+    "Push-your-luck game",
+    "胆量与时机挑战",
+    "A small locked score beats a burst. Both sides share the same deadline. If both wait too long, neither scores.",
+    "提前锁定的小分也能赢过爆掉的零分。双方共享同一个截止时刻，两人都错过就平局。",
+  ],
+  beat: [
+    "Two-player rhythm game",
+    "双人节奏挑战",
+    "Each beat lasts 600 milliseconds. Aim within 135 ms of the midpoint. Only your first press counts per beat, so skip a missed beat instead of chasing it.",
+    "每拍 600 毫秒，中心时刻前后 135 毫秒内算命中。每拍只算第一次按键，错过了就等下一拍。",
+  ],
+  echo: [
+    "Flash counting game",
+    "闪光计数记忆游戏",
+    "Count the bright bursts, not the gaps. If the answer is five, four and six are equally close. Tapping while the lights flash does not count.",
+    "只数亮起的瞬间。如果答案是五，按四次和六次的误差一样。闪光阶段按键不会计入。",
+  ],
+  odd: [
+    "Odd number reflex game",
+    "奇数反应挑战",
+    "Look for 1, 3, 5 and 7. Skip even numbers: not pressing scores zero, while a wrong tap costs a point.",
+    "只找 1、3、5、7。偶数不按得零分，按错却会扣一分。",
+  ],
+  reverse: [
+    "Reverse reaction test",
+    "反向反应测试",
+    "The first GO is a decoy. Keep your finger off the screen until STOP. Switch to Quick Draw afterward to test how fast you change rules.",
+    "第一个 GO 是干扰项。等到 STOP 才能按。接着玩闪电抢拍，试试能不能马上切换规则。",
+  ],
+  match: [
+    "Shape matching game",
+    "图形配对挑战",
+    "Compare the outlines, not their positions. A diamond and a square are different. You have one decision per pair.",
+    "比较轮廓，菱形和正方形算不同图形。每对只有一次判断机会。",
+  ],
+  clock: [
+    "Blind stopwatch challenge",
+    "盲按秒表挑战",
+    "Start counting only when GO appears. A tap 100 ms early ties a tap 100 ms late. Missing the deadline loses to any recorded time.",
+    "从 GO 出现才开始数。提前 100 毫秒和延后 100 毫秒误差相同。超时没按会输给任何有效成绩。",
+  ],
+  dash: [
+    "20-tap speed challenge",
+    "20 次连点竞速",
+    "The race ends immediately on tap 20. If nobody gets there in seven seconds, the higher count wins. Holding a key is not a shortcut.",
+    "第 20 次有效按键会立刻结束比赛。七秒内没人达标就比次数，长按不会自动连发。",
+  ],
+  guard: [
+    "Shape switching game",
+    "图形护盾挑战",
+    "The large shape is the target and the smaller one is your shield. Your shield carries over to the next second. If they already match, do nothing.",
+    "大图形是目标，小图形是护盾。护盾会保留到下一秒，如果已经相同就不要按。",
+  ],
+};

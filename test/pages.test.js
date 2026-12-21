@@ -1,0 +1,69 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import { collections, tips } from "../content.js";
+import { games } from "../public/catalog.js";
+import { newMatch, round } from "../public/engine.js";
+const dir = mkdtempSync(tmpdir() + "/hugh-check-");
+execFileSync(process.execPath, ["build.js", dir]);
+const read = (p) => readFileSync(dir + p, "utf8");
+test("unique titles, valid language pairs, metadata, real game links and covers", () => {
+  const paths = [...read("/sitemap.xml").matchAll(/<loc>([^<]+)/g)].map(
+    (x) => new URL(x[1]).pathname,
+  );
+  assert.equal(new Set(paths).size, 38);
+  const titles = new Set(),
+    covers = new Set();
+  for (const p of paths) {
+    const html = read(p + "index.html");
+    const url = "https://game.chcbz.net" + p;
+    const meta = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
+    assert.equal(meta.url, url);
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    assert.ok(
+      html.includes('property="og:image" content="' + meta.image + '"'),
+    );
+    const img = readFileSync(dir + new URL(meta.image).pathname);
+    assert.equal(img.readUInt32BE(16), 1200);
+    assert.equal(img.readUInt32BE(20), 630);
+    covers.add(meta.image);
+    titles.add(html.match(/<title>([^<]+)/)[1]);
+    for (const link of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g))
+      assert.ok(paths.includes(link[1]) || link[1] === "/classic/", link[1]);
+    const slug = p.replace(/^\/zh\//, "/");
+    for (const [lang, root] of [
+      ["en", ""],
+      ["zh-CN", "/zh"],
+      ["x-default", ""],
+    ])
+      assert.ok(
+        html.includes(
+          'hreflang="' +
+            lang +
+            '" href="https://game.chcbz.net' +
+            root +
+            slug +
+            '"',
+        ),
+      );
+  }
+  assert.equal(titles.size, 38);
+  assert.equal(covers.size, 38);
+});
+test("each preset is reproducible, playable and has a distinct game set", () => {
+  const ids = games.map(([id]) => id);
+  assert.ok(ids.every((id) => tips[id].length === 4));
+  const sets = new Set();
+  for (const c of collections) {
+    const deck = c.ids.split(" ");
+    assert.ok(deck.every((id) => ids.includes(id)));
+    sets.add(deck.slice().sort().join(","));
+    const m = newMatch(c.modes[0], 4, 690);
+    const sample = deck.map((_, turn) => round({ ...m, turn }, null, deck).id);
+    assert.deepEqual(sample.slice().sort(), deck.slice().sort());
+    assert.equal(round(m, null, deck).id, sample[0]);
+  }
+  assert.equal(sets.size, collections.length);
+});
