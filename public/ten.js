@@ -28,7 +28,10 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
   function load() {
     target = readTarget(location.hash.replace(/^#widget\/ten\//, "#ten/"));
     lang.href =
-      base + (target || location.hash === "#embed" ? location.hash : "");
+      base +
+      (target || location.hash === "#embed" || location.hash === "#pause"
+        ? location.hash
+        : "");
     goal.hidden = !target;
     choose(target?.mode ?? mode);
     if (!target) return;
@@ -55,6 +58,85 @@ export function installTen({ $, box, btn, L, count, share, data, save }) {
     };
   load();
   window.addEventListener("hashchange", load);
+  const clip = $("#pause video");
+  if (clip) {
+    const toggle = $("#pause-toggle"),
+      blind = $("#pause-blind"),
+      result = $("#pause-score");
+    clip.controls = false;
+    const send = $("#pause-share");
+    toggle.hidden = blind.hidden = send.hidden = false;
+    send.onclick = () =>
+      share(
+        location.origin + location.pathname + "#pause",
+        L("Can you pause at 10.000 seconds?", "你能刚好停在 10.000 秒吗？") +
+          " · Hugh Games",
+        $("#pause-link"),
+        true,
+      );
+    const again = L("Replay", "再试一次");
+    function stop(showResult = false) {
+      if (clip.paused) return;
+      // Seek to the middle of the selected 30 fps frame. A timestamp exactly
+      // on the boundary can present the previous frame on some decoders.
+      const frame = Math.floor(clip.currentTime * 30);
+      clip.pause();
+      toggle.textContent = again;
+      if (!showResult || frame >= 360) {
+        result.textContent = showResult
+          ? L("Timer finished", "计时已结束")
+          : "";
+        return;
+      }
+      clip.currentTime = (frame + 0.5) / 30;
+      const ms = Math.round((frame * 1000) / 30);
+      result.textContent =
+        seconds(ms) +
+        " s · " +
+        (ms === 10000
+          ? L("On target!", "正中目标！")
+          : (ms < 10000 ? L("Early by ", "提前 ") : L("Late by ", "晚了 ")) +
+            errorMs(ms) +
+            " ms");
+    }
+    const togglePlayback = async () => {
+      if (!clip.paused) return stop(true);
+      result.textContent = "";
+      toggle.textContent = L("Pause", "暂停");
+      try {
+        if (clip.error) clip.load();
+        clip.currentTime = 0;
+        await clip.play();
+      } catch (e) {
+        if (e.name === "AbortError") return;
+        result.textContent = L(
+          "Video unavailable. Try the stopwatch instead.",
+          "视频加载失败，可直接玩秒表。",
+        );
+        toggle.textContent = again;
+      }
+    };
+    clip.onclick = toggle.onclick = togglePlayback;
+    clip.onended = () => {
+      toggle.textContent = again;
+      result.textContent = L(
+        "Try pausing before 12 seconds.",
+        "请在 12 秒前暂停。",
+      );
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+    });
+    new MutationObserver(() => {
+      if ($("#panel").open) stop();
+    }).observe($("#panel"), { attributes: true, attributeFilter: ["open"] });
+    blind.onclick = () => {
+      stop();
+      if (target) reset();
+      choose("blind");
+      play();
+    };
+  }
   $("#ten").onclick = play;
   $("#ten").disabled = false;
 

@@ -132,6 +132,19 @@ for (const zh of [false, true]) {
     const picks = group
       ? group.ids.split(" ").map((id) => games.find((g) => g[0] === id))
       : games;
+    const pause = ten && {
+      "@type": "VideoObject",
+      name: L("Pause the video at 10 seconds", "暂停在 10 秒挑战"),
+      description: L(
+        "Pause the original 30 fps clip when the timer reads 10.000, then try the blind stopwatch.",
+        "秒表显示 10.000 时暂停这段每秒 30 帧的原片，再试试盲计时。",
+      ),
+      inLanguage: lang,
+      contentUrl: origin + "/pause/" + lang.slice(0, 2) + ".mp4",
+      thumbnailUrl: origin + "/pause/" + lang.slice(0, 2) + ".jpg",
+      duration: "PT15S",
+      uploadDate: "2026-12-21",
+    };
     const meta = {
       "@context": "https://schema.org",
       "@type": test ? "WebApplication" : item ? "VideoGame" : "CollectionPage",
@@ -141,6 +154,7 @@ for (const zh of [false, true]) {
       description: desc,
       image: cover,
       isAccessibleForFree: true,
+      ...(pause && { video: pause }),
       ...(offline && {
         associatedMedia: {
           "@type": "MediaObject",
@@ -214,7 +228,7 @@ for (const zh of [false, true]) {
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
- <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}
+ <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
  <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
@@ -228,6 +242,7 @@ for (const zh of [false, true]) {
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${daily ? '<output id="daily-link"></output>' : ""}
+ ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a>` : ""}
  <div class="hint">${party ? L("3–8 players · Play in pairs using A and L or touch", "3–8 人轮流对战 · 按 A、L 或触屏") : daily ? L("Tap orange or press A · Daily reset at 00:00 UTC", "点橙色或按 A · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("First press starts the clock", "首次按下开始计时") : reaction ? L("Solo test · Wait for GO before pressing", "单人测试 · 看到 GO 再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
  ${
@@ -305,6 +320,19 @@ for (const zh of [false, true]) {
  <h3>${L("How do I replay a friend’s challenge without Wi-Fi?", "没网时，怎么重玩好友分享的比赛？")}</h3>
  <p>${L("Copy a match link before you go offline. In the downloaded file’s main menu, expand “Play a challenge link offline”, paste the link and check the game and mode. This restores the starting setup, not the scores. Solo stopwatch, CPS and reaction test targets aren’t included.", "出发前先复制好友发来的比赛链接。打开已下载的文件，在主菜单展开「离线打开挑战链接」，粘贴后核对游戏和模式。复现的是比赛开局，不同步分数，不支持单人秒表、手速和反应测试目标。")}</p>
  <a href="${origin + base}party-games/#v1/cup/5/513">${L("Example: 5-player knockout draw · #513", "示例：5 人淘汰赛签表 · #513")} ↗</a>
+ </section>`
+     : ""
+ }
+ ${
+   pause
+     ? `<section class="info" id="pause">
+ <video controls muted playsinline disableremoteplayback disablepictureinpicture preload="none" width="1080" height="1920" aria-label="${pause.name}" poster="${new URL(pause.thumbnailUrl).pathname}" src="${new URL(pause.contentUrl).pathname}"></video>
+ <div><h2>${pause.name}</h2>
+ <p>${L("Tap the video to play, then tap again at 10.000. The timer runs for 12 seconds. Play muted or download with sound.", "点视频播放，在 10.000 秒再点一次。数字只显示到第 12 秒，无需声音。")}</p>
+ <output id="pause-score"></output>
+ <div class="actions"><button class="btn dark" id="pause-toggle" hidden>${L("Play clip", "播放挑战")}</button><button class="btn" id="pause-blind" hidden>${L("Try blind", "试试盲计时")}</button><button hidden class="btn" id="pause-share">${L("Share clip link", "分享挑战")}</button></div><output id="pause-link"></output>
+ <small>${L("At 30 frames per second, 9.967 and 10.033 are one frame away. Playback lag can affect the result. This does not count toward your stopwatch best.", "原片每秒 30 帧，9.967 和 10.033 都只差一帧。播放延迟会影响结果，不计入秒表最佳纪录。")}</small><br>
+ <a href="${new URL(pause.contentUrl).pathname}" download="hugh-games-pause-${lang}.mp4">${L("Download the 15s vertical video", "下载 15 秒竖屏视频")} ↓ MP4</a></div>
  </section>`
      : ""
  }

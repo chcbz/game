@@ -96,7 +96,12 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
     covers.add(meta.image);
     titles.add(html.match(/<title>([^<]+)/)[1]);
     for (const link of html.matchAll(/<a [^>]*href="(\/[^"]*)"/g))
-      assert.ok(paths.includes(link[1]) || link[1] === "/classic/", link[1]);
+      assert.ok(
+        paths.includes(link[1]) ||
+          link[1] === "/classic/" ||
+          (meta.video && link[1] === new URL(meta.video.contentUrl).pathname),
+        link[1],
+      );
     const slug = p.replace(/^\/zh\//, "/");
     for (const [lang, root] of [
       ["en", ""],
@@ -165,4 +170,37 @@ test("both offline guides point to the same versioned desktop download", () => {
       ),
     );
   }
+});
+
+test("pause clips are localized, downloadable and never precached", () => {
+  for (const [root, lang] of [
+    ["/", "en"],
+    ["/zh/", "zh"],
+  ]) {
+    const html = read(root + "10-second-challenge/index.html");
+    const { video } = JSON.parse(
+      html.match(/application\/ld\+json">([^<]+)/)[1],
+    );
+    const src = "/pause/" + lang + ".mp4";
+    assert.equal(video.contentUrl, "https://game.chcbz.net" + src);
+    assert.equal(video.duration, "PT15S");
+    assert.equal(
+      video.thumbnailUrl,
+      "https://game.chcbz.net/pause/" + lang + ".jpg",
+    );
+    assert.ok(html.includes('href="' + src + '" download'));
+    assert.ok(html.includes('src="' + src + '"'));
+    assert.ok(html.includes('preload="none"'));
+    assert.equal(
+      readFileSync(dir + src)
+        .subarray(4, 8)
+        .toString(),
+      "ftyp",
+    );
+    assert.equal(
+      readFileSync(dir + "/pause/" + lang + ".jpg").readUInt16BE(0),
+      0xffd8,
+    );
+  }
+  assert.doesNotMatch(read("/sw.js"), /\.mp4|\.jpg/);
 });

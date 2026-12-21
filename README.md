@@ -10,6 +10,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
+| [Pause the video at 10 seconds](https://game.chcbz.net/10-second-challenge/#pause) | [10 秒视频暂停挑战](https://game.chcbz.net/zh/10-second-challenge/#pause) | Stop on the one frame that reads 10.000, then try the blind timer. |
 | [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Measure bursts and endurance from 1 to 60 seconds. |
 | [10 second spacebar counter](https://game.chcbz.net/cps-test/#cps/10/space/60) | [10 秒空格键挑战](https://game.chcbz.net/zh/cps-test/#cps/10/space/60) | Can you beat 60 presses? |
 | [60 second right click test](https://game.chcbz.net/cps-test/#cps/60/right/240) | [60 秒右键测速](https://game.chcbz.net/zh/cps-test/#cps/60/right/240) | Compare your first and last 10 seconds. |
@@ -34,6 +35,14 @@ https://game.chcbz.net/party-games/#v1/cup/5/513
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
 **[Make a 6-second reaction replay](https://game.chcbz.net/play/reverse/)** · [生成 6 秒竖屏回放](https://game.chcbz.net/zh/play/flash/) — Finish a quick duel with two valid taps in the last round. Make and save a vertical clip with the millisecond gap and a QR challenge. On supported browsers only; nothing is posted for you.
+
+### 15-second pause challenge · 竖屏暂停挑战
+
+[Play in your browser](https://game.chcbz.net/10-second-challenge/#pause) · [中文试玩](https://game.chcbz.net/zh/10-second-challenge/#pause) · [English MP4](https://game.chcbz.net/pause/en.mp4) · [中文 MP4](https://game.chcbz.net/pause/zh.mp4)
+
+The original 30 fps clip shows 09.967 → 10.000 → 10.033. Browser playback can skip frames; video results are separate from the stopwatch record. Open the page first, then press play. The video is not included in the offline cache.
+
+制作脚本及分发文案见 [media](media/README.md)。使用支持 HTTP Range 的服务器运行 `node check-pause.cjs`，核对播放、相邻三帧、盲计时切换、分享链接和下载文件。只读本地的 Python 简易 HTTP 服务器不支持按范围定位视频，不能代替 Nginx 做本项验证。
 
 ### Free games for blogs and classrooms · 免费网页小游戏组件
 

@@ -1,0 +1,80 @@
+#pause {
+  display: grid;
+  grid-template-columns: minmax(180px, 300px) 1fr;
+  gap: 26px;
+  align-items: center;
+  scroll-margin-top: 12px;
+}
+#pause video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--sun);
+  border: var(--line);
+  border-radius: 20px;
+}
+#pause video:not([controls]) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#pause-score {
+  display: block;
+  font-weight: 850;
+  font-size: 19px;
+  min-height: 1.6em;
+  font-variant-numeric: tabular-nums;
+}
+#pause .actions {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+#pause .btn {
+  font-size: 16px;
+  padding: 12px 15px;
+}
+#pause a {
+  display: inline-block;
+  margin-top: 14px;
+}
+@media (max-width: 740px) {
+  #pause {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px;
+  }
+  #pause video {
+    width: min(100%, 27dvh);
+    margin: auto;
+  }
+  #pause h2 {
+    font-size: 23px;
+  }
+  #pause p {
+    margin: 8px 0;
+  }
+  #pause .btn {
+    font-size: 14px;
+    padding: 10px;
+  }
+  #pause-score {
+    font-size: 16px;
+  }
+}
+#pause .btn[hidden] {
+  display: none;
+}
+#pause-jump {
+  display: inline-block;
+  font-size: 16px;
+  text-decoration: underline;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+#pause-link {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#pause .actions {
+  gap: 8px;
+}
