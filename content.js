@@ -238,10 +238,10 @@ export const tips = {
     "倒数结束不是抢拍信号。等省略号变成 GO，两人各有 2.2 秒按键。比如 A 用了 218 毫秒、L 用了 247 毫秒，A 领先 29 毫秒。四舍五入到毫秒后相同算平局。换边再测一次，看看键盘或屏幕是否影响结果。",
   ],
   tug: [
-    "5-second tapping race",
-    "五秒手速对决",
-    "Alternate quick presses with full releases. The knot shows the lead, but only the total at the five-second mark counts.",
-    "按下后要彻底松开，再连续按。绳结显示领先方向，最终只比五秒结束时的总次数。",
+    "2 Player Tapping Game & 5-Second Click Battle",
+    "双人点击拔河与五秒手速对决",
+    "Play a two-player tapping game on the same phone or keyboard. Wait for the countdown to disappear, then tap your half as fast as you can. Release between presses. The knot shows the lead, but only the total at five seconds counts.",
+    "两人在同一部手机或同一个键盘上玩点击拔河。倒数消失后，在各自一侧快速连点，每次按下后要松开。绳结显示领先方向，最终只比五秒结束时的总次数。",
   ],
   stop: [
     "Precision timing game",

@@ -151,7 +151,7 @@ test("hero priority and module hints match the active tool only", () => {
     const preloads = [
       ...html.matchAll(/rel="modulepreload" href="\/(\w+)\.js"/g),
     ].map((m) => m[1]);
-    const expected = ["counts", "engine", "catalog", "keys"];
+    const expected = ["counts", "engine", "catalog", "keys", "pull"];
     if (path.endsWith("/reaction-time-test/")) expected.push("reaction");
     if (path.endsWith("/10-second-challenge/")) expected.push("ten");
     if (path.endsWith("/daily-challenge/")) expected.push("daily");

@@ -83,7 +83,13 @@ export function round(m, fixed, ids = games.map((g) => g[0])) {
     target,
     values,
     duration,
-    p: [0, 1].map(() => ({ points: 0, tap: null, shield: false, slot: -1 })),
+    p: [0, 1].map(() => ({
+      points: 0,
+      tap: null,
+      shield: false,
+      slot: -1,
+      ...(id === "tug" && { bins: [0, 0, 0, 0, 0] }),
+    })),
     tick: 0,
   };
 }
@@ -110,7 +116,7 @@ export function advance(r, t) {
 // Keep the seeded game timeline (including bot moves) unchanged after that frame.
 export function signalTime(r, origin, now, frame = false) {
   const t = now - origin;
-  const clock = r.id === "clock";
+  const clock = r.id === "clock" || r.id === "tug";
   if (!clock && r.id !== "flash" && r.id !== "reverse") return t;
   const cue = clock ? 0 : r.cue;
   if (r.shownAt == null) {
@@ -139,6 +145,9 @@ export function press(r, side, t) {
       p.shield = !p.shield;
       break;
     case "tug":
+      p.bins[Math.floor(t / 1000)]++;
+      p.points++;
+      break;
     case "dash":
       p.points++;
       if (r.id === "dash" && p.points === 20) r.end = side;

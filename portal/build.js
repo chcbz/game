@@ -9,6 +9,7 @@ const files = new Map();
 for (const asset of [
   "arena.js",
   "keys.js",
+  "pull.js",
   "clip.js",
   "bracket.js",
   "catalog.js",

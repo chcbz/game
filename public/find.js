@@ -18,7 +18,8 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     link.href = url;
     link.textContent = title;
     if (link.pathname.endsWith("/same-keyboard-games/"))
-      terms += " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";
+      terms +=
+        " 2 player keyboard rollover test change keys 双键同按 键盘冲突测试 改键";
     if (link.pathname.endsWith("/offline-games/"))
       terms +=
         " pocket single file html games github download offline game pack 单文件 离线游戏 下载 电脑离线";
@@ -39,7 +40,9 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
   );
   add(
     base + "pause-at-10/",
-    zh ? "暂停在 10 秒 · 双人视频挑战" : "Pause at 10 seconds · Video challenge",
+    zh
+      ? "暂停在 10 秒 · 双人视频挑战"
+      : "Pause at 10 seconds · Video challenge",
     "pause at 10 seconds video challenge two player frame 10.000 双人视频挑战 10秒暂停挑战 视频暂停 帧",
     "Ⅱ",
   );
@@ -62,7 +65,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
   const more = {
     flash: "2 player two player reaction time test 双人反应速度测试",
     beat: "100 bpm rhythm music 节奏 音乐",
-    tug: "click speed tug of war 手速",
+    tug: "2 player tapping game click speed clicking challenge tug of war 手速 双人点击拔河 逐秒节奏",
     dash: "tap race 手速",
     echo: "memory 记忆",
     clock: "stopwatch 秒表",

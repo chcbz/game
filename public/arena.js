@@ -1,4 +1,5 @@
 import { allowed, consent, count } from "./counts.js";
+import { readPull, schedule, showPull, total } from "./pull.js";
 import { controls } from "./keys.js";
 import { games, modes } from "./catalog.js";
 import {
@@ -43,7 +44,11 @@ const dailySeed = () => Number(day().replaceAll("-", ""));
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const solo = () => ["solo", "daily"].includes(m.mode);
 const player = (i) =>
-  solo() && i === 1 ? "CPU" : L("Player ", "玩家 ") + (i + 1);
+  solo() && i === 1
+    ? m.pull
+      ? L("Pace", "节奏")
+      : "CPU"
+    : L("Player ", "玩家 ") + (i + 1);
 let m,
   r,
   raf,
@@ -362,6 +367,12 @@ const score = () =>
     .join("　:　");
 const currentRound = () =>
   round(m, m.preset?.fixed ?? fixed, m.preset?.deck ?? deck);
+function startPull(bins) {
+  m = newMatch("solo", 2, 0);
+  m.pull = bins;
+  count("setup", "solo", "tug");
+  ready();
+}
 function ready() {
   r = currentRound();
   const g = games.find((g) => g[0] === r.id);
@@ -381,6 +392,17 @@ function ready() {
  ${waiting.length ? `<small>${L("Waiting", "等候中")} · ${waiting.map(player).join(" / ")}</small>` : ""}
  <p>${btn("start", L("Start round", "开始回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}`);
+  if (m.pull) {
+    $(".room small").textContent = L("5 s · Pace challenge", "5 秒 · 节奏挑战");
+    $(".room p").textContent =
+      L("Beat ", "超过 ") +
+      total(m.pull) +
+      L(
+        " taps. Purple replays each second evenly: ",
+        " 次即胜。紫方按每秒次数匀速回放：",
+      ) +
+      m.pull.join(" / ");
+  }
   if (m.mode === "cup") showBracket(m);
   $("#change-keys").onclick = keys.open;
   $("#start").onclick = play;
@@ -400,7 +422,7 @@ function play() {
     pad.disabled = i === 1 && solo();
 
     pad.querySelector("span").textContent =
-      i && solo() ? "CPU" : player(m.queue[i]) + " / " + keys.name(i);
+      i && solo() ? player(1) : player(m.queue[i]) + " / " + keys.name(i);
     pad.onpointerdown = (e) => {
       e.preventDefault();
       input(i, e.timeStamp);
@@ -411,7 +433,7 @@ function play() {
     };
   });
   $(".axis small").textContent = title(r.id) + "  /  " + score();
-  actions = solo() ? bot(r, m.seed + m.turn) : [];
+  actions = m.pull ? schedule(m.pull) : solo() ? bot(r, m.seed + m.turn) : [];
   origin = performance.now() + 1800;
   live = true;
   function tick() {
@@ -495,7 +517,7 @@ function view(t, p) {
             : r.p[0].points === r.p[1].points
               ? "="
               : solo()
-                ? "CPU"
+                ? player(1)
                 : keys.name(1)) +
           " +" +
           Math.abs(r.p[0].points - r.p[1].points),
@@ -622,6 +644,30 @@ function finish() {
       side < 0
         ? L("Draw", "平局")
         : player(m.queue[side]) + L(" wins", " 获胜");
+  const pullNames = r.id === "tug" ? m.queue.slice(0, 2).map(player) : null;
+  if (m.pull) {
+    const diff = r.p[0].points - r.p[1].points;
+    if (m.started) count("complete", "solo", "tug");
+    box(`<small>${L("5 s · Pace challenge", "5 秒 · 节奏挑战")}</small>
+      <h2>${diff === 0 ? L("Draw", "平局") : diff > 0 ? L("You win!", "挑战成功！") : L("Pace wins", "未超过目标")}</h2>
+      <p>${r.p[0].points} : ${r.p[1].points} · ${L("Gap: ", "相差 ") + Math.abs(diff) + L(" taps", " 次")}</p>
+      ${btn("pull-retry", L("Race again", "再比一次"))}`);
+    showPull({
+      anchor: $("#pull-retry"),
+      round: r,
+      names: pullNames,
+      solo: true,
+      L,
+      share,
+      zh,
+    });
+    const bins = m.pull;
+    $("#pull-retry").onclick = () => {
+      count("rematch", "solo", "tug");
+      startPull(bins);
+    };
+    return;
+  }
   const reaction = r.id === "flash" || r.id === "reverse";
   const split =
     reaction && r.p.every((p) => p.tap != null && p.tap >= r.cue)
@@ -678,7 +724,7 @@ function finish() {
  ${!over ? "<p>" + L("Up next: ", "下一局：") + title(currentRound().id) + (m.score.length > 2 ? " · " + m.queue.slice(0, 2).map(player).join(" / ") : "") + "</p>" : ""}
  <p>${btn("next", over ? (m.preset ? L("Replay link", "重玩此挑战") : L("New match", "再来一场")) : L("Next round", "下一回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}
- ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + "<p><output></output></p>" : ""}`);
+ ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + '<p><output id="share-result"></output></p>' : ""}`);
   if (m.mode === "cup") showBracket(m);
   $("#next").onclick = () => {
     if (over) {
@@ -688,6 +734,16 @@ function finish() {
       else setup(m.mode);
     } else ready();
   };
+  if (pullNames)
+    showPull({
+      anchor: $("#next").parentElement,
+      round: r,
+      names: pullNames,
+      solo: solo(),
+      L,
+      share,
+      zh,
+    });
   if (!over) return;
   const isDaily = m.mode === "daily";
   const link =
@@ -711,7 +767,7 @@ function finish() {
             m.score.join(":") +
             L(" · Your turn!", " · 轮到你了！")
         : name + " · " + heading + L(" Can you beat that?", " 你能赢吗？"),
-      $(".room output"),
+      $("#share-result"),
       isDaily,
     );
   const code = document.createElement("canvas");
@@ -719,7 +775,7 @@ function finish() {
   code.id = "challenge-code";
   const prompt = L("Scan to replay this match", "扫码挑战同一场");
   code.setAttribute("aria-label", prompt);
-  const output = $(".room output");
+  const output = $("#share-result");
   const poster = $("#poster");
   poster.disabled = true;
   const replay =
@@ -777,6 +833,24 @@ function finish() {
         gap,
       ].forEach((line, i) => c.fillText(line, 64, 595 + 60 * i, 455));
     }
+    if (pullNames && m.mode === "duel") {
+      c.font = "bold 32px sans-serif";
+      c.fillText(L("Last round · 5 s", "最后一局 · 5 秒"), 64, 595, 455);
+      r.p.forEach((p, i) =>
+        c.fillText(
+          pullNames[i] +
+            " · " +
+            p.points +
+            L(" taps", " 次") +
+            " · " +
+            (p.points / 5).toFixed(1) +
+            " CPS",
+          64,
+          655 + i * 60,
+          455,
+        ),
+      );
+    }
     if (code.isConnected) {
       c.drawImage(code, 550, 432);
       c.font = "bold 28px sans-serif";
@@ -791,6 +865,16 @@ function finish() {
     a.download = "party-arena.png";
     a.click();
   };
+}
+if (!portable && fixed === "tug") {
+  function openPull() {
+    const bins = readPull(location.hash);
+    if (!bins || panel.open) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    startPull(bins);
+  }
+  window.addEventListener("hashchange", openPull);
+  openPull();
 }
 const invite = location.hash.match(
   /^#v1\/(duel|solo|daily|relay|cup)\/([2-8])\/(\d{1,10})$/,

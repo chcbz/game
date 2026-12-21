@@ -22,6 +22,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [60 second right click test](https://game.chcbz.net/cps-test/#cps/60/right/240) | [60 秒右键测速](https://game.chcbz.net/zh/cps-test/#cps/60/right/240) | Compare your first and last 10 seconds. |
 | [Beat Drop](https://game.chcbz.net/play/beat/) | [100 BPM 节奏挑战](https://game.chcbz.net/zh/play/beat/) | Hit all eight beats when the dots meet. |
 | [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
+| [Beat 30 taps in 5 seconds](https://game.chcbz.net/play/tug/#pull/9-7-6-5-3) | [五秒点击挑战](https://game.chcbz.net/zh/play/tug/#pull/3-5-6-7-9) | Race a changing pace, then send your own five one-second counts to a friend. |
 | [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Draw a 3–8 player bracket, share it or save it as a PNG. |
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
@@ -111,6 +112,10 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
 [Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 48 个游戏页面、两个视频页和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求、视频、视频海报和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
+
+## 双人点击拔河
+
+[五秒拔河](https://game.chcbz.net/zh/play/tug/) 从倒数结束实际显示的第一帧起算，每人可在每局结束后查看逐秒次数与全局平均 CPS。表格下的节奏挑战只分享选中一方的五个整数（每秒 0–99 次，合计须大于零），不保存按键序列。好友打开 #pull/9-7-6-5-3 之类的链接，单局对战逐秒匀速回放；不改写擂台战绩。标准整场分享和二维码仍用 #v1/ 链接。运行 `node check-pull.cjs` 检查逐秒回放、胜平负、断网和分享。
 
 ## 双人反应时间
 

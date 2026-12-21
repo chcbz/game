@@ -26,6 +26,7 @@ const source = () => {
     location.hash.startsWith("#blind3/") ||
     (page === "pause-at-10" && frameGoal(location.hash) !== null) ||
     location.hash.startsWith("#rt5/") ||
+    (page === "tug" && location.hash.startsWith("#pull/")) ||
     location.hash.startsWith("#cps/")
   )
     return "invite";
