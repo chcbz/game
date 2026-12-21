@@ -71,6 +71,17 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     await p.waitForURL(base + "/zh/play/beat/");
     await p.click("#find");
     await p.waitForSelector("#find-list a");
+    for (const query of [
+      "spacebar counter 10 seconds",
+      "60 second right click",
+      "空格键计数器",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(
+        await p.locator("#find-list a").evaluate((a) => a.pathname),
+        "/zh/cps-test/",
+      );
+    }
     await p.fill("#query", "cps");
     await p.click("#find-list a");
     await p.waitForURL(base + "/zh/cps-test/");

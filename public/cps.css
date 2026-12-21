@@ -1,0 +1,113 @@
+#cps-duration {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#cps-duration button {
+  padding: 8px 11px;
+  font-variant-numeric: tabular-nums;
+}
+#pace-list {
+  display: grid;
+  gap: 9px;
+}
+#pace-list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  padding: 14px;
+  border: var(--line);
+  border-radius: 14px;
+  background: #fffaf1;
+}
+#pace-list button:hover,
+#pace-list button:focus-visible {
+  background: var(--sun);
+}
+#pace-list b {
+  white-space: nowrap;
+}
+#cps-race {
+  display: grid;
+  gap: 6px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+#cps-race progress {
+  width: 100%;
+  height: 17px;
+  accent-color: #ee6638;
+}
+#cps-race progress + progress {
+  accent-color: #8959ff;
+}
+#cps-breakdown {
+  margin: 12px auto;
+  font-variant-numeric: tabular-nums;
+}
+#cps-breakdown summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.cps-bins span {
+  overflow-wrap: normal;
+}
+@media (max-width: 600px) {
+  #cps-duration button {
+    font-size: 14px;
+    padding: 8px 6px;
+  }
+  #pace-list button {
+    font-size: 15px;
+    padding: 12px;
+  }
+  #cps-race {
+    font-size: 14px;
+  }
+}
+#make-pace {
+  background: #f5f1ff;
+  padding: 14px;
+  border: var(--line);
+  border-radius: 14px;
+  margin-top: 12px;
+}
+#make-pace summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.pace-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.pace-inputs label {
+  flex: 1 0 95px;
+  font-size: 15px;
+}
+.pace-inputs input,
+.pace-inputs select {
+  display: block;
+  border: 2px solid;
+  border-radius: 10px;
+  background: white;
+  padding: 8px;
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  margin-top: 4px;
+  color: inherit;
+}
+#pace-link {
+  overflow-wrap: anywhere;
+}
+#cps-practice:disabled {
+  visibility: hidden;
+}
+#pace-go:disabled,
+#pace-share:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

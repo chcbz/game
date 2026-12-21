@@ -1,6 +1,8 @@
 export function readGoal(hash) {
   const match =
-    /^#cps\/(1|5|10)\/(mouse|touch|pen|space)\/([1-9]\d{0,5})$/.exec(hash);
+    /^#cps\/(1|5|10|30|60)\/(mouse|right|touch|pen|space)\/([1-9]\d{0,5})$/.exec(
+      hash,
+    );
   return match
     ? { seconds: +match[1], input: match[2], taps: +match[3] }
     : null;
@@ -24,11 +26,38 @@ export function hit(run, input, now) {
   return true;
 }
 
-export const rate = (run) => (run.taps / run.seconds).toFixed(1);
+export const rate = (run) => {
+  const value = run.taps / run.seconds;
+  return value.toFixed(value > 0 && value < 0.1 ? 2 : 1);
+};
+
+// Compare with an even pace, not an invented second-by-second friend replay.
+export function paceAt(goal, elapsed) {
+  const duration = goal.seconds * 1000;
+  return Math.floor(
+    (goal.taps * Math.min(duration, Math.max(0, elapsed))) / duration,
+  );
+}
+
+export function intervals(run) {
+  const width = run.seconds <= 10 ? 1 : run.seconds / 6;
+  const groups = [];
+  for (let i = 0; i < run.seconds; i += width) {
+    const taps = run.bins.slice(i, i + width).reduce((sum, n) => sum + n, 0);
+    groups.push({
+      from: i,
+      to: i + width,
+      taps,
+      cps: rate({ seconds: width, taps }),
+    });
+  }
+  return groups;
+}
 
 export function installCps({ $, box, btn, L, count, share, data, save }) {
   const names = {
-    mouse: L("Mouse", "鼠标"),
+    mouse: L("Left click", "鼠标左键"),
+    right: L("Right click", "鼠标右键"),
     touch: L("Touch", "触屏"),
     pen: L("Pen", "触控笔"),
     space: L("Space bar", "空格键"),
@@ -91,6 +120,61 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
       if (goal && +b.dataset.seconds !== seconds) reset();
       choose(+b.dataset.seconds);
     };
+  function raceTarget(hash) {
+    history.replaceState(null, "", hash);
+    loadGoal();
+    play();
+  }
+  for (const preset of document.querySelectorAll("[data-pace]")) {
+    preset.disabled = false;
+    preset.onclick = () => raceTarget(preset.dataset.pace);
+  }
+  // Keep edits local until the player starts a challenge or explicitly shares.
+  const maker = $("#make-pace");
+  if (maker) {
+    const input = $("#pace-input"),
+      duration = $("#pace-time"),
+      taps = $("#pace-taps");
+    const go = $("#pace-go"),
+      send = $("#pace-share"),
+      output = $("#pace-link");
+    for (const [key, label] of Object.entries(names))
+      input.add(new Option(label, key));
+    for (const b of choices)
+      duration.add(new Option(b.dataset.seconds, b.dataset.seconds));
+    duration.value = "10";
+    const hash = () =>
+      "#cps/" + duration.value + "/" + input.value + "/" + taps.value;
+    function update() {
+      const target = readGoal(hash());
+      go.disabled = send.disabled = !target;
+      output.textContent = "";
+      $("#pace-rate").textContent = target
+        ? rate(target) + " CPS"
+        : L(
+            "Enter a whole number from 1 to 999999.",
+            "请输入 1 到 999999 之间的整数。",
+          );
+    }
+    maker.oninput = update;
+    update();
+    go.onclick = () => raceTarget(hash());
+    send.onclick = () => {
+      const target = readGoal(hash());
+      if (!target) return;
+      share(
+        location.origin + location.pathname + hash(),
+        names[target.input] +
+          " · " +
+          target.taps +
+          L(" presses in ", " 次 / ") +
+          target.seconds +
+          " s · Hugh Games",
+        output,
+        true,
+      );
+    };
+  }
   start.onclick = play;
   start.disabled = false;
 
@@ -100,13 +184,38 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
     count("setup", "solo", "none");
     box(`<strong id="cps-clock">${seconds}.0 s</strong>
       <button id="cps-pad"><b>0</b><span>${L("Press to start", "按下开始")}</span></button>
-      <p id="cps-help">${target ? L("Use ", "请使用 ") + names[target.input] : L("Click, tap or press Space", "鼠标点击、触屏或按空格")}</p>
+      ${
+        target
+          ? `<div id="cps-race">
+        <progress aria-label="${L("Your presses", "实际次数")}" max="${target.taps}" value="0"></progress>
+        <progress aria-label="${L("Even pace", "匀速目标")}" max="${target.taps}" value="0"></progress>
+        <span>${L("Target: ", "目标：")}${target.taps} · ${rate(target)} CPS</span></div>`
+          : ""
+      }
+      <p id="cps-help">${target ? L("Use ", "请使用 ") + names[target.input] : L("Left or right click, tap or press Space", "鼠标左键、右键、触屏或按空格")}</p>
       ${target ? btn("cps-practice", L("Switch input · practice only", "换输入方式 · 自由练习"), "") : ""}`);
     const pad = $("#cps-pad"),
       timer = $("#cps-clock"),
       help = $("#cps-help");
     const label = pad.querySelector("span"),
       score = pad.querySelector("b");
+    const race = $("#cps-race");
+    function pace(elapsed) {
+      if (!race) return;
+      const par = paceAt(target, elapsed);
+      const delta = run.taps - par;
+      const [actual, expected, status] = race.children;
+      actual.value = run.taps;
+      expected.value = par;
+      status.textContent =
+        L("Even pace: ", "匀速目标：") +
+        par +
+        " / " +
+        target.taps +
+        " · " +
+        (delta > 0 ? "+" : "") +
+        delta;
+    }
     const active = () => pad.isConnected && $("#panel").open;
     let raf;
     const cleanup = () => {
@@ -140,6 +249,7 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
         play();
       };
     }
+    let lastTick = -1;
     function tick() {
       if (!active()) return cleanup();
       if (document.hidden) return cancel();
@@ -149,11 +259,16 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
         finish(run, target);
         return;
       }
-      timer.textContent = (Math.ceil(left / 100) / 10).toFixed(1) + " s";
+      const tenths = Math.ceil(left / 100);
+      if (tenths !== lastTick) {
+        lastTick = tenths;
+        timer.textContent = (tenths / 10).toFixed(1) + " s";
+        pace(run.seconds * 1000 - left);
+      }
       raf = requestAnimationFrame(tick);
     }
     function press(input, e) {
-      if (!active() || !names[input]) return;
+      if (!active() || !Object.hasOwn(names, input)) return;
       if (input !== run.input && run.input) {
         help.textContent = L("Use only ", "本次仅计入 ") + names[run.input];
         return;
@@ -163,16 +278,20 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
         if (practice) practice.disabled = true;
         count("start", "solo", "none");
         label.textContent = names[input];
-        help.textContent = L("Keep going!", "继续！");
+
         raf = requestAnimationFrame(tick);
       }
+      const message = L("Keep going!", "继续！");
+      if (help.textContent !== message) help.textContent = message;
       score.textContent = run.taps;
+      pace(e.timeStamp - run.start);
     }
     pad.onpointerdown = (e) => {
-      if (e.button !== 0 || !e.isPrimary) return;
+      const right = e.pointerType === "mouse" && e.button === 2;
+      if ((!right && e.button !== 0) || !e.isPrimary) return;
       e.preventDefault();
       pad.focus({ preventScroll: true });
-      press(e.pointerType, e);
+      press(right ? "right" : e.pointerType, e);
     };
     pad.onkeydown = (e) => {
       if (e.code !== "Space") return;
@@ -197,13 +316,23 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
         : delta > 0
           ? L("Ahead by ", "领先 ") + delta
           : L("Behind by ", "落后 ") + -delta;
-    const peak = Math.max(...run.bins);
+    const groups = intervals(run);
+    const peak = Math.max(...groups.map((g) => g.taps));
+    const width = groups[0].to;
+    const long = width > 1;
+    const breakdown = long
+      ? `<details id="cps-breakdown">
+      <summary>${L("View every second", "查看逐秒次数")}</summary>
+      ${groups.map((g) => `<p><strong>${g.from + 1}–${g.to} s</strong> · ${g.cps} CPS<br>${run.bins.slice(g.from, g.to).join(" · ")}</p>`).join("")}
+      </details>`
+      : "";
     box(`<small>${names[run.input]} · ${run.seconds} s · ${run.taps}${L(" taps", " 次")}</small>
       <h2 id="cps-score">${rate(run)} CPS</h2>
       ${target ? `<strong id="cps-comparison">${versus}</strong>` : ""}
       <p>${L("Device best", "本机最佳")} · ${best} CPS</p>
-      <strong>${L("Taps each second", "每秒点击次数")}</strong>
-      <div class="cps-bins">${run.bins.map((n) => `<span>${n}<meter min="0" max="${peak}" value="${n}"></meter></span>`).join("")}</div>
+      <strong>${long ? L("CPS per " + width + " seconds", "每 " + width + " 秒的平均 CPS") : L("Taps each second", "每秒点击次数")}</strong>
+      <div class="cps-bins">${groups.map((g) => `<span>${long ? g.cps : g.taps}<meter aria-label="${g.from + 1}–${g.to} s" min="0" max="${peak}" value="${g.taps}"></meter>${long ? `<small>${g.to}s</small>` : ""}</span>`).join("")}</div>
+      ${breakdown}
       ${btn("cps-retry", L("Test again", "再测一次"))}
       ${btn("cps-share", L("Challenge friends", "挑战好友"), "")}
       <p><small>${L("Link includes input, time and tap count.", "链接包含输入方式、时长和次数。")}</small><output id="cps-link"></output></p>`);

@@ -20,6 +20,9 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     if (link.pathname.endsWith("/offline-games/"))
       terms +=
         " pocket single file html games github download offline game pack 单文件 离线游戏 下载 电脑离线";
+    if (link.pathname.endsWith("/cps-test/"))
+      terms +=
+        " click speed test right click spacebar counter space bar 1 5 10 30 60 seconds 鼠标右键测速 空格键计数器 10秒 30秒 60秒";
     entries.push({ link, terms: normalize(terms), icon, id });
   };
   const base = zh ? "/zh/" : "/";

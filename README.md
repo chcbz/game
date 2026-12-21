@@ -10,7 +10,9 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
-| [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Compare 1, 5 and 10 seconds with the same input. |
+| [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Measure bursts and endurance from 1 to 60 seconds. |
+| [10 second spacebar counter](https://game.chcbz.net/cps-test/#cps/10/space/60) | [10 秒空格键挑战](https://game.chcbz.net/zh/cps-test/#cps/10/space/60) | Can you beat 60 presses? |
+| [60 second right click test](https://game.chcbz.net/cps-test/#cps/60/right/240) | [60 秒右键测速](https://game.chcbz.net/zh/cps-test/#cps/60/right/240) | Compare your first and last 10 seconds. |
 | [Beat Drop](https://game.chcbz.net/play/beat/) | [100 BPM 节奏挑战](https://game.chcbz.net/zh/play/beat/) | Hit all eight beats when the dots meet. |
 | [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
 | [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Draw a 3–8 player bracket, share it or save it as a PNG. |
@@ -80,6 +82,8 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) 提供看表与盲计时，比较两次按下的事件时间戳之差，用四舍五入后的毫秒数计算离 10 秒的绝对误差，分别保留最佳成绩。挑战链接 #ten/visible/9970 或 #ten/blind/10030 携带模式和用时。用 node check-ten.cjs 验证计时、分享、触屏、键盘与断网重玩。
 
 三款单人测试在结算时生成 1080×1350 PNG 成绩卡，二维码内容与「挑战好友」链接一致，不上传成绩、图片或个人历史。跨设备无法使用指定输入时，CPS 玩家可以改为自由练习，不与原目标比较。check-cps.cjs 与 check-reaction.cjs 会下载并检查图片；如已在测试环境安装 pngjs、jsqr，可设置 VERIFY_QR=1 逐张解码核对链接。
+
+[自定义手速挑战](https://game.chcbz.net/zh/cps-test/#pace) 可在 1、5、10、30、60 秒内选择鼠标左键、右键、触屏、触控笔或空格键。选择时长和次数即可发起目标，不需要已有成绩。橙条表示自己的完成进度，紫条表示匀速目标，并非实时联机。30/60 秒局分六段显示平均 CPS，可展开逐秒次数。运行 node check-pace.cjs 检查自定义分享、输入隔离、分段统计与断网挑战；REAL_TIME=1 时用真实时钟跑 60 秒右键局。
 
 CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按秒分桶，不接受长按连发和混合输入。本机最佳按时长和输入方式分别保存。挑战链接的 #cps/秒数/输入方式/点击数 片段是可编辑目标，不是认证纪录；未包含在匿名计数中。使用 node check-cps.cjs 验证键盘、鼠标、触屏、分享和离线测试。
 

@@ -91,8 +91,8 @@ for (const zh of [false, true]) {
           )
         : cps
           ? L(
-              "Click Speed Test (CPS) – 1, 5 & 10 Seconds",
-              "CPS 手速测试 · 鼠标连点、手机与空格键测速",
+              "CPS Test & Spacebar Counter – 1 to 60 Seconds",
+              "CPS 手速测试 · 1–60 秒鼠标左右键、空格键与触屏测速",
             )
           : reaction
             ? L(
@@ -214,7 +214,7 @@ for (const zh of [false, true]) {
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
- <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">
+ <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
  <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
@@ -224,7 +224,7 @@ for (const zh of [false, true]) {
  <p>${item || group ? desc : L("One phone. Two rivals. Who’s staying on top?", "手机往桌上一放，面对面开战。谁能守住擂台？")}</p>
  ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button><a href="#desktop"><strong>${L("Desktop HTML download", "电脑单文件下载")} ↓</strong></a></div>` : ""}
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
- ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
+ ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Start test", "开始测试")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Start test", "开始测试")} ↗</button>` : ""}${(group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
  ${daily ? '<output id="daily-link"></output>' : ""}
@@ -242,6 +242,45 @@ for (const zh of [false, true]) {
    })
    .join("")}</tbody></table>
  <p>${L("For six players, two opening winners join two players with byes in the semifinals. Eight players need four quarterfinals, two semifinals and one final. Save the image at any stage. Its QR code replays the original draw, not a live score.", "六人赛的首轮两名胜者与两名轮空者进入半决赛。八人赛则有四场四分之一决赛、两场半决赛和一场决赛。随时可保存对阵图，扫码能从头重玩同一签表，不同步比分。")}</p></section>`
+     : ""
+ }
+ ${
+   cps
+     ? `<section class="info" id="pace">
+ <h2>${L("Can you keep a steady pace?", "你能保持匀速吗？")}</h2>
+ <p>${L("Pick a target. The orange bar counts your presses; purple shows an even pace toward the target, not another player’s live taps. A positive gap means you’re ahead.", "选一个目标。橙条是你的实际次数，紫条是按目标匀速推进的次数，并非对方实时操作。差值为正表示领先。")}</p>
+ <div id="pace-list">${[
+   [
+     "10/space/60",
+     L("10 second spacebar counter", "10 秒空格键挑战"),
+     L("60 presses", "60 次"),
+   ],
+   [
+     "30/touch/150",
+     L("30 second tap test", "30 秒触屏挑战"),
+     L("150 taps", "150 次"),
+   ],
+   [
+     "60/right/240",
+     L("60 second right click test", "60 秒鼠标右键挑战"),
+     L("240 clicks", "240 次"),
+   ],
+ ]
+   .map(
+     ([hash, caption, total]) =>
+       `<button disabled data-pace="#cps/${hash}"><span>${caption}</span><b>${total} ↗</b></button>`,
+   )
+   .join("")}</div>
+ <details id="make-pace"><summary>${L("Create a custom challenge", "自定义手速挑战")}</summary>
+ <div class="pace-inputs">
+ <label>${L("Input", "输入方式")}<select id="pace-input"></select></label>
+ <label>${L("Seconds", "秒数")}<select id="pace-time"></select></label>
+ <label>${L("Total presses", "目标次数")}<input type="number" inputmode="numeric" id="pace-taps" required min="1" max="999999" step="1" value="50"></label>
+ </div>
+ <strong id="pace-rate"></strong>
+ <div class="actions"><button id="pace-go" class="btn dark" disabled>${L("Play target", "开始挑战")}</button><button id="pace-share" class="btn" disabled>${L("Invite friends", "邀请好友")}</button></div>
+ <output id="pace-link"></output></details>
+ <p>${L("For a 60 second CPS test, compare your first and last 10 seconds. For example, 50 clicks in the first block and 40 in the last means your pace went from 5 to 4 CPS. These are practice targets, not rankings.", "60 秒 CPS 测试可以对比开头和结尾的 10 秒。例如第一段点击 50 次，最后一段点击 40 次，手速就从每秒 5 次降到了 4 次。以上均为练习目标，不代表排名。")}</p></section>`
      : ""
  }
  ${

@@ -1,8 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newRun, hit, readGoal, rate } from "../public/cps.js";
+import {
+  newRun,
+  hit,
+  readGoal,
+  rate,
+  intervals,
+  paceAt,
+} from "../public/cps.js";
 test("CPS locks input, counts the first press and excludes the deadline", () => {
-  for (const seconds of [1, 5, 10]) {
+  for (const seconds of [1, 5, 10, 30, 60]) {
     const r = newRun(seconds, "space");
     assert.equal(hit(r, "mouse", 200), false);
     assert.equal(r.start, null);
@@ -29,4 +36,30 @@ test("CPS bounded invitation and decimal rate", () => {
     "#cps/5/mouse/-1",
   ])
     assert.equal(readGoal(h), null);
+});
+
+test("CPS compares against whole taps on a bounded, even pace", () => {
+  const target = readGoal("#cps/30/touch/150");
+  for (let i = 0; i <= 30; i++) assert.equal(paceAt(target, 1000 * i), i * 5);
+  assert.equal(paceAt(target, -10), 0);
+  assert.equal(paceAt(target, 10999.99), 54);
+  assert.equal(paceAt(target, 30010), 150);
+  assert.equal(rate(readGoal("#cps/60/right/1")), "0.02");
+  assert.equal(readGoal("#cps/61/right/1"), null);
+});
+test("long tests preserve empty seconds and keep right clicks separate", () => {
+  for (const seconds of [30, 60]) {
+    const run = newRun(seconds);
+    assert.ok(hit(run, "right", 100));
+    assert.equal(hit(run, "mouse", 120), false);
+    assert.ok(hit(run, "right", seconds * 1000 + 99.9));
+    const chunks = intervals(run);
+    assert.equal(chunks.length, 6);
+    assert.deepEqual(
+      chunks.map((g) => g.taps),
+      [1, 0, 0, 0, 0, 1],
+    );
+    assert.equal(chunks[0].cps, seconds === 30 ? "0.2" : "0.1");
+    assert.equal(chunks[5].to, seconds);
+  }
 });
