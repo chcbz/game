@@ -100,7 +100,8 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
     count("setup", "solo", "none");
     box(`<strong id="cps-clock">${seconds}.0 s</strong>
       <button id="cps-pad"><b>0</b><span>${L("Press to start", "按下开始")}</span></button>
-      <p id="cps-help">${target ? L("Use ", "请使用 ") + names[target.input] : L("Click, tap or press Space", "鼠标点击、触屏或按空格")}</p>`);
+      <p id="cps-help">${target ? L("Use ", "请使用 ") + names[target.input] : L("Click, tap or press Space", "鼠标点击、触屏或按空格")}</p>
+      ${target ? btn("cps-practice", L("Switch input · practice only", "换输入方式 · 自由练习"), "") : ""}`);
     const pad = $("#cps-pad"),
       timer = $("#cps-clock"),
       help = $("#cps-help");
@@ -131,6 +132,14 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
     observer.observe($("#panel"), { childList: true });
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("blur", cancel);
+    const practice = $("#cps-practice");
+    if (practice) {
+      practice.onclick = () => {
+        cleanup();
+        reset();
+        play();
+      };
+    }
     function tick() {
       if (!active()) return cleanup();
       if (document.hidden) return cancel();
@@ -151,6 +160,7 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
       }
       if (!hit(run, input, e.timeStamp)) return;
       if (run.taps === 1) {
+        if (practice) practice.disabled = true;
         count("start", "solo", "none");
         label.textContent = names[input];
         help.textContent = L("Keep going!", "继续！");
@@ -208,16 +218,36 @@ export function installCps({ $, box, btn, L, count, share, data, save }) {
       count("rematch", "solo", "none");
       play();
     };
+    const link =
+      location.origin +
+      location.pathname +
+      "#cps/" +
+      run.seconds +
+      "/" +
+      run.input +
+      "/" +
+      run.taps;
+    const anchor = $("#cps-link");
+    import("./score-card.js")
+      .then(({ offerCard }) =>
+        offerCard(anchor, link, L, {
+          score: rate(run) + " CPS",
+          title: L("Click speed test", "手速测试"),
+          detail:
+            names[run.input] +
+            "  /  " +
+            run.seconds +
+            " s  /  " +
+            run.taps +
+            L(" taps", " 次"),
+          prompt: L("Can you beat my pace?", "你能点得更快吗？"),
+          file: "cps",
+        }),
+      )
+      .catch(() => {}); // Keep text sharing available with an incomplete cache.
     $("#cps-share").onclick = () =>
       share(
-        location.origin +
-          location.pathname +
-          "#cps/" +
-          run.seconds +
-          "/" +
-          run.input +
-          "/" +
-          run.taps,
+        link,
         names[run.input] +
           " · " +
           run.seconds +

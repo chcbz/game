@@ -135,9 +135,22 @@ export function installTest({ $, box, btn, L, count, share, data, save }) {
       <p>${btn("send-target", L("Challenge friends", "挑战好友"), "")}</p>
       <small>${L("Challenge links include your median only.", "挑战链接仅附带本次中位数。")}</small>
       <p><output id="result-link"></output></p>`);
+    const link = location.origin + location.pathname + "#rt5/" + median;
+    const anchor = $("#result-link");
+    import("./score-card.js")
+      .then(({ offerCard }) =>
+        offerCard(anchor, link, L, {
+          score: median + " ms",
+          title: L("Reaction time", "反应速度测试"),
+          detail: L("Median of 5 trials", "5 次测试 · 中位数"),
+          prompt: L("Can you react faster?", "你的反应能更快吗？"),
+          file: "reaction",
+        }),
+      )
+      .catch(() => {}); // Keep text sharing available with an incomplete cache.
     $("#send-target").onclick = () =>
       share(
-        location.origin + location.pathname + "#rt5/" + median,
+        link,
         L("Can you beat my five-try median of ", "测 5 次，中位数能快过我的 ") +
           median +
           " ms" +

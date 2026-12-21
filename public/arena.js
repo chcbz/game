@@ -154,8 +154,7 @@ $("#stats").onclick = () => {
   const records = ["flash", "reverse", "clock", "tug"]
     .filter((id) => Number.isFinite(data.best[id]))
     .map(
-      (id) =>
-        `<a class="recent" href="${gameHref(id)}">${bestLabel(id)} ↗</a>`,
+      (id) => `<a class="recent" href="${gameHref(id)}">${bestLabel(id)} ↗</a>`,
     )
     .join("");
   box(
@@ -584,22 +583,9 @@ function finish() {
   const output = $("output:not(#copied)");
   const poster = $("#poster");
   poster.disabled = true;
-  import("./qr.js")
-    .then(({ default: qr }) => {
-      const matrix = qr(0, "M");
-      matrix.addData(link);
-      matrix.make();
-      const n = matrix.getModuleCount();
-      const unit = Math.floor(code.width / (n + 8));
-      const margin = Math.floor((code.width - n * unit) / 2);
-      const ctx = code.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, code.width, code.height);
-      ctx.fillStyle = "#211e2c";
-      for (let y = 0; y < n; y++)
-        for (let x = 0; x < n; x++)
-          if (matrix.isDark(y, x))
-            ctx.fillRect(margin + x * unit, margin + y * unit, unit, unit);
+  import("./qr-code.js")
+    .then(({ drawCode }) => {
+      drawCode(code, link);
       output.after(code, prompt);
     })
     .catch(() => {

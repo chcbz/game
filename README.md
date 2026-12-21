@@ -42,6 +42,8 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。
 
+两款单人测试在结算时生成 1080×1350 PNG 成绩卡，二维码内容与「挑战好友」链接一致，不上传成绩、图片或个人历史。跨设备无法使用指定输入时，CPS 玩家可以改为自由练习，不与原目标比较。check-cps.cjs 与 check-reaction.cjs 会下载并检查图片；如已在测试环境安装 pngjs、jsqr，可设置 VERIFY_QR=1 逐张解码核对链接。
+
 CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按秒分桶，不接受长按连发和混合输入。本机最佳按时长和输入方式分别保存。挑战链接的 #cps/秒数/输入方式/点击数 片段是可编辑目标，不是认证纪录；未包含在匿名计数中。使用 node check-cps.cjs 验证键盘、鼠标、触屏、分享和离线测试。
 
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。

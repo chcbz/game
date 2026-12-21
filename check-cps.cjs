@@ -52,11 +52,31 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       if (mobile && process.env.PREVIEW)
         await p.screenshot({ path: process.env.PREVIEW + "result.png" });
       await p.click("#cps-share");
+      await require("./check-card.cjs")(
+        p,
+        url + "#cps/1/" + kind + "/3",
+        "cps",
+      );
       assert.equal(
         await p.evaluate(() => window.lastShare.url),
         url + "#cps/1/" + kind + "/3",
       );
       await p.click(".exit");
+      if (mobile) {
+        await p.goto(url + "#cps/1/mouse/2");
+        await p.waitForFunction(() =>
+          document.querySelector("#cps-goal").textContent.includes("鼠标"),
+        );
+        await p.tap("#cps");
+        await pad.tap();
+        assert.equal(await pad.locator("b").innerText(), "0");
+        await p.tap("#cps-practice");
+        assert.equal(p.url(), url);
+        await pad.tap();
+        assert.equal(await p.locator("#cps-score").innerText(), "1.0 CPS");
+        assert.equal(await p.locator("#cps-comparison").count(), 0);
+        await p.click(".exit");
+      }
       await p.click("[data-seconds='10']");
       assert.equal(p.url(), url);
       await p.click("#cps");
@@ -78,6 +98,11 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         await p.waitForSelector("#cps-score", { timeout: 8500 });
         assert.equal(await p.locator("#cps-score").innerText(), "0.2 CPS");
         assert.equal(await p.locator(".cps-bins meter").count(), 5);
+        await require("./check-card.cjs")(
+          p,
+          base + "/cps-test/#cps/5/touch/1",
+          "cps",
+        );
       }
       assert.deepEqual(errors, []);
       console.log(

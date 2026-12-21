@@ -19,8 +19,8 @@ export const collections = [
       "点击总数除以完整测试秒数就是 CPS。例如 5 秒内点了 37 次，平均就是 7.4 CPS。1 秒看爆发，10 秒看能否保持节奏。建议用同一设备对比，不以此判断世界排名。",
     ],
     challenge: [
-      "A challenge link carries only the duration, input type and click target. Open it on a device with the same input to try to beat the score. Sharing a screen instead? Play a two-player match of Power Pull and Sprint 20 using A and L or opposite sides of the phone.",
-      "挑战链接只附带时长、输入方式和目标次数。好友使用相同输入方式即可挑战。两人在一起时，点「双人开战」就能玩能量拔河和冲刺二十，分别按 A、L 或点手机两侧。",
+      "Download a score card for a group chat or send a link. The QR code and link carry only the duration, input type and click target. Open it on a device with the same input to try to beat the score. Sharing a screen instead? Play a two-player match of Power Pull and Sprint 20 using A and L or opposite sides of the phone.",
+      "把成绩卡发到群里，或直接分享链接。二维码和链接只附带时长、输入方式和目标次数。好友使用相同输入方式即可挑战。两人在一起时，点「双人开战」就能玩能量拔河和冲刺二十，分别按 A、L 或点手机两侧。",
     ],
   },
   {
@@ -61,8 +61,8 @@ export const collections = [
       "数值越小越快。例如 201、215、220、224、590 毫秒，平均值是 290 毫秒，中位数是 220 毫秒。一次分心对中位数影响较小。屏幕刷新和输入延迟都会影响成绩，建议用同一设备比较。仅供娱乐，不用于医学评估。",
     ],
     challenge: [
-      "Choose Challenge friends after five attempts. A friend opens the link on their own device, takes five fresh trials and sees the difference in milliseconds. The link carries your median, not your identity or individual times. It is a friendly target, not a verified record.",
-      "测完 5 次后选「挑战好友」。对方用自己的设备打开链接，独立测 5 次，即可看到相差多少毫秒。链接只附带中位数，不含身份和单次成绩。目标值可以修改，不是认证纪录。",
+      "After five attempts, share a score card or challenge link. A friend scans the QR code or opens the link on their own device, takes five fresh trials and sees the difference in milliseconds. The link carries your median, not your identity or individual times. It is a friendly target, not a verified record.",
+      "测完 5 次后下载成绩卡或选「挑战好友」。对方用自己的设备扫描卡片二维码或打开链接，独立测 5 次，即可看到相差多少毫秒。链接只附带中位数，不含身份和单次成绩。目标值可以修改，不是认证纪录。",
     ],
   },
   {

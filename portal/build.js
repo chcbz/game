@@ -14,6 +14,7 @@ for (const asset of [
   "arena.svg",
   "duo.svg",
   "qr.js",
+  "qr-code.js",
 ]) {
   files.set(asset, readFileSync("public/" + asset));
 }

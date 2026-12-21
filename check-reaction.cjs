@@ -61,6 +61,7 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         await page.click("#send-target");
         const invite = await page.evaluate(() => window.payload.url);
         assert.equal(invite, url + "#rt5/" + parseInt(median));
+        await require("./check-card.cjs")(page, invite, "reaction");
         await page.click("#send-score");
         const payload = await page.evaluate(() => window.payload);
         assert.ok(payload.text.includes(median));
