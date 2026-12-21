@@ -1,5 +1,5 @@
 import { sheet } from "./sheet.js";
-import { newMatch } from "./engine.js";
+import { newMatch, award } from "./engine.js";
 import { drawCode } from "./qr-code.js";
 
 // Reconstruct the draw from its public seed. First-round byes enter the next
@@ -24,7 +24,37 @@ export function plan(match) {
   return { rows, byes: waiting };
 }
 
-export function renderBracket(host, match, link, L, expanded, share) {
+// Only player numbers and completed rounds travel in the fragment. Rebuild
+// each legal pairing, including byes. A tie changes the next game, not the draw.
+export function cupHash(m) {
+  const wins = (m.advancers || []).map((i) => i + 1).join("") || "-";
+  return "#cup/" + m.score.length + "/" + m.seed + "/" + m.turn + "/" + wins;
+}
+export function readCup(hash) {
+  const parts =
+    /^#cup\/([3-8])\/(0|[1-9]\d{0,9})\/(0|[1-9]\d{0,8})\/(-|[1-8]{1,7})$/.exec(
+      hash,
+    );
+  if (!parts || Number(parts[2]) > 4294967295) return null;
+  const m = newMatch("cup", Number(parts[1]), Number(parts[2]));
+  const winners = parts[4] === "-" ? "" : parts[4];
+  if (winners.length >= m.score.length || winners.length > Number(parts[3]))
+    return null;
+  for (const digit of winners) {
+    const side = m.queue.slice(0, 2).indexOf(Number(digit) - 1);
+    if (side === -1) return null;
+    award(m, side);
+  }
+  m.turn = Number(parts[3]);
+  return m;
+}
+export function undoCup(m) {
+  if (!m.advancers?.length) return m;
+  return readCup(
+    cupHash({ ...m, turn: m.turn - 1, advancers: m.advancers.slice(0, -1) }),
+  );
+}
+export function renderBracket(host, match, link, L, expanded, share, edit) {
   const { rows, byes } = plan(match);
   const label = L("Single elimination", "单败淘汰赛");
   const stage = (n) =>
@@ -53,6 +83,7 @@ export function renderBracket(host, match, link, L, expanded, share) {
         : stage(current.stage) + " · #" + current.number;
   host.innerHTML = `<details class="bracket" ${expanded ? "open" : ""}>
     <summary>${L("Bracket", "对阵表")} · ${heading}</summary>
+    ${edit && (expanded || match.turn > 0) ? `<button class="btn" id="manage-cup">${expanded ? L("Enter winners manually", "手动录入胜者") : L("Share progress or edit", "分享进度或编辑")} ↗</button>` : ""}
     <small>${bye}</small>
     <ol>${rows
       .map(
@@ -66,6 +97,11 @@ export function renderBracket(host, match, link, L, expanded, share) {
     <button class="btn" id="cup-png">${L("Save bracket PNG", "下载对阵图")}</button>
     ${expanded ? `<button class="btn" id="cup-share">${L("Share this draw", "分享签表")}</button><output id="cup-link"></output>` : ""}
     <small>${L("Scan the image to restart this draw, not to sync results.", "扫码可从头玩同一签表，不同步战绩。")}</small></details>`;
+  const manage = host.querySelector("#manage-cup");
+  if (manage) {
+    if (!expanded) host.prepend(manage);
+    manage.onclick = () => edit(readCup(cupHash(match)));
+  }
   if (expanded)
     host.querySelector("#cup-share").onclick = () =>
       share(
@@ -151,4 +187,77 @@ export function renderBracket(host, match, link, L, expanded, share) {
     a.href = canvas.toDataURL();
     a.click();
   };
+}
+
+// Work on a detached snapshot. Manual entries never call play, award device
+// records or complete a game. Only Resume starts a real playable round.
+export function organizeCup({ host, match, page, L, share, play }) {
+  const name = (i) => L("P", "玩家 ") + (i + 1);
+  function paint() {
+    const count = match.advancers?.length || 0;
+    const finished = match.champ !== null;
+    const snapshot = page + cupHash(match);
+    const title = finished
+      ? L("Champion: ", "冠军：") + name(match.champ)
+      : L("Who won match #", "谁赢了第 ") + (count + 1) + L("?", " 场？");
+    host.innerHTML = `<h2 tabindex="-1">${title}</h2>
+   <small>${match.score.length}${L(" players · Recorded ", " 人 · 已记录 ")}${count}/${match.score.length - 1}</small>
+   ${
+     finished
+       ? ""
+       : `<div class="cup-sides">${match.queue
+           .slice(0, 2)
+           .map(
+             (id, i) =>
+               `<button class="btn" data-win="${i}">${name(id)}</button>`,
+           )
+           .join("")}</div>`
+   }
+   ${count ? `<button id="undo-cup">↶ ${L("Undo last winner", "撤销上场胜者")}</button>` : ""}
+   <div>${finished ? "" : `<button class="btn dark" id="resume-cup">${L("Play next match", "用小游戏决出下一场")} ▶</button>`}
+   <button class="btn" id="send-cup">${L("Share progress", "分享进度")}</button></div>
+   <output id="cup-copy"></output>
+   <details id="transfer"><summary>${L("Scan to open this bracket", "扫码打开当前进度")}</summary>
+   <canvas width="336" height="336" aria-label="${L("Bracket QR code", "进度二维码")}"></canvas></details>
+   <small>${L("Editable snapshot, not live. Save a new link after each change. Closing discards unsaved edits.", "进度可编辑，不实时同步。每次修改后请重新保存链接，关闭会丢失未保存的修改。")}</small>
+   <div id="snapshot-draw"></div>`;
+    const get = (selector) => host.querySelector(selector);
+    renderBracket(
+      get("#snapshot-draw"),
+      match,
+      page + "#v1/cup/" + match.score.length + "/" + match.seed,
+      L,
+      true,
+      share,
+    );
+    get("#cup-share").textContent = L("Share starting draw", "分享初始签表");
+    for (const button of host.querySelectorAll("[data-win]"))
+      button.onclick = () => {
+        award(match, Number(button.dataset.win));
+        paint();
+      };
+    if (count)
+      get("#undo-cup").onclick = () => {
+        match = undoCup(match);
+        paint();
+      };
+    if (!finished) get("#resume-cup").onclick = () => play(match);
+    get("#send-cup").onclick = () =>
+      share(
+        snapshot,
+        L("Hugh Games · Tournament progress", "Hugh Games · 淘汰赛进度"),
+        get("#cup-copy"),
+      );
+    get("#transfer").ontoggle = (event) => {
+      const panel = event.currentTarget;
+      if (panel.open && panel.isConnected) {
+        const code = panel.querySelector("canvas");
+        drawCode(code, snapshot);
+        code.scrollIntoView({ block: "nearest" });
+      }
+    };
+    get("h2").focus({ preventScroll: true });
+    host.closest("dialog").scrollTop = 0;
+  }
+  paint();
 }

@@ -260,8 +260,10 @@ if (!portable) {
   window.addEventListener("storage", () => {
     privacyLabel();
     const toggle = $("#consent");
-    if (toggle) toggle.textContent = allowed
-      ? L("Turn off", "关闭统计") : L("Turn on", "开启统计");
+    if (toggle)
+      toggle.textContent = allowed
+        ? L("Turn off", "关闭统计")
+        : L("Turn on", "开启统计");
   });
   const finder = $("#finder");
   let loading, pendingSearch;
@@ -344,6 +346,21 @@ export async function share(link, text, field, includeText = false) {
 }
 $("#send").onclick = () =>
   share(publicPage + "#shared", document.title, $("#copied"));
+function editCup(match, organizeCup) {
+  box('<div id="organizer"></div>');
+  organizeCup({
+    host: $("#organizer"),
+    match,
+    page: publicPage,
+    L,
+    share,
+    play(snapshot) {
+      m = snapshot;
+      count("setup", "cup", fixed || "none");
+      ready();
+    },
+  });
+}
 function showBracket(match, expanded = false) {
   const host = $("#cup-plan");
   if (!host) return;
@@ -354,9 +371,17 @@ function showBracket(match, expanded = false) {
     "/" +
     match.seed;
   import("./bracket.js")
-    .then(({ renderBracket }) => {
+    .then(({ renderBracket, organizeCup }) => {
       if (host.isConnected)
-        renderBracket(host, match, link, L, expanded, share);
+        renderBracket(
+          host,
+          match,
+          link,
+          L,
+          expanded,
+          share,
+          portable ? null : (snapshot) => editCup(snapshot, organizeCup),
+        );
     })
     .catch(() => {
       host.textContent = L(
@@ -1003,6 +1028,33 @@ if (!portable && fixed === "tug") {
 }
 function openMatchInvite() {
   if (panel.open) return;
+  if (
+    !portable &&
+    location.hash.startsWith("#cup/") &&
+    $('[data-mode="cup"]')
+  ) {
+    const hash = location.hash;
+    import("./bracket.js").then(({ readCup, organizeCup }) => {
+      if (panel.open || location.hash !== hash) return;
+      const snapshot = readCup(hash);
+      if (!snapshot) {
+        box(
+          "<h2>" +
+            L("Invalid bracket", "无效的对阵进度") +
+            "</h2><p>" +
+            L(
+              "Check the full link or draw a new bracket.",
+              "请检查链接是否完整或重新抽签。",
+            ) +
+            "</p>",
+        );
+        return;
+      }
+      $("#language").hash = hash;
+      editCup(snapshot, organizeCup);
+    });
+    return;
+  }
   const dailyTarget = $("#week") && readDailyTarget(location.hash);
   const invite = location.hash.match(
     /^#v1\/(duel|solo|daily|relay|cup)\/([2-8])\/(\d{1,10})$/,
@@ -1031,6 +1083,10 @@ function openMatchInvite() {
 }
 openMatchInvite();
 if ($("#week")) window.addEventListener("hashchange", openMatchInvite);
+else if (!portable)
+  window.addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#cup/")) openMatchInvite();
+  });
 if (!portable && "serviceWorker" in navigator)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 if ($("#saved")) {

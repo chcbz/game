@@ -1387,3 +1387,11 @@ dialog.playing {
 #send-best[hidden] {display:none}
 #send-best {margin: 12px 0;}
 #best-link {display:block;overflow-wrap:anywhere}
+#organizer .cup-sides { display:flex; justify-content:center; margin:10px 0; }
+.cup-sides button { flex:1; background:var(--coral); }
+.cup-sides button:last-child { background:var(--violet); }
+#transfer summary, #undo-cup { text-decoration:underline; padding:10px 0; cursor:pointer; }
+#transfer canvas { display:block; margin:0 auto; width:min(224px,100%); image-rendering:pixelated; }
+#organizer small, #manage-cup { display:block; }
+.room #manage-cup { margin:12px auto; }
+#organizer .btn, .room #manage-cup { font-size:15px; padding:11px 12px; }

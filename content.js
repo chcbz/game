@@ -202,8 +202,8 @@ export const collections = [
       "3–8 人聚会游戏 · 可打印单败淘汰赛对阵表",
     ],
     intro: [
-      "Generate a free 3–8 player tournament bracket with automatic byes. Print the A4 PDF, save your draw or play on one screen to decide who advances.",
-      "免费生成 3–8 人单败淘汰赛对阵表，自动抽签、安排轮空。下载 A4 横版 PDF 模板、保存自己的签表，或在一块屏幕上玩小游戏决出冠军。",
+      "Generate a free 3–8 player tournament bracket with automatic byes. Record winners, share progress, print an A4 PDF or play on one screen.",
+      "免费生成 3–8 人单败淘汰赛对阵表，自动抽签、安排轮空。可手动录入胜者、分享进度、扫码续赛、打印 A4 对阵表，或同屏玩小游戏决出冠军。",
     ],
     how: [
       "Number everyone in seating order. For five players, a cup takes four decisive rounds. Three people skip the opening round; the winner joins them in the semifinals.",

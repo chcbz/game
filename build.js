@@ -426,6 +426,9 @@ for (const zh of [false, true]) {
  <p><a href="${base}team-building-games/#break">${L("One projector for the whole group? Try three brain break games", "想让所有人同时玩？试试投屏破冰三连赛")} ↗</a></p>
  <a id="print-pdf" class="btn" href="${pdf}" download>${L("Download all 6 sheets · PDF", "下载全部 6 张对阵表 PDF")} ↓</a>
  <p>${L("The PDF uses a fixed draw (#513). For a fresh draw, select a player count in the first column, then save the SVG and print it from your browser. For team play, choose one representative per side for each match.", "PDF 使用固定签表（#513）。想随机抽签，点表格第一列的人数，下载横版 SVG，用浏览器打开后打印。若按队比赛，每场每队派一位代表出战。")}</p>
+ <h2 id="progress-cup">${L("How to save and resume a tournament bracket without an account","淘汰赛怎么手动记分、保存进度和换手机续赛？")}</h2>
+ <p>${L("Pick a player count below and select Enter winners manually. Use the player numbers for a real-world event, undo a wrong pick, or let a mini game decide the next match. To switch phones, open Share progress or scan the progress QR code. The link contains player numbers and results, not names. It’s an editable snapshot, not a live scoreboard. Save a new link after each change.", "点击下表人数，选「手动录入胜者」。线下赛按玩家编号记录晋级，点错可以撤销，也可让小游戏决定下一场胜负。换手机时点「分享进度」或扫描进度二维码。链接只带编号、签表和赛果，不含姓名。进度可编辑，不实时同步，每次更新后请重新保存链接。")}</p>
+ <a href="${origin+base}party-games/#cup/5/513/1/4">${L("Try a five-player semifinal: P4 won the opener","试试五人赛半决赛：玩家 4 已赢得首场")} ↗</a>
  <h2>${L("Single elimination: how many matches and byes?", "单败淘汰赛要打几场？几人轮空？")}</h2>
  <p>${L("Select a group size to draw a bracket. Assign numbers before the draw. Each match eliminates one player, so five players need four decisions. A tie repeats the pairing without eliminating anyone.", "点击人数生成对阵表，抽签前先给每人编号。每场淘汰一人，所以五人需要四场分出胜负的对局。平局时原两人加赛，不淘汰任何人。")}</p>
  <table class="draw-table"><thead><tr>${[L("Players", "人数"), L("Opening games", "首轮场次"), L("Byes", "轮空人数"), L("Total", "总场次"), "PDF"].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>

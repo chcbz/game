@@ -65,6 +65,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
 | [Beat 30 taps in 5 seconds](https://game.chcbz.net/play/tug/#pull/9-7-6-5-3) | [五秒点击挑战](https://game.chcbz.net/zh/play/tug/#pull/3-5-6-7-9) | Race a changing pace, then send your own five one-second counts to a friend. |
 | [5-team round robin](https://game.chcbz.net/team-building-games/#league/5) | [五人单循环赛](https://game.chcbz.net/zh/team-building-games/#league/5) | Play or score every pairing, then download the standings as CSV. |
+| [Editable tournament bracket](https://game.chcbz.net/party-games/#cup/5/513/1/4) | [五人淘汰赛 · 继续半决赛](https://game.chcbz.net/zh/party-games/#cup/5/513/1/4) | Pick winners, undo or resume by QR. 手动记录晋级，分享进度或换设备续赛。 |
 | [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Draw a 3–8 player bracket, share it or save it as a PNG. |
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).

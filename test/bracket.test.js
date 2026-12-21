@@ -54,3 +54,35 @@ test("print trees retain every numbered match through all rounds and show the ch
     }
   }
 });
+
+import { cupHash, readCup, undoCup } from "../public/bracket.js";
+test("every cup path transfers wins, byes, ties, next round and champion without player input history", () => {
+  for (let n = 3; n <= 8; n++) {
+    for (let path = 0; path < 2 ** (n - 1); path++) {
+      const m = newMatch("cup", n, path ? 4294967295 : 0);
+      assert.deepEqual(readCup(cupHash(m)), m);
+      for (let i = 0; i < n - 1; i++) {
+        award(m, -1);
+        const prior = structuredClone(m);
+        award(m, (path >> i) & 1);
+        const restored = readCup(cupHash(m));
+        assert.deepEqual(restored, m);
+        assert.deepEqual(undoCup(restored), prior);
+      }
+    }
+  }
+});
+test("cup links reject an ineligible winner, corrupt seed, extra matches and invalid turn", () => {
+  for (const h of [
+    "#cup/5/513/1/5",
+    "#cup/5/513/0/4",
+    "#cup/5/513/2/44",
+    "#cup/5/513/3/888",
+    "#cup/5/4294967296/0/-",
+    "#cup/4/513/4/1111",
+    "#cup/5/513/1/4?x",
+    "#cup/3/0/0/0",
+  ])
+    assert.equal(readCup(h), null);
+  assert.deepEqual(readCup("#cup/5/513/1/4").queue, [4, 1, 0, 3]);
+});

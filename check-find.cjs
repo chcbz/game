@@ -171,6 +171,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.fill("#query",query);
       assert.equal(await p.locator("#find-list a").getAttribute("href"),"/zh/multi-touch-test/");
     }
+    for (const query of ["editable tournament bracket", "扫码续赛"]) {
+      await p.fill("#query",query);
+      assert.equal(await p.locator("#find-list a").evaluate(a=>a.pathname),"/zh/party-games/");
+    }
     for (const query of ["keyboard rollover", "shift w space", "按住w空格没反应", "键盘冲突测试", "keyboard ghosting", "改键"]) {
       await p.fill("#query", query);
       assert.equal(

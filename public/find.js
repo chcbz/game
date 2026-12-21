@@ -26,7 +26,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     if (link.pathname.endsWith("/team-building-games/"))
       terms += " free team building games ppt powerpoint download brain break slides classroom games 团建破冰游戏 课间投屏游戏 round robin schedule generator team tournament standings csv excel xlsx template 积分表模板 单循环赛程生成器 积分表 轮空 3 4 5 6 7 8";
     if (link.pathname.endsWith("/party-games/"))
-      terms += " printable single elimination tournament brackets PDF team byes 3 4 5 6 7 8 player template 可打印 对阵表 模板 单败淘汰赛 轮空";
+      terms += " editable tournament bracket maker save progress share bracket generator online 可编辑淘汰赛 手动录入胜者 扫码续赛 printable single elimination tournament brackets PDF team byes 3 4 5 6 7 8 player template 可打印 对阵表 模板 单败淘汰赛 轮空";
     if (link.pathname.endsWith("/offline-games/"))
       terms +=
         " games to play on a plane without wifi airplane mode flight games 飞机上可以玩的手机游戏 飞行模式 无网络 pocket single file html games github download html5 static site zip offline game pack 单文件 离线游戏 下载 电脑离线 静态网站 游戏压缩包";

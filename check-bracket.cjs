@@ -170,6 +170,20 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.click(".bracket summary");
       assert.equal(await download(5, "final"), downloaded);
       assert.equal(await vector(5, true), link);
+      await p.click("#manage-cup");
+      await p.waitForSelector("#send-cup");
+      await p.click("#send-cup");
+      const progress = await p.evaluate(() => window.shared.url);
+      assert.ok(progress.startsWith(base + path + "#cup/5/"));
+      const winners = await p.locator(".bracket li b").allTextContents();
+      await p.goto(progress);
+      await p.reload();
+      await p.waitForSelector("#send-cup");
+      assert.equal(await p.locator("#resume-cup").count(), 0);
+      assert.deepEqual(
+        await p.locator(".bracket li b").allTextContents(),
+        winners,
+      );
       if (link) {
         await p.goto(base + path + new URL(link).hash);
         await p.reload();
