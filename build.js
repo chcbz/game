@@ -12,6 +12,8 @@ import { games, modes } from "./public/catalog.js";
 import { collections, tips } from "./content.js";
 import { embedKit, widget } from "./widget.js";
 const origin = "https://game.chcbz.net",
+  pocketURL =
+    "https://github.com/chcbz/game/releases/download/pocket-v2/hugh-games.html",
   urls = [];
 const out = process.argv[2] || "dist";
 mkdirSync(out, { recursive: true });
@@ -79,8 +81,8 @@ for (const zh of [false, true]) {
     const offline = group?.slug === "offline-games";
     const title = offline
       ? L(
-          "Offline Games for Two – One Phone or a Single HTML File",
-          "双人离线小游戏 · 手机同屏与电脑单文件版",
+          "Offline HTML Games – 12 Games in One File for 1–8 Players",
+          "双人离线小游戏 · 12 款游戏打包成一个 HTML 文件",
         )
       : ten
         ? L(
@@ -139,6 +141,17 @@ for (const zh of [false, true]) {
       description: desc,
       image: cover,
       isAccessibleForFree: true,
+      ...(offline && {
+        associatedMedia: {
+          "@type": "MediaObject",
+          name: "Hugh Games Pocket",
+          version: "2",
+          contentUrl: pocketURL,
+          encodingFormat: "text/html",
+          isAccessibleForFree: true,
+          inLanguage: ["en", "zh-CN"],
+        },
+      }),
       ...(!item && {
         isPartOf: {
           "@type": "WebSite",
@@ -200,7 +213,7 @@ for (const zh of [false, true]) {
  <meta property="og:locale" content="${zh ? "zh_CN" : "en_US"}"><meta property="og:locale:alternate" content="${zh ? "en_US" : "zh_CN"}">
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
- ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin+base}daily-challenge/daily.rss">` : ""}
+ ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
  <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
  <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
@@ -209,7 +222,7 @@ for (const zh of [false, true]) {
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
  <h1>${heading}</h1>
  <p>${item || group ? desc : L("One phone. Two rivals. Who’s staying on top?", "手机往桌上一放，面对面开战。谁能守住擂台？")}</p>
- ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button></div>` : ""}
+ ${offline ? `<div class="offline"><output id="saved">${L("Checking offline storage…", "正在检查离线缓存…")}</output><button id="install">${L("Add to home screen", "添加到主屏幕")} ↗</button><a href="#desktop"><strong>${L("Desktop HTML download", "电脑单文件下载")} ↓</strong></a></div>` : ""}
  ${ten ? `<div id="ten-mode" role="group" aria-label="${L("Stopwatch", "秒表")}"><button data-ten="visible" aria-pressed="true">${L("Visible", "看表")}</button><button data-ten="blind" aria-pressed="false">${L("Blind", "盲计时")}</button></div><p id="ten-goal" hidden></p><small id="ten-best"></small>` : ""}
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
@@ -231,8 +244,12 @@ for (const zh of [false, true]) {
  <p>${L("For six players, two opening winners join two players with byes in the semifinals. Eight players need four quarterfinals, two semifinals and one final. Save the image at any stage. Its QR code replays the original draw, not a live score.", "六人赛的首轮两名胜者与两名轮空者进入半决赛。八人赛则有四场四分之一决赛、两场半决赛和一场决赛。随时可保存对阵图，扫码能从头重玩同一签表，不同步比分。")}</p></section>`
      : ""
  }
- ${daily ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div><div class="rss"><a id="feed" href="${origin+path}daily.rss">${L("Daily challenge RSS", "每日挑战 RSS 订阅")}</a><button hidden id="copy-rss">${L("Copy feed URL", "复制订阅地址")}</button><output id="rss-status"></output></div></section>
- <section class="info"><h2>${L("Warm up for today’s opening games", "今日开局热身")}</h2><ol id="warmup"></ol></section>` : ""}
+ ${
+   daily
+     ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div><div class="rss"><a id="feed" href="${origin + path}daily.rss">${L("Daily challenge RSS", "每日挑战 RSS 订阅")}</a><button hidden id="copy-rss">${L("Copy feed URL", "复制订阅地址")}</button><output id="rss-status"></output></div></section>
+ <section class="info"><h2>${L("Warm up for today’s opening games", "今日开局热身")}</h2><ol id="warmup"></ol></section>`
+     : ""
+ }
  ${
    group
      ? `<section class="info"><h2>${daily ? L("How to play the daily challenge", "每日挑战怎么玩？") : ten ? L("How to play the 10 second game", "10 秒挑战怎么玩？") : cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${reaction ? `<a href="${base}play/flash/">${L("2 player reaction time test: compare both times on one screen", "双人反应速度测试：同屏比较两人的毫秒差距")} ↗</a>` : ""}${test ? `<h2>${ten ? L("How to get closer to 10.000", "10 秒挑战有什么诀窍？") : cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}${daily ? `<h2>${L("When does my streak count?", "怎样保持连续挑战？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${ten ? L("Who wins if one player stops early?", "提前和超时怎么比？") : cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
@@ -242,10 +259,14 @@ for (const zh of [false, true]) {
  }
  ${
    offline
-     ? `<section class="info"><h2>${L("One HTML file for a shared computer", "电脑单文件版：12 款离线小游戏")}</h2>
+     ? `<section class="info" id="desktop"><h2>${L("Pocket v2: 12 offline games in one HTML file", "Pocket v2：12 款离线小游戏，单个 HTML 文件")}</h2>
  <p>${L("Download once while online. Open hugh-games.html in a modern desktop browser, even without Wi-Fi. No install, account or server. Play solo, share A and L with a friend, or pass the keyboard around for a 3–8 player cup.", "联网时下载一次，用新版桌面浏览器打开 hugh-games.html。无需安装、账号或服务器。可单人练习、用 A 和 L 双人同屏，或让 3–8 人轮换键盘打淘汰赛。")}</p>
- <p><a id="pocket" class="btn dark" href="https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html" rel="noreferrer">${L("Download HTML from GitHub ↓", "从 GitHub 下载 HTML ↓")}</a></p>
- <p>${L("The file contains the 12 party games, not the solo tests. Progress depends on local file storage. Opening a shared challenge on the website needs internet. If your phone only previews HTML, use the offline browser option above.", "文件包含 12 款派对游戏，不包含单人测速工具。战绩能否保存取决于浏览器的本地文件权限。打开官网挑战链接需要网络。手机若只能预览 HTML，请使用上方的网页离线模式。")}</p></section>`
+ <p><a id="pocket" class="btn dark" href="${pocketURL}" rel="noreferrer">${L("Download HTML from GitHub ↓", "从 GitHub 下载 HTML ↓")}</a></p>
+ <p>${L("The file works on its own. Your browser may restrict local saves. If your phone only previews HTML, use the offline browser option above.", "文件可独立运行。战绩能否保存取决于浏览器的本地文件权限。手机若只能预览 HTML，请使用上方的网页离线模式。")}</p>
+ <h3>${L("How do I replay a friend’s challenge without Wi-Fi?", "没网时，怎么重玩好友分享的比赛？")}</h3>
+ <p>${L("Copy a match link before you go offline. In the downloaded file’s main menu, expand “Play a challenge link offline”, paste the link and check the game and mode. This restores the starting setup, not the scores. Solo stopwatch, CPS and reaction test targets aren’t included.", "出发前先复制好友发来的比赛链接。打开已下载的文件，在主菜单展开「离线打开挑战链接」，粘贴后核对游戏和模式。复现的是比赛开局，不同步分数，不支持单人秒表、手速和反应测试目标。")}</p>
+ <a href="${origin + base}party-games/#v1/cup/5/513">${L("Example: 5-player knockout draw · #513", "示例：5 人淘汰赛签表 · #513")} ↗</a>
+ </section>`
      : ""
  }
  ${reaction || ten ? embedKit(origin, zh, ten) : ""}

@@ -62,3 +62,29 @@ h1 {
     font-size: 30px;
   }
 }
+#import-match {
+  margin-top: 18px;
+  background: white;
+  border: var(--line);
+  border-radius: 15px;
+  padding: 14px 18px;
+}
+#import-match summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+#import-match :is(label, textarea, output) {
+  display: block;
+  margin: 12px 0;
+}
+#import-match textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 16px;
+  resize: vertical;
+}
+#import-match button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

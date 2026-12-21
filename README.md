@@ -17,7 +17,17 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
-**[Download the offline HTML file · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html)** — open `hugh-games.html` in a recent desktop browser. All 12 party games run locally without a server. The website and replay links require internet on first visit.
+### Hugh Games Pocket v2 · 12 offline HTML games in a single file
+
+**[Download hugh-games.html · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v2/hugh-games.html)** · [Play a 5-player draw online](https://game.chcbz.net/party-games/#v1/cup/5/513) · [中文试玩同一签表](https://game.chcbz.net/zh/party-games/#v1/cup/5/513)
+
+Open the downloaded file in a modern desktop browser. No installation, web server or connection needed. In the main menu choose **Play a challenge link offline** and paste this link to reproduce the same opening draw:
+
+```text
+https://game.chcbz.net/party-games/#v1/cup/5/513
+```
+
+在电脑浏览器打开文件，展开「离线打开挑战链接」，粘贴上面的地址即可无网开赛。支持官网 #v1/ 比赛链接，包括单项、每日挑战和 3–8 人聚会赛。不会同步得分，不含单人测速目标。
 
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
 
@@ -160,7 +170,7 @@ systemctl --user list-timers hugh-games-daily.timer
 
 使用 Node 22 和 zip，先执行 `npm ci` 安装锁定版本的构建依赖，再执行 `npm run pocket` 生成 `portal-out/hugh-games.html`。普通主站构建仍无需安装依赖。单文件复用下方可移植版的 26 个中英文界面，图片、代码与样式全部内联。HTML 的 CSP 默认拒绝网络资源，仅允许指定脚本与样式及内联图片。没有统计、后台服务或外部脚本。只在玩家主动打开官网或挑战链接时需要联网。浏览器可能禁止本地文件保存战绩。
 
-用 `npm run check:pocket` 断网测试，环境同 check:browser；可设置 `VERIFY_QR=1` 校验二维码。发布后设置 `DOWNLOAD_URL=https://game.chcbz.net/zh/offline-games/` 会先下载线上文件与本地构建逐字节比对。下载链接固定指向 GitHub Release pocket-v1，后续更新需同步版本链接；历史包请从相应标签复现。
+用 `npm run check:pocket` 断网测试，环境同 check:browser；可设置 `VERIFY_QR=1` 校验二维码。发布后设置 `DOWNLOAD_URL=https://game.chcbz.net/zh/offline-games/` 会先下载线上文件与本地构建逐字节比对。下载链接固定指向 GitHub Release pocket-v2，后续更新需同步版本链接；历史包请从相应标签复现。
 
 ## 可移植 HTML5 派对版
 

@@ -153,9 +153,15 @@ test("both offline guides point to the same versioned desktop download", () => {
   for (const path of ["/offline-games/", "/zh/offline-games/"]) {
     const html = read(path + "index.html");
     assert.ok(html.includes('id="pocket"'));
+    const app = JSON.parse(
+      html.match(/application\/ld\+json">([^<]+)/)[1],
+    ).associatedMedia;
+    assert.equal(app.version, "2");
+    assert.ok(html.includes('href="' + app.contentUrl + '"'));
+    assert.ok(html.includes("/party-games/#v1/cup/5/513"));
     assert.ok(
       html.includes(
-        'href="https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html"',
+        'href="https://github.com/chcbz/game/releases/download/pocket-v2/hugh-games.html"',
       ),
     );
   }

@@ -53,6 +53,19 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
     );
     await p.fill("#query", "never-transmit-query");
     assert.ok(await p.locator("#no-match").isVisible());
+    for (const query of [
+      "single file html games",
+      "电脑离线",
+      "pocket",
+      "github",
+    ]) {
+      await p.fill("#query", query);
+      assert.equal(await p.locator("#find-list a").count(), 1);
+      assert.equal(
+        await p.locator("#find-list a").evaluate((a) => a.pathname),
+        "/zh/offline-games/",
+      );
+    }
     await p.fill("#query", "rhythm");
     await p.press("#query", "Enter");
     await p.waitForURL(base + "/zh/play/beat/");

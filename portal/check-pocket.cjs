@@ -47,6 +47,52 @@ const name = path.join(tmp, "离线游戏 #1.html");
     await page.waitForSelector("html[lang=zh-CN] #language");
     await page.click("#language");
     await page.waitForSelector("html[lang=en] #language");
+    await page.click("#import-match summary");
+    await page.fill("#invite-text", "https://example.org/#v1/duel/2/1");
+    assert.ok(await page.isDisabled("#import-play"));
+    const cup = "https://game.chcbz.net/zh/party-games/#v1/cup/5/513";
+    await page.fill("#invite-text", "Hugh Games · 挑战好友\n" + cup);
+    assert.match(await page.innerText("#invite-preview"), /5 players.*513/);
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+    );
+    if (process.env.POCKET_PREVIEW)
+      await page.screenshot({ path: process.env.POCKET_PREVIEW });
+    await page.click("#import-play");
+    await page.click(".bracket summary");
+    assert.equal(await page.locator(".bracket li").count(), 4);
+    const { round } = await import("../public/engine.js");
+    const { games } = await import("../public/catalog.js");
+    const { collections } = await import("../content.js");
+    const draw = round(
+      { seed: 513, turn: 0 },
+      null,
+      collections.find((c) => c.slug === "party-games").ids.split(" "),
+    );
+    assert.ok(
+      (await page.innerText(".room h2")).includes(
+        games.find((g) => g[0] === draw.id)[2],
+      ),
+    );
+    if (process.env.VERIFY_QR) {
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.click("#cup-png"),
+      ]);
+      const png = require("pngjs").PNG.sync.read(
+        fs.readFileSync(await file.path()),
+      );
+      assert.equal(require("jsqr")(png.data, png.width, png.height)?.data, cup);
+    }
+    await page.click(".exit");
+    await page.click("#import-match summary");
+    await page.fill(
+      "#invite-text",
+      "https://game.chcbz.net/daily-challenge/#v1/daily/2/20240229",
+    );
+    await page.click("#import-play");
+    assert.match(await page.innerText(".room small"), /20240229.*Practice/);
+    await page.click(".exit");
     await page.click("[data-mode=cup]");
     await page.selectOption("#size", "8");
     await page.waitForSelector(".bracket li:nth-child(7)");
@@ -114,12 +160,26 @@ const name = path.join(tmp, "离线游戏 #1.html");
     await page.click(".exit");
     await page.click(".logo");
     await page.waitForSelector('body[data-game=""] #stats');
-    await page.click("#stats");
+    await page.click("#import-match summary");
+    await page.fill("#invite-text", invite);
+    await page.click("#import-play");
+    assert.match(await page.innerText(".room h2"), /能量拔河/);
+    assert.equal(await page.inputValue("#invite-text"), "");
+    await page.evaluate(async () => {
+      const panel = document.querySelector("#panel");
+      const closed = new Promise((resolve) =>
+        panel.addEventListener("close", () => resolve(), { once: true }),
+      );
+      document.querySelector(".exit").click();
+      document.querySelector("#stats").click();
+      await closed;
+    });
+    assert.ok(await page.locator("#panel[open] .recent").count());
     await page.locator(".recent").first().click();
     await page.waitForSelector("body[data-game=tug] #stats");
     assert.deepEqual(errors, []);
     console.log(
-      "Offline file: 26 bilingual screens, all games, 8-player bracket, keyboard/touch duel, local history, QR and public replay passed. No external requests.",
+      "Offline file: 26 bilingual screens, all games, 8-player bracket, keyboard/touch duel, local history, QR, cross-language cup import, daily practice and shared link round-trip passed. No external requests.",
     );
   } finally {
     await browser.close();

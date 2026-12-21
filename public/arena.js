@@ -145,6 +145,8 @@ function box(html) {
   panel.scrollTop = 0;
 }
 panel.onclose = () => {
+  // The previous close event can arrive after the dialog is opened again.
+  if (panel.open) return;
   stop();
   panel.replaceChildren();
 };
@@ -289,7 +291,12 @@ $("#send").onclick = () =>
 function showBracket(match, expanded = false) {
   const host = $("#cup-plan");
   if (!host) return;
-  const link = publicPage + "#v1/cup/" + match.score.length + "/" + match.seed;
+  const link =
+    (match.preset?.page ?? publicPage) +
+    "#v1/cup/" +
+    match.score.length +
+    "/" +
+    match.seed;
   import("./bracket.js")
     .then(({ renderBracket }) => {
       if (host.isConnected)
@@ -328,8 +335,10 @@ function setup(mode, initialSize) {
       $("#begin").onclick = () => start(mode, +$("#size").value, randomSeed());
   } else start(mode, 2, mode === "daily" ? dailySeed() : randomSeed());
 }
-function start(mode, n, seed) {
+// Pocket imports carry a validated page preset only for the active match.
+export function start(mode, n, seed, preset) {
   m = newMatch(mode, n, seed);
+  m.preset = preset;
   count("setup", mode, fixed || "none");
   ready();
 }
@@ -338,8 +347,10 @@ const score = () =>
     .slice(0, 2)
     .map((i) => player(i) + " · " + m.score[i])
     .join("　:　");
+const currentRound = () =>
+  round(m, m.preset?.fixed ?? fixed, m.preset?.deck ?? deck);
 function ready() {
-  r = round(m, fixed, deck);
+  r = currentRound();
   const g = games.find((g) => g[0] === r.id);
   const waiting = m.queue.slice(2).concat(m.waiting);
   box(`<small>${modeName(m.mode)}${m.mode === "daily" ? " · #" + m.seed + (m.seed !== dailySeed() ? L(" · Practice", " · 练习") : "") : ""} / ${L("Round", "回合")} ${m.turn + 1}</small>
@@ -646,22 +657,23 @@ function finish() {
  ${over && !m.started ? `<p>${L("No player input — match not counted in stats.", "没有玩家操作，本场不计入战绩。")}</p>` : ""}
  ${record ? `<strong>★ ${L("New device best", "刷新本机纪录")} · ${bestLabel(r.id)}</strong>` : ""}
  <div class="stand">${m.score.map((s, i) => `<span>${player(i)} · <b>${s}</b></span>`).join("")}</div>
- ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + (m.score.length > 2 ? " · " + m.queue.slice(0, 2).map(player).join(" / ") : "") + "</p>" : ""}
- <p>${btn("next", over ? L("New match", "再来一场") : L("Next round", "下一回合"))}</p>
+ ${!over ? "<p>" + L("Up next: ", "下一局：") + title(currentRound().id) + (m.score.length > 2 ? " · " + m.queue.slice(0, 2).map(player).join(" / ") : "") + "</p>" : ""}
+ <p>${btn("next", over ? (m.preset ? L("Replay link", "重玩此挑战") : L("New match", "再来一场")) : L("Next round", "下一回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}
  ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + "<p><output></output></p>" : ""}`);
   if (m.mode === "cup") showBracket(m);
   $("#next").onclick = () => {
     if (over) {
       count("rematch", m.mode, r.id);
-      if (m.mode === "daily") start("daily", 2, m.seed);
+      if (m.preset) start(m.mode, m.score.length, m.seed, m.preset);
+      else if (m.mode === "daily") start("daily", 2, m.seed);
       else setup(m.mode);
     } else ready();
   };
   if (!over) return;
   const isDaily = m.mode === "daily";
   const link =
-    (isDaily ? dailyPage : publicPage) +
+    (m.preset?.page ?? (isDaily ? dailyPage : publicPage)) +
     "#v1/" +
     m.mode +
     "/" +
@@ -670,9 +682,7 @@ function finish() {
     m.seed;
   const name = isDaily
     ? modeName("daily") + " #" + m.seed
-    : fixed
-      ? title(fixed)
-      : $("h1").textContent;
+    : (m.preset?.name ?? (fixed ? title(fixed) : $("h1").textContent));
   $("#share").onclick = () =>
     share(
       link,
@@ -695,7 +705,7 @@ function finish() {
   const poster = $("#poster");
   poster.disabled = true;
   const replay =
-    split != null && m.mode === "duel" && fixed === r.id
+    split != null && m.mode === "duel" && (m.preset?.fixed ?? fixed) === r.id
       ? {
           L,
           code,

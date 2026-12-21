@@ -72,8 +72,8 @@ export const collections = [
     name: ["Save before you travel", "出发前先联网打开"],
     title: ["Offline Games for Two", "双人离线小游戏"],
     intro: [
-      "Save six two-player games on one phone before your flight, or download 12 party games in one HTML file for your computer. Play without Wi-Fi.",
-      "坐飞机、高铁前先联网打开本页，保存后用一部手机玩六款双人游戏。电脑也可以下载包含 12 款派对游戏的单个 HTML 文件，断网照样玩。",
+      "Save six two-player games on your phone or download 12 offline HTML games in a single file from GitHub. Play solo or with friends, no Wi-Fi or installation.",
+      "出发前用手机保存六款双人游戏，或从 GitHub 下载包含 12 款小游戏的 HTML 单文件。电脑免安装，断网也能重玩好友挑战和聚会淘汰赛。",
     ],
     how: [
       "Wait for “Ready offline”, then bookmark this page or add Hugh Games to your home screen. Before leaving, switch to airplane mode and reload the page in this same browser. Try Blind Timer if you want a quiet round.",

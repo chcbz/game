@@ -17,6 +17,9 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     const link = document.createElement("a");
     link.href = url;
     link.textContent = title;
+    if (link.pathname.endsWith("/offline-games/"))
+      terms +=
+        " pocket single file html games github download offline game pack 单文件 离线游戏 下载 电脑离线";
     entries.push({ link, terms: normalize(terms), icon, id });
   };
   const base = zh ? "/zh/" : "/";
