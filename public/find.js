@@ -43,7 +43,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
     );
   }
   const more = {
-    flash: "reaction 反应",
+    flash: "2 player two player reaction time test 双人反应速度测试",
     beat: "100 bpm rhythm music 节奏 音乐",
     tug: "click speed tug of war 手速",
     dash: "tap race 手速",

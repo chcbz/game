@@ -7,6 +7,7 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
+| [2 player reaction time test](https://game.chcbz.net/play/flash/) | [双人反应速度测试](https://game.chcbz.net/zh/play/flash/) | Compare both players’ times and the gap on one screen. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
 | [Click speed test](https://game.chcbz.net/cps-test/) | [CPS 手速测试](https://game.chcbz.net/zh/cps-test/) | Compare 1, 5 and 10 seconds with the same input. |
@@ -71,6 +72,10 @@ CPS 手速测试使用首次按下的时间戳开局，在 [0, 时长) 区间按
 [Reaction Time Test](https://game.chcbz.net/reaction-time-test/) · [反应速度测试](https://game.chcbz.net/zh/reaction-time-test/)：单人 5 次有效点击，计算中位数、平均值与最快成绩。使用浏览器绘制回调和输入事件时间戳，包含设备延迟；不作跨设备排名。「分享成绩」仅在文本中包含本次中位数；「挑战好友」还将目标中位数附在 #rt5/毫秒数 片段中，不会发给服务器。该值不经认证，统计不含成绩。可用 node check-reaction.cjs 测试中英文键盘及触屏流程，环境同 check:browser。
 
 [Offline Games for Two](https://game.chcbz.net/offline-games/) · [双人离线小游戏](https://game.chcbz.net/zh/offline-games/)：支持离线缓存检查、在线补齐丢失资源和主屏幕快捷方式。添加方式取决于浏览器。首次从快捷方式打开时保持联网，在离线游戏页确认状态。build.js 将 48 个页面和经典街机合并为 offline.json，sw-template.js 在线优先，断网时从缓存返回对应页面，不缓存统计请求和社交封面。node check-offline.cjs 测试离线状态、缓存恢复与实际对战。部署时同步 Nginx 配置，启用脚本和离线包压缩、目录 index.html 重定向及新的页面计数分类。
+
+## 双人反应时间
+
+闪电抢拍和反向指令从开始显示 GO 或 STOP 的动画帧起算，2.2 秒内记录双方各自第一次输入，按四舍五入到毫秒的成绩判胜，相同则平局。抢跑直接判负；超时用「—」表示。盲计时也从显示 GO 的帧起算，电脑按下的时刻不会显示。这里的毫秒数包含显示和输入延迟，不代表硬件级检测。用 node check-timing.cjs 检查延迟帧、按键排队、模拟触摸以及正常浏览器计时下的两局对战和战绩卡。
 
 ## 聚会淘汰赛对阵表
 

@@ -1095,3 +1095,15 @@ dialog.playing {
   border-radius: 8px;
   background: #a1e0c3;
 }
+.reaction-times {
+  margin: 16px 0 12px;
+}
+.reaction-times b {
+  font-variant-numeric: tabular-nums;
+  padding: 12px 7px;
+  text-wrap: balance;
+}
+#reaction-gap {
+  font-size: 19px;
+  margin-bottom: 16px;
+}

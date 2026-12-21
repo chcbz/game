@@ -5,8 +5,8 @@ export const games = [
     "ϟ",
     "Quick Draw",
     "闪电抢拍",
-    "Wait for GO. The first tap wins. Tap early and you lose.",
-    "看到 GO 再抢拍，先按获胜，抢跑直接判负。",
+    "Wait for GO, then both tap. Compare reaction times in milliseconds. Faster wins; a false start loses.",
+    "看到 GO 后两人各按一次，对比反应时间和毫秒差距。用时短者胜，抢跑直接判负。",
   ],
   [
     "tug",
@@ -61,8 +61,8 @@ export const games = [
     "×",
     "Reverse Call",
     "反向指令",
-    "Ignore GO. Tap first when STOP appears. A false start loses.",
-    "忽略 GO，只在出现 STOP 时抢按。提前按直接判负。",
+    "Ignore GO. Both players tap on STOP to compare reaction times. Faster wins; a false start loses.",
+    "忽略 GO，等 STOP 出现后各按一次。对比两人的反应时间，提前按直接判负。",
   ],
   [
     "match",

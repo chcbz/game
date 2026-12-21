@@ -220,7 +220,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       for (let i = 0; i < 12; i++) {
         await page.click("#start");
         assert.equal(await page.locator(".p1 span").innerText(), "CPU");
+        // A stalled frame must show the signal before a timeout or CPU win.
         await page.clock.fastForward(12000);
+        if (await page.locator(".playing").count())
+          await page.clock.fastForward(8000);
         if (await page.locator("#poster").count()) break;
         await page.click("#next");
       }

@@ -228,10 +228,10 @@ export const collections = [
 ];
 export const tips = {
   flash: [
-    "Two-player reaction test",
+    "2 Player Reaction Time Test",
     "双人反应速度测试",
-    "The countdown ending is not the signal. Wait through the dots. An early tap loses the round. Only the first tap is timed.",
-    "倒数结束不是抢拍信号。等省略号变成 GO。抢跑直接判负，系统只记录最先按下的那一方。",
+    "Wait for the dots to change to GO. Both players have 2.2 seconds from the signal. If A takes 218 ms and L takes 247 ms, A wins by 29 ms. Equal times rounded to the nearest millisecond tie. Swap sides for a rematch to check whether the keyboard or screen makes a difference.",
+    "倒数结束不是抢拍信号。等省略号变成 GO，两人各有 2.2 秒按键。比如 A 用了 218 毫秒、L 用了 247 毫秒，A 领先 29 毫秒。四舍五入到毫秒后相同算平局。换边再测一次，看看键盘或屏幕是否影响结果。",
   ],
   tug: [
     "5-second tapping race",
@@ -272,8 +272,8 @@ export const tips = {
   reverse: [
     "Reverse reaction test",
     "反向反应测试",
-    "The first GO is a decoy. Keep your finger off the screen until STOP. Switch to Quick Draw afterward to test how fast you change rules.",
-    "第一个 GO 是干扰项。等到 STOP 才能按。接着玩闪电抢拍，试试能不能马上切换规则。",
+    "The first GO is a decoy. Wait for STOP. Both players have 2.2 seconds to respond. Compare your times and the gap, then switch to Quick Draw and see whether changing the cue makes you hesitate.",
+    "第一个 GO 是干扰项。等 STOP 出现，两人各有 2.2 秒按键。看看双方的毫秒差距，再切换到闪电抢拍，试试更换信号后是否会迟疑。",
   ],
   match: [
     "Shape matching game",

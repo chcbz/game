@@ -12,6 +12,7 @@ import {
   lit,
   dot,
   beatAt,
+  signalTime,
   recordDaily,
   dailyStreak,
 } from "./engine.js";
@@ -376,11 +377,11 @@ function play() {
       i && solo() ? "CPU" : player(m.queue[i]) + " / " + (i ? "L" : "A");
     pad.onpointerdown = (e) => {
       e.preventDefault();
-      input(i);
+      input(i, e.timeStamp);
     };
     pad.oncontextmenu = (e) => e.preventDefault();
     pad.onclick = (e) => {
-      if (e.detail === 0) input(i);
+      if (e.detail === 0) input(i, e.timeStamp);
     };
   });
   $(".axis small").textContent = title(r.id) + "  /  " + score();
@@ -389,7 +390,7 @@ function play() {
   live = true;
   function tick() {
     if (!live) return;
-    const t = performance.now() - origin;
+    const t = signalTime(r, origin, performance.now(), true);
     update(t);
     if (!live) return;
     const cue = t < 0 ? Math.floor(t / 600) : 0;
@@ -445,6 +446,7 @@ function view(t, p) {
   switch (r.id) {
     case "flash":
     case "reverse":
+      if (p.tap != null) return ["✓", L("Locked", "已记录")];
       return [
         t < r.cue
           ? r.id === "flash"
@@ -482,7 +484,10 @@ function view(t, p) {
         L("Bank before burst", "爆掉前锁定"),
       ];
     case "clock":
-      return [p.tap != null ? "✓" : "GO", r.time + " s"];
+      return [
+        p.tap != null && !(solo() && p === r.p[1]) ? "✓" : "GO",
+        r.time + " s",
+      ];
     case "stop": {
       return [
         p.tap == null ? "◎" : p.points,
@@ -526,9 +531,13 @@ function update(t) {
   advance(r, Math.min(t, r.duration));
   if (r.end != null || r.done || t >= r.duration) finish();
 }
-function input(i) {
+function input(i, stamp) {
   if (!live || (i === 1 && solo())) return;
-  let t = performance.now() - origin;
+  const t = signalTime(
+    r,
+    origin,
+    r.shownAt == null ? performance.now() : stamp,
+  );
   update(t);
   if (!live || t < 0) return;
   const p = r.p[i],
@@ -558,7 +567,7 @@ document.addEventListener("keydown", (e) => {
   if (!live || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (["KeyA", "KeyL"].includes(e.code)) {
     e.preventDefault();
-    input(e.code === "KeyA" ? 0 : 1);
+    input(e.code === "KeyA" ? 0 : 1, e.timeStamp);
   }
 });
 function pause() {
@@ -584,7 +593,15 @@ function finish() {
       side < 0
         ? L("Draw", "平局")
         : player(m.queue[side]) + L(" wins", " 获胜");
-  const detail = ["flash", "reverse"].includes(r.id)
+  const reaction = r.id === "flash" || r.id === "reverse";
+  const split =
+    reaction && r.p.every((p) => p.tap != null && p.tap >= r.cue)
+      ? Math.abs(
+          Math.round(r.p[0].tap - r.cue) - Math.round(r.p[1].tap - r.cue),
+        )
+      : null;
+  const gap = split == null ? "" : L("Gap: ", "相差 ") + split + " ms";
+  const detail = reaction
     ? r.p.map((p) =>
         p.tap == null
           ? "—"
@@ -605,6 +622,9 @@ function finish() {
               ")",
           )
         : r.p.map((p) => p.points);
+  const times = reaction
+    ? detail.map((time, i) => player(m.queue[i]) + " · " + time)
+    : [];
   const record = deviceBest(r, solo(), data.best);
   award(m, side);
   data.recent = [r.id, ...data.recent.filter((x) => x !== r.id)].slice(0, 6);
@@ -620,12 +640,13 @@ function finish() {
   const heading = over
     ? "♛ " + player(m.champ) + L(" wins!", " 夺冠！")
     : victor;
-  box(`<small>${title(r.id)} · ${r.id === "clock" ? L("Timing error", "时间误差") : L("Round", "本局")} ${detail.join(" : ")} ${r.id === "echo" ? " / " + r.count : ""}</small>
+  box(`<small>${title(r.id)} · ${r.id === "clock" ? L("Timing error", "时间误差") : L("Round", "本局")} ${reaction ? m.turn : detail.join(" : ")} ${r.id === "echo" ? " / " + r.count : ""}</small>
  <h2>${heading}</h2>
+ ${reaction ? `<div class="pair reaction-times">${times.map((t) => `<b>${t}</b>`).join("")}</div><strong id="reaction-gap">${gap}</strong>` : ""}
  ${over && !m.started ? `<p>${L("No player input — match not counted in stats.", "没有玩家操作，本场不计入战绩。")}</p>` : ""}
  ${record ? `<strong>★ ${L("New device best", "刷新本机纪录")} · ${bestLabel(r.id)}</strong>` : ""}
- <div class="stand">${m.score.map((s, i) => `<span>${player(i)} <b>${s}</b></span>`).join("")}</div>
- ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + " · " + m.queue.slice(0, 2).map(player).join(" / ") + "</p>" : ""}
+ <div class="stand">${m.score.map((s, i) => `<span>${player(i)} · <b>${s}</b></span>`).join("")}</div>
+ ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + (m.score.length > 2 ? " · " + m.queue.slice(0, 2).map(player).join(" / ") : "") + "</p>" : ""}
  <p>${btn("next", over ? L("New match", "再来一场") : L("Next round", "下一回合"))}</p>
  ${m.mode === "cup" ? '<div id="cup-plan"></div>' : ""}
  ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + "<p><output></output></p>" : ""}`);
@@ -705,6 +726,14 @@ function finish() {
     m.score.forEach((s, i) =>
       c.fillText(player(i) + "   —   " + s, 64, 415 + i * 68, 410),
     );
+    if (reaction && m.mode === "duel") {
+      c.font = "bold 32px sans-serif";
+      [
+        L("Last round", "最后一局") + " · " + title(r.id),
+        ...times,
+        gap,
+      ].forEach((line, i) => c.fillText(line, 64, 595 + 60 * i, 455));
+    }
     if (code.isConnected) {
       c.drawImage(code, 550, 432);
       c.font = "bold 28px sans-serif";

@@ -106,6 +106,21 @@ export function advance(r, t) {
       r.tick++;
     }
 }
+// Anchor the timed window to the frame that actually shows the signal.
+// Keep the seeded game timeline (including bot moves) unchanged after that frame.
+export function signalTime(r, origin, now, frame = false) {
+  const t = now - origin;
+  const clock = r.id === "clock";
+  if (!clock && r.id !== "flash" && r.id !== "reverse") return t;
+  const cue = clock ? 0 : r.cue;
+  if (r.shownAt == null) {
+    if (t < cue) return t;
+    if (!frame) return cue - 1; // still waiting: a reaction tap is a false start
+    r.shownAt = now;
+  }
+  if (now < r.shownAt) return clock || t < 0 ? -1 : Math.min(t, cue - 1);
+  return cue + (now - r.shownAt);
+}
 export function press(r, side, t) {
   if (t < 0 || t >= r.duration || r.end != null) return;
   advance(r, t);
@@ -117,7 +132,8 @@ export function press(r, side, t) {
     case "reverse":
       p.tap = t;
       p.points = t < r.cue ? -1 : 1;
-      r.end = t < r.cue ? 1 - side : side;
+      if (t < r.cue) r.end = 1 - side;
+      else if (r.p[1 - side].tap != null) r.done = true;
       break;
     case "guard":
       p.shield = !p.shield;
@@ -176,6 +192,12 @@ export function deviceBest(r, solo, records) {
 }
 export function result(r) {
   if (r.end != null) return r.end;
+  if (r.id === "flash" || r.id === "reverse") {
+    const [a, b] = r.p.map((p) =>
+      p.tap == null ? Infinity : Math.round(p.tap - r.cue),
+    );
+    return a === b ? -1 : a < b ? 0 : 1;
+  }
   const [a, b] = r.p.map((p) =>
     r.id === "echo"
       ? -Math.abs(p.points - r.count)

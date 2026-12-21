@@ -138,3 +138,27 @@ test("scoring, presses after deadline and per-slot deduplication", () => {
   advance(r, 6000);
   assert.equal(r.p[0].points, 6);
 });
+
+test("both reactions are scored once, independent of input order and rounded to the displayed millisecond", () => {
+  for (const id of ["flash", "reverse"]) {
+    for (const [left, right, winner] of [
+      [218, 247, 0],
+      [411, 245, 1],
+      [213.1, 213.4, -1],
+      [170.51, 170.49, 1],
+    ]) {
+      const r = fixed(id);
+      press(r, 1, r.cue + right);
+      assert.equal(r.done, undefined);
+      assert.equal(result(r), 1);
+      press(r, 1, r.cue + right + 20);
+      assert.equal(r.p[1].tap, r.cue + right);
+      press(r, 0, r.cue + left);
+      assert.equal(result(r), winner);
+      assert.equal(r.done, true);
+    }
+    const r = fixed(id);
+    press(r, 0, r.duration);
+    assert.equal(result(r), -1);
+  }
+});
