@@ -1,5 +1,23 @@
 import { dailyStreak, round } from "./engine.js";
 
+import { games } from "./catalog.js";
+
+export function preview(day, zh) {
+  const picks = day.opening.map((id) => {
+    const game = games.find((g) => g[0] === id);
+    return {
+      title: game[zh ? 3 : 2],
+      tip: game[zh ? 5 : 4],
+      path: (zh ? "/zh/" : "/") + "play/" + id + "/",
+    };
+  });
+  return {
+    ...day,
+    picks,
+    label: day.iso + " UTC · " + picks.map((g) => g.title).join(" → "),
+  };
+}
+
 export function week(today) {
   const date = new Date(today);
   return Array.from({ length: 7 }, () => {
@@ -17,12 +35,41 @@ export function week(today) {
 export function mountWeek({ $, data, L, day, title, start }) {
   let timer;
   const host = $("#week");
+  const copy = $("#copy-rss");
+  if (copy && navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.onclick = async () => {
+      const url = $("#feed").href;
+      try {
+        await navigator.clipboard.writeText(url);
+        $("#rss-status").textContent = L(
+          "Feed address copied",
+          "已复制订阅地址",
+        );
+      } catch {
+        $("#rss-status").textContent = url;
+      }
+    };
+  }
   function render() {
     clearTimeout(timer);
     const today = day();
     const dates = week(today);
-    $("#today-lineup").textContent =
-      today + " UTC · " + dates[0].opening.map(title).join(" → ");
+    const { label, picks } = preview(
+      dates[0],
+      document.documentElement.lang === "zh-CN",
+    );
+    $("#today-lineup").textContent = label;
+    $("#warmup")?.replaceChildren(
+      ...picks.map(({ path, title, tip }) => {
+        const item = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = path;
+        a.textContent = title;
+        item.append(a, " · " + tip);
+        return item;
+      }),
+    );
     $("#daily-progress").textContent =
       L("Streak: ", "连续挑战：") +
       dailyStreak(data.days, today) +

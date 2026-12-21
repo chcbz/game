@@ -15,6 +15,8 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 | [Power Pull](https://game.chcbz.net/play/tug/) | [五秒拔河](https://game.chcbz.net/zh/play/tug/) | Out-tap your opponent in five seconds. |
 | [Party games](https://game.chcbz.net/party-games/) | [多人派对赛](https://game.chcbz.net/zh/party-games/) | Draw a 3–8 player bracket, share it or save it as a PNG. |
 
+**Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
+
 **[Download the offline HTML file · 下载单文件版](https://github.com/chcbz/game/releases/download/pocket-v1/hugh-games.html)** — open `hugh-games.html` in a recent desktop browser. All 12 party games run locally without a server. The website and replay links require internet on first visit.
 
 Playing on a flight? Open [Offline Games](https://game.chcbz.net/offline-games/) online first and wait for **Ready offline**. Challenge links replay a setup or set a target; they are not live multiplayer rooms.
@@ -131,6 +133,24 @@ curl -fsS https://game.chcbz.net/zh/ | grep -q 'Hugh Games'
 ```
 
 记录上一步 readlink 输出；需要回滚时，用新建的临时符号链接指向该旧目录，再用 mv -Tf 原子切换 current。保留旧版本，不在发布目录直接编辑。
+
+## 每日挑战 RSS 与静态预览
+
+构建时生成 /daily-challenge/daily.rss 和 /zh/daily-challenge/daily.rss，首页及每日挑战页面声明 RSS 自动发现。每份保留 7 条，GUID 为固定日期的挑战链接。浏览器加载、离线和跨日时用 public/daily.js 更新日期、前三局和热身入口。订阅无需账号；不收集订阅者资料。
+
+线上使用 Node 22.12+，用户级 systemd 定时器在 UTC 00:00:01 从当时已发布的 current/public 目录读取游戏引擎，仅更新两份每日页面、两份 RSS 和 sitemap 的两处 lastmod，不读取工作树、不提交搜索引擎。各文件同目录原子替换。离线包保持发布时的快照，由客户端按日期刷新。安装或修改定时脚本后，核对当前发布已支持 RSS，再执行：
+
+```bash
+install -m 644 refresh-daily.mjs ~/apps/game-site/
+install -d ~/.config/systemd/user
+install -m 644 deploy/hugh-games-daily.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user start hugh-games-daily.service
+systemctl --user enable --now hugh-games-daily.timer
+systemctl --user list-timers hugh-games-daily.timer
+```
+
+回滚到不支持 RSS 的版本前，先执行 `systemctl --user disable --now hugh-games-daily.timer`。本地可运行 `node refresh-daily.mjs dist`；刷新器遇到不匹配的页面模板会退出，不改写文件。
 
 ## 双人反应回放
 

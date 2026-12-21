@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
 } from "node:fs";
+import { refresh } from "./refresh-daily.mjs";
 import { createHash } from "node:crypto";
 import { newMatch } from "./public/engine.js";
 import { games, modes } from "./public/catalog.js";
@@ -199,6 +200,7 @@ for (const zh of [false, true]) {
  <meta property="og:locale" content="${zh ? "zh_CN" : "en_US"}"><meta property="og:locale:alternate" content="${zh ? "en_US" : "zh_CN"}">
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
+ ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin+base}daily-challenge/daily.rss">` : ""}
  <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
  <script type="module" src="/arena.js"></script>${ten || reaction ? '<script type="module" src="/embed.js"></script>' : ""}</head>
@@ -229,7 +231,8 @@ for (const zh of [false, true]) {
  <p>${L("For six players, two opening winners join two players with byes in the semifinals. Eight players need four quarterfinals, two semifinals and one final. Save the image at any stage. Its QR code replays the original draw, not a live score.", "六人赛的首轮两名胜者与两名轮空者进入半决赛。八人赛则有四场四分之一决赛、两场半决赛和一场决赛。随时可保存对阵图，扫码能从头重玩同一签表，不同步比分。")}</p></section>`
      : ""
  }
- ${daily ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div></section>` : ""}
+ ${daily ? `<section class="info"><h2>${L("Last 7 days", "近 7 天")}</h2><p id="daily-progress"></p><div id="week"></div><div class="rss"><a id="feed" href="${origin+path}daily.rss">${L("Daily challenge RSS", "每日挑战 RSS 订阅")}</a><button hidden id="copy-rss">${L("Copy feed URL", "复制订阅地址")}</button><output id="rss-status"></output></div></section>
+ <section class="info"><h2>${L("Warm up for today’s opening games", "今日开局热身")}</h2><ol id="warmup"></ol></section>` : ""}
  ${
    group
      ? `<section class="info"><h2>${daily ? L("How to play the daily challenge", "每日挑战怎么玩？") : ten ? L("How to play the 10 second game", "10 秒挑战怎么玩？") : cps ? L("How to test your click speed", "如何测试点击速度？") : reaction ? L("How to test your reaction time", "怎么测反应速度？") : L("Set up your match", "开赛指南")}</h2><p>${L(...group.how)}</p>${reaction ? `<a href="${base}play/flash/">${L("2 player reaction time test: compare both times on one screen", "双人反应速度测试：同屏比较两人的毫秒差距")} ↗</a>` : ""}${test ? `<h2>${ten ? L("How to get closer to 10.000", "10 秒挑战有什么诀窍？") : cps ? L("How is CPS calculated?", "CPS 怎么计算？") : L("Average or median?", "看平均值还是中位数？")}</h2>` : ""}${daily ? `<h2>${L("When does my streak count?", "怎样保持连续挑战？")}</h2>` : ""}<p>${L(...group.tip)}</p>${group.challenge ? `<h2>${ten ? L("Who wins if one player stops early?", "提前和超时怎么比？") : cps ? L("Compare click speed with friends", "怎么和好友比手速？") : L("How do I challenge a friend?", "怎么和好友异地比反应速度？")}</h2><p>${L(...group.challenge)}</p>` : ""}</section>`
@@ -270,6 +273,7 @@ put(
     urls.map((url) => "<url><loc>" + url + "</loc></url>").join("") +
     "</urlset>",
 );
+await refresh(out);
 const entries = readdirSync(out, { recursive: true }).sort();
 const pages = Object.fromEntries(
   entries

@@ -38,6 +38,21 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         value: async (x) => (window.shared = x),
       }),
     );
+    await p.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (url) => (window.copied = url) },
+      }),
+    );
+    await p.click("#copy-rss");
+    assert.equal(
+      await p.evaluate(() => window.copied),
+      "https://game.chcbz.net" + path + "daily.rss",
+    );
+    assert.equal(await p.locator("#warmup li").count(), 3);
+    assert.equal(
+      await p.locator("#warmup a").first().textContent(),
+      await p.locator("#week span").first().textContent(),
+    );
     await p.click("#invite-today");
     assert.equal(
       await p.evaluate(() => window.shared.url),
@@ -88,8 +103,13 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
       await p.locator("#week b").nth(1).innerText(),
       score.join(" : "),
     );
+    assert.equal(
+      await p.locator("#warmup a").first().textContent(),
+      await p.locator("#week span").first().textContent(),
+    );
     await ctx.setOffline(true);
     await p.goto(base + "/daily-challenge/#v1/daily/2/20280301");
+    assert.match(await p.innerText(".room"), /Practice only/);
     await p.click("#join");
     assert.match(
       await p.locator(".room small").innerText(),

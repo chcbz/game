@@ -1109,3 +1109,24 @@ dialog.playing {
   font-size: 19px;
   margin-bottom: 16px;
 }
+.rss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+#copy-rss {
+  padding: 6px 10px;
+  background: var(--sun);
+  border: 2px solid;
+  border-radius: 10px;
+}
+#warmup {
+  padding-left: 1.5em;
+  margin-bottom: 0;
+}
+#warmup li + li {
+  margin-top: 12px;
+}

@@ -775,8 +775,9 @@ if (invite) {
     document.querySelector(`[data-mode="${mode}"]`)
   ) {
     $("#language").href += location.hash;
+    const practice = mode === "daily" && +seed !== dailySeed();
     box(
-      `<h2>${L("Challenge", "好友挑战")}</h2><p>${modeName(mode)} · ${fixed ? title(fixed) : "#" + seed}</p>${btn("join", L("Play this match", "挑战同一场"))}`,
+      `<h2>${mode === "daily" ? (practice ? L("Daily practice", "每日挑战练习") : L("Today’s challenge", "今日挑战")) : L("Challenge", "好友挑战")}</h2><p>${modeName(mode)} · ${fixed ? title(fixed) : "#" + seed}</p>${practice ? "<p>" + L("Practice only. This won’t change your streak.", "本场仅供练习，不影响连续挑战记录。") + "</p>" : ""}${btn("join", L("Play this match", "挑战同一场"))}`,
     );
     $("#join").onclick = () => start(mode, +n, +seed);
   }
