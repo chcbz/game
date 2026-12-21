@@ -1279,3 +1279,71 @@ dialog.playing {
 #trend-audio progress {
   accent-color: #ce4b20;
 }
+
+#quiz {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 24px;
+  scroll-margin-top: 12px;
+}
+#quiz figure {
+  margin: 0;
+}
+#quiz img {
+  width: 100%;
+  height: auto;
+  border: var(--line);
+  border-radius: 14px;
+}
+#quiz figcaption {
+  font-size: 15px;
+  margin-top: 6px;
+}
+#quiz h2 {
+  font-size: clamp(20px, 2.3vw, 28px);
+  margin: 6px 0;
+}
+#quiz .actions {
+  gap: 10px;
+  margin: 14px 0;
+}
+#quiz .btn {
+  padding: 10px 14px;
+}
+#quiz-feedback {
+  font-weight: 800;
+}
+#quiz summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+#quiz p {
+  margin: 6px 0;
+}
+#answers button[aria-pressed="true"][data-correct="true"] {
+  background: #a1e0c3;
+}
+#answers button[aria-pressed="true"][data-correct="false"] {
+  background: #ff966f;
+}
+#quiz output:not(:empty) {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+@media (max-width: 760px) {
+  #quiz {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 16px;
+  }
+  #quiz .btn {
+    font-size: 15px;
+  }
+}
+#quiz-card:not([hidden]) {
+  display: block;
+  margin: 0 0 14px;
+  text-decoration: underline;
+}

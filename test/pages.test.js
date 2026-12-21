@@ -101,7 +101,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
         paths.includes(link[1]) ||
           link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + "pause-at-10/" ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break)$/.test(
+            /^\/(zh\/)?(10-second-challenge\/#(blind3|pause)|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(
@@ -315,4 +315,47 @@ test("classroom file is linked in each language alongside the online group contr
     ])
       assert.ok(html.includes('id="' + id + '"'));
   }
+});
+
+test("localized game stills are visible, unique and mapped to the right question and sitemap URL", () => {
+  const map = read("/sitemap.xml");
+  assert.ok(
+    map.includes(
+      'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+    ),
+  );
+  const entries = [
+    ...map.matchAll(
+      /<url><loc>([^<]+)<\/loc><image:image><image:loc>([^<]+)<\/image:loc><\/image:image><\/url>/g,
+    ),
+  ];
+  assert.equal(entries.length, games.length * 2);
+  assert.equal(new Set(entries.map((m) => m[2])).size, 24);
+  const questions = new Set();
+  for (const [, url, shot] of entries) {
+    const path = new URL(url).pathname;
+    const [, locale, id] = path.match(/^\/(zh\/)?play\/([a-z]+)\/$/);
+    assert.equal(
+      shot,
+      "https://game.chcbz.net/rounds/" +
+        (locale ? "zh" : "en") +
+        "-" +
+        id +
+        ".png",
+    );
+    const html = read(path + "index.html");
+    const meta = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
+    assert.equal(meta.screenshot.contentUrl, shot);
+    const image = new URL(shot).pathname;
+    assert.ok(html.includes('src="' + image + '"'));
+    assert.ok(html.includes('alt="' + meta.screenshot.caption + '"'));
+    const png = readFileSync(dir + image);
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    assert.ok(!read("/sw.js").includes(image));
+    questions.add(html.match(/id="quiz-title">([^<]+)/)[1]);
+    assert.equal(html.match(/data-correct="true"/g).length, 1);
+    assert.equal(html.match(/data-correct="false"/g).length, 1);
+  }
+  assert.equal(questions.size, 24);
 });

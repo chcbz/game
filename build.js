@@ -1,3 +1,4 @@
+import {warmup} from "./quiz-kit.js";
 import {publisher} from "./publisher.js";
 import {
   cpSync,
@@ -18,6 +19,7 @@ const origin = "https://game.chcbz.net",
   downloads = "https://github.com/chcbz/game/releases/download/pocket-v3/",
   pocketURL = downloads + "hugh-games.html",
   zipURL = downloads + "hugh-games-party.zip",
+  shots = new Map(),
   urls = [],
   videos = [];
 const out = process.argv[2] || "dist";
@@ -114,6 +116,8 @@ for (const zh of [false, true]) {
       item = group ? null : entry;
     const slug = group ? group.slug + "/" : item ? "play/" + item[0] + "/" : "",
       path = base + slug;
+    const quiz = item && warmup(item, games[(games.indexOf(item)+1)%games.length], base, L);
+    if (quiz) shots.set(origin+path, origin+quiz.src);
     const keyboard = group?.slug === "same-keyboard-games";
     const daily = group?.slug === "daily-challenge";
     const reaction = group?.slug === "reaction-time-test";
@@ -225,6 +229,7 @@ for (const zh of [false, true]) {
       inLanguage: lang,
       description: desc,
       image: cover,
+      ...(quiz && {screenshot: {"@type":"ImageObject",contentUrl:origin+quiz.src,caption:quiz.alt,width:1200,height:630,inLanguage:lang}}),
       isAccessibleForFree: true,
       ...(pause && { video: pause }),
       ...(reaction && {
@@ -345,7 +350,7 @@ for (const zh of [false, true]) {
  ${daily || (!group && !item) ? `<link rel="alternate" type="application/rss+xml" title="${L("Hugh Games Daily Challenge", "Hugh Games 每日挑战")}" href="${origin + base}daily-challenge/daily.rss">` : ""}
  <link rel="icon" href="/arena.svg"><link rel="apple-touch-icon" href="/app-192.png"><link rel="manifest" href="${base}app.json"><link rel="stylesheet" href="/arena.css">${league ? '<link rel="stylesheet" href="/league.css">' : ""}${cps ? '<link rel="stylesheet" href="/cps.css">' : ""}${ten ? '<link rel="stylesheet" href="/pause.css">' : ""}${home ? '<link rel="stylesheet" href="/home.css">' : ""}
  ${dependencies.map((name) => `<link rel="modulepreload" href="/${name}.js">`).join("")}
- <script type="module" src="/arena.js"></script>${league ? '<script type="module" src="/league.js"></script>' : ""}${test ? '<script type="module" src="/embed.js"></script>' : ""}</head>
+ <script type="module" src="/arena.js"></script>${quiz ? '<script type="module" src="/warmup.js"></script>' : ""}${league ? '<script type="module" src="/league.js"></script>' : ""}${test ? '<script type="module" src="/embed.js"></script>' : ""}</head>
  <body data-current-alias="${group ? [...group.title, ...group.name].join(" ") : ""}" data-page="${item?.[0] || group?.slug || "home"}" data-deck="${group?.ids || ""}" data-game="${item?.[0] || ""}"><header><a class="logo" href="${base}"><img src="/arena.svg" width="34" height="34" alt="">Hugh <span>Games</span></a>
  <nav><button id="find" aria-haspopup="dialog" aria-controls="finder" aria-label="${L("Find games", "搜索游戏")}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span>${L("Find games", "搜索游戏")}</span></button><button id="stats">${L("My stats", "我的记录")}</button><a id="language" href="${zh ? "/" : "/zh/"}${slug}">${L("中文", "EN")}</a></nav></header>
  <main><section class="hero ${group ? "collection" : ""}"><div class="copy"><div class="tag">${group ? L(...group.name) : item ? L("ONE BUTTON / EACH", "每人只需一个按键") : L("1 DEVICE   /   2–8 PLAYERS", "一台设备   /   2–8 人")}</div>
@@ -356,6 +361,7 @@ for (const zh of [false, true]) {
  ${cps ? `<div id="cps-duration" role="group" aria-label="${L("Duration", "时长")}">${[1, 5, 10, 30, 60].map((n) => `<button data-seconds="${n}" aria-pressed="${n === 5}">${n}${L(" sec", " 秒")}</button>`).join("")}</div><p id="cps-goal" hidden></p>` : ""}
  ${daily ? '<strong id="today-lineup"></strong>' : ""}
  <div class="actions">${league ? `<a class="btn dark" href="#league">${L("Round robin", "单循环赛")} ↓</a>` : ""}${ten ? `<button class="btn dark" id="ten" disabled>${L("Open stopwatch", "打开秒表")} ↗</button>` : cps ? `<button class="btn dark" id="cps" disabled>${L("Solo test", "单人测速")} ↗</button><button class="btn" id="battle" disabled>${L("2P click battle", "双人手速赛")} ↗</button>` : reaction ? `<button class="btn dark" id="measure" disabled>${L("Visual test", "视觉测试")} ↗</button><button class="btn" id="listen" disabled>${L("Sound test", "听觉测试")} ↗</button>` : ""}${(cps ? [] : group?.modes || ["duel", "solo"]).map((m, i) => action(m, party && m === "cup" ? L("Make a bracket", "生成对阵表") : m === "daily" ? L("Play today", "开始今日挑战") : m === "duel" ? L("Play 2P", "双人开战") : m === "solo" ? L("vs CPU", "人机练习") : L(...modes[m].slice(0, 2)), i || test || league ? "" : "dark")).join("")}${daily ? `<button class="btn" id="invite-today">${L("Invite a friend", "邀请好友")} ↗</button>` : ""}</div>
+ ${quiz ? `<a href="#quiz">${L("Try a practice question","开局练习题")} ↓</a>` : ""}
  ${league ? `<a href="#break">${L("Brain break slides · Free PowerPoint & PDF","投屏破冰游戏 · 免费 PPT 和 PDF")} ↓</a>` : ""}
  ${cps ? `<button id="hundred-start" disabled>${L("100 clicks challenge", "100 次点击挑战")} ↗</button>` : ""}
  ${reaction ? `<a href="#compare">${L("Compare sight vs sound · 10 trials + PDF", "视听对比 · 10 次测试与实验单")} ↓</a> · <a href="#progress">${L("My progress","我的趋势")} ↓</a>` : ""}
@@ -367,6 +373,7 @@ for (const zh of [false, true]) {
  ${ten ? `<a href="#pause" id="pause-jump">${L("Play the pause challenge ↓", "玩视频暂停挑战 ↓")}</a> <a id="triple-jump" href="#blind3">${L("Blind timer ×3 ↗", "盲计时三连 ↗")}</a>` : ""}
  <div class="hint">${party ? L("3–8 players · Play in pairs by keyboard or touch", "3–8 人轮流对战 · 键盘或触屏") : daily ? L("Tap orange or press <kbd>A</kbd> · Daily reset at 00:00 UTC", "点橙色或按 <kbd>A</kbd> · 北京时间 08:00 更新") : ten ? L("Tap twice or press Space twice", "点两次或按两次空格键") : cps ? L("Solo: first press starts · 2P: wait for GO", "单人首次按下计时 · 双人等 GO 再按") : reaction ? L("Solo · Tap on GO or on the beep", "单人测试 · 看到 GO 或听到提示音再按") : `${L("Tap your side or press", "点击自己一侧，键盘用")} <kbd>A</kbd> + <kbd>L</kbd> · ${group ? L("Game mix", "精选组合") : L("First to 2", "先赢两局")}`}</div></div>
  <img class="duo" fetchpriority="high" src="/duo.svg" width="520" height="340" alt=""></section>
+ ${quiz ? quiz.html : ""}
  ${
    home
      ? `<section class="spotlight" aria-labelledby="spot-title">
@@ -582,8 +589,8 @@ put(
 );
 put(
   "sitemap.xml",
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    urls.map((url) => "<url><loc>" + url + "</loc></url>").join("") +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' +
+    urls.map((url) => `<url><loc>${url}</loc>${shots.has(url)?`<image:image><image:loc>${shots.get(url)}</image:loc></image:image>`:""}</url>`).join("") +
     "</urlset>",
 );
 await refresh(out);

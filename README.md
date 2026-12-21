@@ -31,6 +31,14 @@ Share one phone or keyboard. Tap your half or use **A** and **L**. No account, d
 
 **Play a new lineup every morning** · [Daily RSS](https://game.chcbz.net/daily-challenge/daily.rss) · [订阅每日挑战](https://game.chcbz.net/zh/daily-challenge/daily.rss) — Paste either feed URL into your reader. Each entry opens that date’s match and includes three warm-up games. New challenge at 00:00 UTC (北京时间 08:00).
 
+### What would you press? · 看图选操作
+
+[12 question cards · Play online](https://game.chcbz.net/play/flash/#quiz) · [中文开局练习](https://game.chcbz.net/zh/play/flash/#quiz) · [Download PNG cards and answer keys · 下载中英题目卡与答案](https://github.com/chcbz/game/releases/download/quiz-v1/hugh-quiz-cards.zip)
+
+Choose A or B, read the explanation, then play against the CPU. Each QR code opens the question, not your answer. The caption supplies the clues when the screenshot is unavailable offline.
+
+每款游戏一张实战截图，使用固定种子 513。构建并在 127.0.0.1:18817 预览后，运行 `node capture-rounds.mjs` 重新截图，核对图、题和答案，重新构建。使用 Playwright、pngjs 和 jsqr 执行 `VERIFY_QR=1 node check-warmup.cjs` 验证全部题目卡。发布后另设 `BASE=https://game.chcbz.net QUIZ_PACK=portal-out/quiz-v1` 导出带正式链接的题目卡和答案，目录须不存在。不使用测试地址打包。
+
 ### Visual vs auditory reaction time experiment · 视听反应时间实验
 
 **[Play the comparison](https://game.chcbz.net/reaction-time-test/#compare)** · [English worksheet · A4 PDF](https://game.chcbz.net/print/reaction-lab-en.pdf) · **[中文对比测试](https://game.chcbz.net/zh/reaction-time-test/#compare)** · [中文实验单 · A4 PDF](https://game.chcbz.net/print/reaction-lab-zh.pdf)
