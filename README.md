@@ -54,6 +54,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 | [Auditory reaction time test](https://game.chcbz.net/reaction-time-test/#sound/300) | [听觉反应速度测试](https://game.chcbz.net/zh/reaction-time-test/#sound/300) | Preview the beep, then react five times without a visual cue. Compare with your last visual median on the same device. |
 | [Reaction time test](https://game.chcbz.net/reaction-time-test/#rt5/300) | [反应速度挑战](https://game.chcbz.net/zh/reaction-time-test/#rt5/300) | Beat a median of 300 ms across five trials. |
 | [10 second stopwatch challenge](https://game.chcbz.net/10-second-challenge/) | [10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) | Try to stop at 10.000 with or without the clock. |
+| [Disappearing timer](https://game.chcbz.net/10-second-challenge/#half) | [5 秒后隐藏的秒表](https://game.chcbz.net/zh/10-second-challenge/#half) | Count five more seconds after the timer vanishes. Check your median after three tries. |
 | [Blind timer ×3](https://game.chcbz.net/10-second-challenge/#blind3) | [盲计时三连](https://game.chcbz.net/zh/10-second-challenge/#blind3) | Stop at ten seconds three times. Pass the device or share the total error. |
 | [Pause the video at 10 seconds](https://game.chcbz.net/pause-at-10/) | [10 秒视频暂停挑战](https://game.chcbz.net/zh/pause-at-10/) | Take turns pausing at 10.000. The closest frame wins. |
 | [2 player clicker battle](https://game.chcbz.net/cps-test/#battle/5) | [双人同屏手速赛](https://game.chcbz.net/zh/cps-test/#battle/5) | Ready up with A and L or tap opposite sides of a multitouch screen. Race on GO and compare both CPS rates. |
@@ -236,7 +237,7 @@ Paste the iframe into a page that supports HTML. Your readers play three rounds 
 - 闪电抢拍、反向指令、盲计时和拔河按设备记录人类玩家最佳表现。结算页与下载战绩卡的二维码在本地生成，仅含同一个 #v1 挑战链接。public/qr.js 为 qrcode-generator 2.0.4 的 dist/qrcode.mjs（MIT，保留许可，esbuild 0.25.12 --minify --format=esm），无需外部服务。
 - public/b576401cf8b34ac9bcd214fb2b5076c1.txt 是 IndexNow 要求的公开站点验证文件。仅在发布后提交有实质变更的正式 URL，不提交挑战片段。200 或 202 不表示已收录，IndexNow 不能代替 Google Search Console。
 
-[10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) 提供看表与盲计时，比较两次按下的事件时间戳之差，用四舍五入后的毫秒数计算离 10 秒的绝对误差，分别保留最佳成绩。挑战链接 #ten/visible/9970 或 #ten/blind/10030 携带模式和用时。用 node check-ten.cjs 验证计时、分享、触屏、键盘与断网重玩。
+[10 秒挑战](https://game.chcbz.net/zh/10-second-challenge/) 提供看表、5 秒后隐藏与盲计时，比较两次按下的事件时间戳之差，用四舍五入后的毫秒数计算离 10 秒的绝对误差，分别保留最佳成绩。挑战链接 #ten/visible/9970 或 #ten/blind/10030 携带模式和用时。用 node check-ten.cjs 验证计时、分享、触屏、键盘与断网重玩。
 
 首页的 10 秒挑战提供视频入口和盲计时三连。三连链接 #blind3 打开准备界面，玩家第一次按下才计时。每轮取实际停表时间与 10 秒之差的绝对值，相加得到总误差，越小越好。中断时重试当前轮。仅保存本机已完成三连的最佳总误差，不混入单局纪录。换人挑战以上一位的总误差为目标；分享链接 #blind3/170 只带总误差，不带逐轮成绩，目标可编辑。node check-home.cjs 检查首页首屏、离线三连、接力和分享。
 

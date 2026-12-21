@@ -142,6 +142,10 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         "/zh/offline-games/",
       );
     }
+    for (const query of ["disappearing timer", "消失的秒表", "5 秒后隐藏"]) {
+      await p.fill("#query", query);
+      assert.equal(await p.locator("#find-list a").evaluate((a) => a.pathname), "/zh/10-second-challenge/");
+    }
     for (const query of ["pause at 10 seconds", "视频暂停", "10 秒暂停挑战"]) {
       await p.fill("#query", query);
       assert.equal(

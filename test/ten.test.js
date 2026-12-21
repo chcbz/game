@@ -35,3 +35,13 @@ test("blind trio uses absolute errors, accepts only bounded integer totals", () 
   for (const bad of ["", "-1", "01", "1.2", "60001", "2/3", "1x"])
     assert.equal(readTriple("#blind3/" + bad), null);
 });
+
+import { timingBias } from "../public/ten.js";
+test("half timer and session-only median bias use different scoring rules", () => {
+  assert.deepEqual(readTarget("#ten/half/9940"), { mode: "half", ms: 9940 });
+  assert.equal(readTarget("#ten/half/30001"), null);
+  assert.equal(timingBias([9900, 9800]), null);
+  assert.equal(timingBias([9800, 10050, 9940]), -60);
+  assert.equal(timingBias([10011, 1, 10010, 30000]), 10.5);
+  assert.equal(timingBias([1, 10020, 9980, 9950, 11000, 10000]), 0);
+});

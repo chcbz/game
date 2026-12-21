@@ -112,7 +112,7 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
             (slug) => link[1] === (p.startsWith("/zh/") ? "/zh/" : "/") + slug,
           ) ||
           (paths.includes(link[1].split("#")[0]) &&
-            /^\/(zh\/)?(embed-games\/#memory-gif|2-player-rhythm-game\/#compose|10-second-challenge\/#(blind3|pause)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
+            /^\/(zh\/)?(embed-games\/#memory-gif|2-player-rhythm-game\/#compose|10-second-challenge\/#(blind3|pause|half)|visual-memory-test\/#(pair|worksheet)|choice-reaction-time-test\/#experiment|reaction-time-test\/#compare|cps-test\/#hundred|team-building-games\/#break|play\/[a-z]+\/#quiz)$/.test(
               link[1],
             ) &&
             read(link[1].split("#")[0] + "index.html").includes(

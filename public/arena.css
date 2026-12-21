@@ -1395,3 +1395,15 @@ dialog.playing {
 #organizer small, #manage-cup { display:block; }
 .room #manage-cup { margin:12px auto; }
 #organizer .btn, .room #manage-cup { font-size:15px; padding:11px 12px; }
+#ten-mode {
+  flex-wrap: wrap;
+}
+#ten-mode button {
+  flex: 1 0 auto;
+  padding-inline: 8px;
+  font-size: 15px;
+}
+#ten-bias {
+  display: block;
+  margin: 0 auto 12px;
+}

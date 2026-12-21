@@ -27,15 +27,15 @@ export const collections = [
     slug: "10-second-challenge",
     ids: "clock beat",
     modes: ["duel"],
-    name: ["Visible or blind timer", "看表或盲计时"],
+    name: ["Three timer modes", "三种计时模式"],
     title: ["10 Second Stopwatch Challenge", "10 秒挑战 · 停表游戏"],
     intro: [
-      "Can you stop the timer at exactly 10 seconds? Play with the stopwatch visible or hide it and count in your head. See how many milliseconds early or late you were.",
-      "能把秒表停在 10.000 秒吗？看着数字按停，或隐藏秒表，靠心里默数。每局都能看到提前或晚了多少毫秒。",
+      "Can you stop the timer at exactly 10 seconds? Keep it visible, hide it after 5 seconds or count blind. Compare your error in milliseconds with a friend.",
+      "能把秒表停在 10.000 秒吗？全程看表、5 秒后隐藏或全程盲计时。每局都能看到提前或晚了多少毫秒。",
     ],
     how: [
-      "Choose visible or blind, then open the stopwatch. Tap Start and tap the same pad again to stop, or press and release Space twice. The clock starts from your first press, not when the page loads. Switching tabs interrupts the attempt.",
-      "选择看表或盲计时，打开秒表。点一次开始，再点同一区域停表；也可以按两次空格键，每次按完松开。从第一次按下开始计时，切换标签页会中断本局。",
+      "Choose Visible, Hide at 5s or Blind, then open the stopwatch. Tap Start and tap the same pad again to stop, or press and release Space twice. The clock starts from your first press, not when the page loads. Switching tabs interrupts the attempt.",
+      "选择看表、5 秒后隐藏或盲计时，打开秒表。点一次开始，再点同一区域停表；也可以按两次空格键，每次按完松开。从第一次按下开始计时，切换标签页会中断本局。",
     ],
     tip: [
       "Try three visible runs before hiding the digits. If you keep stopping at 10.140, try pressing when the screen shows 9.860. In blind mode, count ten even beats instead. Display refresh and input delays vary, so compare attempts on the same device.",

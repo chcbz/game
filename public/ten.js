@@ -1,6 +1,6 @@
 export const errorMs = (ms) => Math.abs(ms - 10000);
 export function readTarget(hash) {
-  const m = /^#ten\/(visible|blind)\/(0|[1-9]\d{0,4})$/.exec(hash);
+  const m = /^#ten\/(visible|half|blind)\/(0|[1-9]\d{0,4})$/.exec(hash);
   return m && +m[2] <= 30000 ? { mode: m[1], ms: +m[2] } : null;
 }
 export function seconds(ms) {
@@ -16,12 +16,28 @@ export function totalError(times) {
   return times.reduce((sum, ms) => sum + errorMs(ms), 0);
 }
 
+// Median signed offset keeps a single accidental stop from dominating practice feedback.
+export function timingBias(times) {
+  if (times.length < 3) return null;
+  const offsets = times
+    .slice(-5)
+    .map((ms) => ms - 10000)
+    .sort((a, b) => a - b);
+  const i = Math.floor(offsets.length / 2);
+  return offsets.length % 2 ? offsets[i] : (offsets[i - 1] + offsets[i]) / 2;
+}
+
 export function installTen(ui) {
   const { $, box, btn, L, count, share, data, save } = ui;
   const lang = $("#language"),
     base = lang.href,
     goal = $("#ten-goal");
-  const names = { visible: L("Visible", "看表"), blind: L("Blind", "盲计时") };
+  const recent = { visible: [], half: [], blind: [] };
+  const names = {
+    half: L("Hide at 5s", "5 秒后隐藏"),
+    visible: L("Visible", "看表"),
+    blind: L("Blind", "盲计时"),
+  };
   const metric = (event) => count(event, "solo", "none");
   const choices = document.querySelectorAll("[data-ten]");
   let mode = "visible",
@@ -41,12 +57,13 @@ export function installTen(ui) {
       base +
       (target ||
       readTriple(location.hash) ||
+      location.hash === "#half" ||
       location.hash === "#embed" ||
       location.hash === "#pause"
         ? location.hash
         : "");
     goal.hidden = !target;
-    choose(target?.mode ?? mode);
+    choose(target?.mode ?? (location.hash === "#half" ? "half" : mode));
     if (!target) return;
     const clear = document.createElement("button");
     clear.textContent = L("Clear target", "取消挑战");
@@ -66,7 +83,8 @@ export function installTen(ui) {
   }
   for (const b of choices)
     b.onclick = () => {
-      if (target && mode !== b.dataset.ten) reset();
+      if ((target || location.hash === "#half") && mode !== b.dataset.ten)
+        reset();
       choose(b.dataset.ten);
     };
   load();
@@ -98,6 +116,12 @@ export function installTen(ui) {
       play();
     };
   }
+  $("#practice-half").disabled = false;
+  $("#practice-half").onclick = () => {
+    if (target) reset();
+    choose("half");
+    play();
+  };
   $("#ten").onclick = play;
   $("#ten").disabled = false;
   if ($("#ten-triple")) installTriple(ui, reset);
@@ -133,6 +157,36 @@ export function installTen(ui) {
     data.ten[kind] = Math.min(data.ten[kind] ?? Infinity, miss);
     save();
     choose(mode);
+    const attempts = recent[kind];
+    attempts.push(ms);
+    if (attempts.length > 5) attempts.shift();
+    const bias = timingBias(attempts);
+    const hint =
+      bias === null
+        ? ""
+        : L(
+            "Last " +
+              attempts.length +
+              " this session · Median: " +
+              (bias === 0
+                ? "on target"
+                : Math.abs(bias) +
+                  " ms " +
+                  (bias < 0
+                    ? "early. Wait a little longer."
+                    : "late. Stop a little sooner.")),
+            "本次练习最近 " +
+              attempts.length +
+              " 局中位数：" +
+              (bias === 0
+                ? "正中目标"
+                : (bias < 0 ? "提前 " : "晚了 ") +
+                  Math.abs(bias) +
+                  (bias < 0
+                    ? " 毫秒。下局稍晚停表。"
+                    : " 毫秒。下局稍早停表。")),
+          );
+    const next = kind === "visible" ? "half" : kind === "half" ? "blind" : null;
     const delta = rival ? errorMs(rival.ms) - miss : 0;
     const diff =
       delta === 0
@@ -152,14 +206,22 @@ export function installTen(ui) {
       <strong id="ten-error">${result}</strong>
       ${rival ? `<p id="ten-compare">${diff}</p>` : ""}
       <p>${L("Best error here", "本机最小误差")} · ${data.ten[kind]} ms</p>
+      ${hint ? '<small id="ten-bias">' + hint + "</small>" : ""}
       ${btn("ten-retry", L("Play again", "再来一次"))}
       ${btn("ten-share", L("Challenge friends", "挑战好友"), "")}
+      ${next ? btn("ten-next", L("Try: ", "试试：") + names[next], "") : ""}
       <p><output id="ten-link"></output></p>`);
     const out = $("#ten-link");
     $("#ten-retry").onclick = () => {
       metric("rematch");
       play();
     };
+    if (next)
+      $("#ten-next").onclick = () => {
+        reset();
+        choose(next);
+        play();
+      };
     $("#ten-share").onclick = () =>
       share(
         link,
@@ -226,8 +288,11 @@ export function bindStopwatch(
     if (!active()) return cleanup();
     const elapsed = performance.now() - start;
     if (document.hidden || elapsed > 30000) return interrupt();
-    if (kind === "visible")
+    if (kind === "half" && elapsed >= 5000) {
+      if (digits.textContent !== "?.???") digits.textContent = "?.???";
+    } else if (kind !== "blind") {
       digits.textContent = seconds(Math.floor(Math.max(0, elapsed)));
+    }
     frame = requestAnimationFrame(tick);
   }
   function press(e) {

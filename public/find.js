@@ -32,7 +32,7 @@ export function initFinder({ games, gameHref, zh, data, finder }) {
         " games to play on a plane without wifi airplane mode flight games 飞机上可以玩的手机游戏 飞行模式 无网络 pocket single file html games github download html5 static site zip offline game pack 单文件 离线游戏 下载 电脑离线 静态网站 游戏压缩包";
     if (link.pathname.endsWith("/10-second-challenge/"))
       terms +=
-        " challenge stopwatch timer blind timer three rounds 10 seconds 盲计时三连 秒表";
+        " challenge disappearing timer hide at 5 seconds 消失的秒表 5秒后隐藏 stopwatch timer blind timer three rounds 10 seconds 盲计时三连 秒表";
     if (link.pathname.endsWith("/cps-test/"))
       terms +=
         " 100 clicks challenge 100 clicks game race to 100 taps 100 次点击挑战 百次挑战 embed cps test widget 嵌入手速测试 2 player clicker battle 2 player clicking challenge tapping game 双人手速赛 双人点击对战 click speed test right click spacebar counter space bar 1 5 10 30 60 seconds 鼠标右键测速 空格键计数器 10秒 30秒 60秒";
