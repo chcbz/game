@@ -21,6 +21,17 @@ test("unique titles, valid language pairs, metadata, real game links and covers"
     const url = "https://game.chcbz.net" + p;
     const meta = JSON.parse(html.match(/application\/ld\+json">([^<]+)/)[1]);
     assert.equal(meta.url, url);
+    if (p === "/") {
+      assert.equal(meta.isPartOf.name, "Hugh Games");
+      assert.equal(meta.isPartOf.url, url);
+    }
+    assert.ok(
+      html.includes(
+        'property="og:locale" content="' +
+          (p.startsWith("/zh/") ? "zh_CN" : "en_US") +
+          '"',
+      ),
+    );
     assert.ok(html.includes('rel="canonical" href="' + url + '"'));
     assert.ok(
       html.includes('property="og:image" content="' + meta.image + '"'),

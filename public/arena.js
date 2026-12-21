@@ -7,6 +7,7 @@ import {
   press,
   advance,
   result,
+  deviceBest,
   award,
   lit,
   dot,
@@ -38,6 +39,12 @@ let data = { fav: [], recent: [], played: 0, days: [], dailyWins: 0 };
 try {
   Object.assign(data, JSON.parse(localStorage.getItem(dataKey)));
 } catch {}
+data.best ??= {};
+const bestLabel = (id) =>
+  title(id) +
+  " · " +
+  data.best[id] +
+  (id === "tug" ? L(" taps", " 次") : " ms");
 function save() {
   try {
     localStorage.setItem(dataKey, JSON.stringify(data));
@@ -132,8 +139,17 @@ $("#stats").onclick = () => {
     streak++;
     d.setUTCDate(d.getUTCDate() - 1);
   }
+  const records = ["flash", "reverse", "clock", "tug"]
+    .filter((id) => Number.isFinite(data.best[id]))
+    .map(
+      (id) =>
+        `<a class="recent" href="${zh ? "/zh" : ""}/play/${id}/">${bestLabel(id)} ↗</a>`,
+    )
+    .join("");
   box(
-    `<h2>${L("My stats", "我的记录")}</h2><p>${L("Completed matches", "已完成比赛")} · ${data.played}</p><p>${L("Daily wins (days)", "每日挑战获胜天数")} · ${data.dailyWins}</p><p>${L("Daily streak", "连续挑战天数")} · ${streak}</p><h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${zh ? "/zh" : ""}/play/${id}/">${title(id)} ↗</a>`).join("") || "—"}`,
+    `<h2>${L("My stats", "我的记录")}</h2><p>${L("Completed matches", "已完成比赛")} · ${data.played}</p><p>${L("Daily wins (days)", "每日挑战获胜天数")} · ${data.dailyWins}</p><p>${L("Daily streak", "连续挑战天数")} · ${streak}</p>
+    ${records ? `<h3>${L("Best on this device", "本机最佳")}</h3>${records}` : ""}
+    <h3>${L("Recently played", "最近玩过")}</h3>${data.recent.map((id) => `<a class="recent" href="${zh ? "/zh" : ""}/play/${id}/">${title(id)} ↗</a>`).join("") || "—"}`,
   );
 };
 document
@@ -439,6 +455,7 @@ function finish() {
     : r.id === "clock"
       ? r.p.map((p) => (p.tap == null ? "—" : Math.abs(p.points) + " ms"))
       : r.p.map((p) => p.points);
+  const record = deviceBest(r, solo(), data.best);
   award(m, side);
   data.recent = [r.id, ...data.recent.filter((x) => x !== r.id)].slice(0, 6);
   if (m.champ != null) {
@@ -459,7 +476,9 @@ function finish() {
     ? "♛ " + player(m.champ) + L(" wins!", " 夺冠！")
     : victor;
   box(`<small>${title(r.id)} · ${r.id === "clock" ? L("Timing error", "时间误差") : L("Round", "本局")} ${detail.join(" : ")} ${r.id === "echo" ? " / " + r.count : ""}</small>
- <h2>${heading}</h2><div class="stand">${m.score.map((s, i) => `<span>${player(i)} <b>${s}</b></span>`).join("")}</div>
+ <h2>${heading}</h2>
+ ${record ? `<strong>★ ${L("New device best", "刷新本机纪录")} · ${bestLabel(r.id)}</strong>` : ""}
+ <div class="stand">${m.score.map((s, i) => `<span>${player(i)} <b>${s}</b></span>`).join("")}</div>
  ${!over ? "<p>" + L("Up next: ", "下一局：") + title(round(m, fixed, deck).id) + " · " + m.queue.slice(0, 2).map(player).join(" / ") + "</p>" : ""}
  <p>${btn("next", over ? L("New match", "再来一场") : L("Next round", "下一回合"))}</p>
  ${over ? btn("share", L("Share challenge", "分享挑战"), "") + btn("poster", L("Score card", "下载战绩卡"), "") + "<p><output></output></p>" : ""}`);
@@ -479,7 +498,45 @@ function finish() {
     m.score.length +
     "/" +
     m.seed;
-  $("#share").onclick = () => share(link, heading, $("output:not(#copied)"));
+  const name = fixed ? title(fixed) : $("h1").textContent;
+  $("#share").onclick = () =>
+    share(
+      link,
+      name + " · " + heading + L(" Can you beat that?", " 你能赢吗？"),
+      $("output:not(#copied)"),
+    );
+  const code = document.createElement("canvas");
+  code.width = code.height = 336;
+  code.id = "challenge-code";
+  const prompt = L("Scan to replay this match", "扫码挑战同一场");
+  code.setAttribute("aria-label", prompt);
+  const output = $("output:not(#copied)");
+  const poster = $("#poster");
+  poster.disabled = true;
+  import("./qr.js")
+    .then(({ default: qr }) => {
+      const matrix = qr(0, "M");
+      matrix.addData(link);
+      matrix.make();
+      const n = matrix.getModuleCount();
+      const unit = Math.floor(code.width / (n + 8));
+      const margin = Math.floor((code.width - n * unit) / 2);
+      const ctx = code.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, code.width, code.height);
+      ctx.fillStyle = "#211e2c";
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++)
+          if (matrix.isDark(y, x))
+            ctx.fillRect(margin + x * unit, margin + y * unit, unit, unit);
+      output.after(code, prompt);
+    })
+    .catch(() => {
+      // Offline with an older cache: keep the text link and download available.
+    })
+    .finally(() => {
+      poster.disabled = false;
+    });
   $("#poster").onclick = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 960;
@@ -489,7 +546,7 @@ function finish() {
     c.fillRect(0, 0, 960, 1080);
     c.fillStyle = "#211e2c";
     c.font = "bold 44px sans-serif";
-    c.fillText("Hugh Games / Party Arena", 64, 105);
+    c.fillText("Hugh Games / " + name, 64, 105, 832);
     c.font = "bold 78px sans-serif";
     c.fillText(heading, 64, 230, 830);
     c.font = "bold 40px sans-serif";
@@ -499,8 +556,15 @@ function finish() {
       322,
     );
     m.score.forEach((s, i) =>
-      c.fillText(player(i) + "   —   " + s, 64, 415 + i * 68),
+      c.fillText(player(i) + "   —   " + s, 64, 415 + i * 68, 410),
     );
+    if (code.isConnected) {
+      c.drawImage(code, 550, 432);
+      c.font = "bold 28px sans-serif";
+      c.textAlign = "center";
+      c.fillText(prompt, 718, 815, 360);
+      c.textAlign = "left";
+    }
     c.font = "30px monospace";
     c.fillText(link, 64, 1010, 835);
     const a = document.createElement("a");

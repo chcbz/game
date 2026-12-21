@@ -71,8 +71,18 @@ const base = process.env.BASE || "http://127.0.0.1:18817";
         /\/zh\/play\/tug\/#v1\/duel\/2\/\d+$/,
       );
       const dl = p.waitForEvent("download");
+      await p.waitForSelector("#challenge-code");
       await p.click("#poster");
-      assert.equal((await dl).suggestedFilename(), "party-arena.png");
+      const card = await dl;
+      assert.equal(card.suggestedFilename(), "party-arena.png");
+      if (process.env.CARD_PATH) {
+        await card.saveAs(process.env.CARD_PATH);
+        console.log("Expected QR:", await p.evaluate(() => window.testLink));
+      }
+      await p.click(".exit");
+      await p.reload();
+      await p.click("#stats");
+      assert.match(await p.locator(".room").innerText(), /能量拔河 · 2 次/);
       await p.goto(base + "/#v1/cup/5/789");
       await p.click("#join");
       await p.click("#start");

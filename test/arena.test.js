@@ -7,10 +7,36 @@ import {
   press,
   advance,
   result,
+  deviceBest,
   award,
   bot,
   lit,
 } from "../public/engine.js";
+
+test("device records exclude bots, false starts, missed taps and ties", () => {
+  const best = {};
+  const r = { id: "flash", cue: 1000, p: [{ tap: 999 }, { tap: 1100 }] };
+  assert.equal(deviceBest(r, true, best), false);
+  assert.equal(deviceBest(r, false, best), true);
+  assert.equal(deviceBest(r, false, best), false);
+  assert.equal(best.flash, 100);
+  r.id = "reverse";
+  r.p[0].tap = 1210;
+  deviceBest(r, true, best);
+  assert.equal(best.reverse, 210);
+  r.id = "clock";
+  r.p = [{ tap: null, points: 0 }, { tap: 2320, points: -320 }];
+  deviceBest(r, false, best);
+  assert.equal(best.clock, 320);
+  r.p[0] = { tap: 2000, points: 0 };
+  assert.equal(deviceBest(r, true, best), true);
+  assert.equal(best.clock, 0);
+  r.id = "tug";
+  r.p = [{ points: 0 }, { points: 22 }];
+  assert.equal(deviceBest(r, true, best), false);
+  deviceBest(r, false, best);
+  assert.equal(best.tug, 22);
+});
 
 test("all players compete before crowning a winner, byes and draws included", () => {
   for (let n = 3; n <= 8; n++)

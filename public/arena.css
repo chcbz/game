@@ -331,6 +331,12 @@ dialog::backdrop {
 .room .btn {
   margin: 7px 5px;
 }
+#challenge-code {
+  display: block;
+  width: min(168px, 100%);
+  margin: 10px auto;
+  image-rendering: pixelated;
+}
 .exit {
   position: absolute;
   z-index: 2;

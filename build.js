@@ -65,6 +65,15 @@ for (const zh of [false, true]) {
       description: desc,
       image: cover,
       isAccessibleForFree: true,
+      ...(!item && {
+        isPartOf: {
+          "@type": "WebSite",
+          "@id": origin + "/#website",
+          name: "Hugh Games",
+          url: origin + "/",
+          inLanguage: ["en", "zh-CN"],
+        },
+      }),
       ...(item
         ? {
             gamePlatform: "Web browser",
@@ -106,6 +115,7 @@ for (const zh of [false, true]) {
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${title} | Hugh Games</title>
  <meta name="description" content="${desc}"><meta name="theme-color" content="#fffaf1"><meta name="robots" content="max-image-preview:large">
  <meta property="og:type" content="website"><meta property="og:site_name" content="Hugh Games"><meta property="og:url" content="${origin + path}"><meta property="og:title" content="${title} | Hugh Games"><meta property="og:description" content="${desc}"><meta property="og:image" content="${cover}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${heading} – Hugh Games"><meta name="twitter:card" content="summary_large_image">
+ <meta property="og:locale" content="${zh ? "zh_CN" : "en_US"}"><meta property="og:locale:alternate" content="${zh ? "en_US" : "zh_CN"}">
  <script type="application/ld+json">${JSON.stringify(meta)}</script>
  <link rel="canonical" href="${origin + path}"><link rel="alternate" hreflang="en" href="${origin}/${slug}"><link rel="alternate" hreflang="zh-CN" href="${origin}/zh/${slug}"><link rel="alternate" hreflang="x-default" href="${origin}/${slug}">
  <link rel="icon" href="/arena.svg"><link rel="stylesheet" href="/arena.css"><script type="module" src="/arena.js"></script></head>

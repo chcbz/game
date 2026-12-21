@@ -143,6 +143,24 @@ export function press(r, side, t) {
       if (r.p.every((p) => p.tap !== null)) r.done = true;
   }
 }
+// Compare only human inputs, and only for games with comparable rounds.
+export function deviceBest(r, solo, records) {
+  const higher = r.id === "tug";
+  const scores = [];
+  for (const p of r.p.slice(0, solo ? 1 : 2)) {
+    if (higher && p.points > 0) scores.push(p.points);
+    if (p.tap == null) continue;
+    if (["flash", "reverse"].includes(r.id) && p.tap >= r.cue)
+      scores.push(Math.round(p.tap - r.cue));
+    if (r.id === "clock") scores.push(Math.abs(p.points));
+  }
+  if (!scores.length) return false;
+  const score = higher ? Math.max(...scores) : Math.min(...scores);
+  const prev = records[r.id];
+  if (prev != null && (higher ? score <= prev : score >= prev)) return false;
+  records[r.id] = score;
+  return true;
+}
 export function result(r) {
   if (r.end != null) return r.end;
   const [a, b] = r.p.map((p) =>
