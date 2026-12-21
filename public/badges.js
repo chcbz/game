@@ -2,6 +2,13 @@ import { durations } from "./widget-code.js";
 // The badge is the same for everyone. Values live in the Markdown text
 // and challenge fragment, never in a per-player image request.
 export const badges = {
+  choice: [
+    "Choice reflex",
+    "选择反应",
+    "choice-reaction-time-test",
+    "choice",
+    "#a1e0c3",
+  ],
   ten: ["10s timer", "10 秒挑战", "10-second-challenge", "ten", "#ffda58"],
   blind3: [
     "Blind timer ×3",

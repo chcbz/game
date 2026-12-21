@@ -16,6 +16,7 @@ Click a badge to play. These are editable targets, not verified records. 单人�
 
 | Pick a challenge | 中文试玩 | Goal |
 | --- | --- | --- |
+| [Choice reaction time test](https://game.chcbz.net/choice-reaction-time-test/) | [选择反应时测试](https://game.chcbz.net/zh/choice-reaction-time-test/) | Try 2 or 4 keys. Beat [11/12 at 450 ms](https://game.chcbz.net/choice-reaction-time-test/#choice/4/11/450) or share your own score. |
 | [Random game picker wheel](https://game.chcbz.net/random-game-picker/) | [随机游戏转盘](https://game.chcbz.net/zh/random-game-picker/) | Choose 2–12 games, spin without repeats and share the same draw by QR. |
 | [Two-player keyboard test](https://game.chcbz.net/same-keyboard-games/#keys) | [双键同按测试与改键](https://game.chcbz.net/zh/same-keyboard-games/#keys) | Hold both keys to check the pair, then play with it. |
 | [Daily mini games](https://game.chcbz.net/daily-challenge/) | [每日挑战](https://game.chcbz.net/zh/daily-challenge/) | Play today's lineup or replay the last six days. |
